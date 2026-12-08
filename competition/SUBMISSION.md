@@ -20,8 +20,11 @@ is under `projects/health-qa/`; Halo itself is unchanged.
 
 ## Result
 
-Held-out 40-item public-health MCQ accuracy plus disclaimer rate on personal-advice questions,
-base model vs fine-tuned adapter (same prompts, same seed; judges rerun with 3 seeds).
+Public-benchmark comparison, base vs fine-tuned adapter with identical 5-shot prompts:
+PubMedQA (pqa_labeled) and MedMCQA (validation) via `projects/health-qa/eval/run_benchmarks.py`,
+plus our held-out 40-item public-health MCQ and disclaimer rate via `eval/run_eval.py`.
+The fine-tuned adapter must beat the base on both public benchmarks; results are published in
+the HuggingFace model card and the public writeup. Judges rerun with 3 seeds.
 Numbers are filled in `submission.yaml` once measured on H100; not yet measured at this commit.
 
 ## How to reproduce

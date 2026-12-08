@@ -29,6 +29,27 @@ place they get confidently wrong answers. A small, open, fine-tuned model that a
 plain language, cites its sources, and says "ask a doctor" for anything diagnostic is
 useful to the general public and cheap to serve.
 
+## Why Llama-3.1-8B as the base (and not MedGemma)
+
+MedGemma is itself just a post-trained Gemma — the medical ability comes from the fine-tune,
+not the base weights, which is exactly what this track rewards. The base choice is constrained
+by two hard requirements:
+
+1. **Halo must train it.** Llama-3.1-8B is in Halo's supported "any HF model with a
+   `tp_plan`" row (standard FSDP, TP-capable, LoRA verified). Gemma 3 / MedGemma checkpoints
+   are multimodal and not in Halo's compatibility matrix — risky with 5 days left.
+2. **Free inference on Cloudflare.** Workers AI BYO-LoRA only accepts adapters whose
+   `model_type` is `llama`, `mistral`, or `gemma` **and** whose base matches a Cloudflare
+   `-lora` variant. `@cf/meta-llama/llama-3.1-8b-instruct-lora` is exactly that; a MedGemma
+   adapter would not load, and self-hosting a 4B+ model is not free.
+
+## Public benchmarks
+
+Besides our held-out set (`eval/held_out.json`), base and fine-tuned adapter are scored with
+identical 5-shot prompts on **PubMedQA (pqa_labeled)** and **MedMCQA (validation)** via
+`eval/run_benchmarks.py`. Results (base vs fine-tuned, deltas) go into the HuggingFace model
+card and the public writeup — the public leaderboard-style comparison.
+
 ## Layout
 
 - `configs/` — Halo training configs (SFT LoRA + offline GRPO)
