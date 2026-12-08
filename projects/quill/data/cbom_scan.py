@@ -44,6 +44,8 @@ def scan(repo: str) -> dict:
         "repo": repo,
         "classical_primitives_found": {k: {"files": v, "nist_timeline": DEADLINE[k]} for k, v in out.items()},
         "migration_target": "ML-KEM-768 (FIPS 203) for KEM, ML-DSA-65 (FIPS 204) for signatures, X25519MLKEM768 hybrid for TLS (RFC 9370)",
+        "fallback": "HQC (NIST-selected backup KEM) if ML-KEM is compromised; SLH-DSA (FIPS 205) for stateless signatures",
+        "hndl": "harvest-now-decrypt-later: re-encrypt long-lived stored data, not just live code paths",
     }
 
 
