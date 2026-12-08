@@ -33,7 +33,10 @@ def mistral(key, system, user, temp=0.4):
                          "temperature": temp, "response_format": {"type": "json_object"}}).encode(),
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=120) as r:
-        return json.load(r)["choices"][0]["message"]["content"]
+        content = json.load(r)["choices"][0]["message"]["content"]
+    if isinstance(content, list):  # thinking + text blocks
+        return "\n".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+    return content
 
 
 def extract_json(t):
