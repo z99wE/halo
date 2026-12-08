@@ -35,6 +35,12 @@ KAT round-trips on ML-KEM-768/ML-DSA-65 (liboqs), RFC 9370 hybrid requirement, c
 hygiene check, and CBOM completeness vs the NIST 2030/2035 timeline (`eval/kat_verify.py`,
 `data/cbom_scan.py`).
 
+## Results (public-benchmark comparison)
+Base vs adapter on **PQCMigrate-Bench** (arXiv 2612.06106) and **PQCImplement-Bench**
+(arXiv 2612.03088) via `eval/run_public_bench.py`, plus our held-out set
+(`eval/held_out_tasks.json`); pass@1 and self-verify pass@k. Results table goes in the
+HF model card (public). [fill after measuring on H100]
+
 ## Results
 
 Held-out migration task pass@1 vs **self-verify pass@k** (k=8), base vs adapter,

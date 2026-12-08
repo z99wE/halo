@@ -110,7 +110,7 @@ finetune:
   dataset_code: "projects/quill/data/"      # path of the code that generated it
   generated_with: ["mistral-api: mistral-large-latest"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "python projects/quill/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-quill-pqc-lora"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: "projects/quill/eval/held_out_tasks.json"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_data: "projects/quill/eval/held_out_tasks.json + public PQCMigrate-Bench/PQCImplement-Bench via eval/run_public_bench.py"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -157,7 +157,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: [{name: "Mistral Vibe", model: "mistral-large-4-0"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Autonomous, non-chatbot agent: issue+repo in, test-verified PR diff out; graded mechanically by eval/verify_patch.py + eval/kat_verify.py (KAT/hybrid/side-channel/CBOM) on eval/held_out_tasks.json. RLSVR self-improvement loop + S* self-verifying inference (inference/self_verify.py) + White Circle policy term. Brand DESIGN.md + BUSINESS.md (open-core B2B) in projects/quill/. On-device GGUF export in export/. Post-hackathon: $0 demo, Baseten usage-based cloud."           # free form: anything else the judges should know
+notes: "Autonomous, non-chatbot agent: issue+repo in, test-verified PR diff out; graded mechanically by eval/verify_patch.py + eval/kat_verify.py (KAT/hybrid/side-channel/CBOM); public comparison on PQCMigrate-Bench (arXiv 2612.06106) / PQCImplement-Bench (2612.03088) via eval/run_public_bench.py, results in the HF model card. RLSVR self-improvement loop + S* self-verifying inference (inference/self_verify.py) + White Circle policy term. Brand DESIGN.md + BUSINESS.md (open-core B2B) in projects/quill/. On-device GGUF export in export/. Post-hackathon: $0 demo, Baseten usage-based cloud."           # free form: anything else the judges should know
 limitations: ""     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
