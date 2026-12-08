@@ -1,0 +1,12 @@
+name = "openhealth-qa"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[vars]
+# Set after uploading the LoRA: the finetune id or name returned by
+# `wrangler ai finetune create @cf/meta-llama/llama-3.1-8b-instruct-lora openhealth-lora <adapter_dir>`
+# or put it in `wrangler secret put OPENHEALTH_LORA_ID`.
+OPENHEALTH_LORA_ID = "openhealth-lora"

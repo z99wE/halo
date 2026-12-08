@@ -1,45 +1,48 @@
 # Submission
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
-
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-hf
+- Model: meta-llama/Llama-3.1-8B-Instruct
+- Best-use tracks: firecrawl, white-circle, lovable
+- Team lead: @z99wE
+- Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+OpenHealth QA post-trains Llama-3.1-8B-Instruct with Halo (LoRA SFT, optional offline GRPO
+with White Circle trajectory rewards) on a public-health Q&A dataset built from authoritative
+sources: Linkup finds MedlinePlus/NIH/WHO/CDC pages, Firecrawl scrapes them, and the Mistral
+API generates and self-filters plain-language Q&A pairs with source citations and clinician
+disclaimers. The goal is a small open model that answers common health questions safely and
+readably, served free to the public on Cloudflare Workers AI via a BYO LoRA. All project code
+is under `projects/health-qa/`; Halo itself is unchanged.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Held-out 40-item public-health MCQ accuracy plus disclaimer rate on personal-advice questions,
+base model vs fine-tuned adapter (same prompts, same seed; judges rerun with 3 seeds).
+Numbers are filled in `submission.yaml` once measured on H100; not yet measured at this commit.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python projects/health-qa/eval/run_eval.py --model meta-llama/Llama-3.1-8B-Instruct --adapter checkpoints/sft-llama31-8b-openhealth-lora
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Training (GPU host, Hopper/Blackwell, whitehalo 1.3.0): `whitehalo launch sft projects/health-qa/configs/sft-llama31-8b-health-lora.yaml -n 1 -- --report_to=none`
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Halo (whitecircle/halo, competition branch, base_commit d18283633f241412d888c2d9a3c3858698be38bd).
+Base model meta-llama/Llama-3.1-8B-Instruct (Meta license). Sources: MedlinePlus, NIH, WHO, CDC
+pages (public). Data generated with mistral-large-latest via Mistral API.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+Not a medical device; never diagnoses or doses. English-only v1. Eval set is small (40 items).
+Cloudflare free-tier request allowance applies to public serving.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @z99wE, 2026-12-08

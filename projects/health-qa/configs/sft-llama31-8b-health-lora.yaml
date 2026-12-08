@@ -1,0 +1,62 @@
+# SFT — Llama-3.1-8B-Instruct LoRA on the OpenHealth QA dataset (plain-language health Q&A).
+# Llama-3.1 is not a Halo named family: it trains via the generic HF row (standard FSDP, TP-capable).
+# Launch (inside the private repo, on a Hopper/Blackwell node):
+#   whitehalo launch sft projects/health-qa/configs/sft-llama31-8b-health-lora.yaml -n 1 -- --report_to=none
+# or directly:
+#   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py projects/health-qa/configs/sft-llama31-8b-health-lora.yaml
+
+# --- Model ---
+model_name_or_path: meta-llama/Llama-3.1-8B-Instruct
+attn_implementation: flash_attention_2
+
+# --- Dataset --- (built by projects/health-qa/data/build_dataset.py and pushed to the HF hub)
+dataset:
+- z99wE/openhealth-qa-sft@train
+conversation_field: messages
+assistant_message_template: "<|start_header_id|>assistant<|end_header_id|>\n"
+test_size: 0.02
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+num_train_epochs: 2.0
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 32
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+output_dir: checkpoints/sft-llama31-8b-openhealth-lora
+eval_strategy: steps
+eval_steps: 250
+save_steps: 250
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
+remove_unused_columns: false
