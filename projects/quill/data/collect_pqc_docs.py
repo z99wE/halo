@@ -21,7 +21,7 @@ ALLOWED = ("nist.gov", "csrc.nist.gov", "github.com", "openssl.org", "openquantu
 
 def linkup(q, key, n=5):
     req = urllib.request.Request("https://api.linkup.so/v1/search",
-        data=json.dumps({"q": q, "outputType": "searchResults"}).encode(),
+        data=json.dumps({"q": q, "depth": "standard", "outputType": "searchResults"}).encode(),
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
         data = json.load(r)

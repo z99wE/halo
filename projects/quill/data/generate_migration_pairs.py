@@ -50,16 +50,21 @@ def patch_is_clean(diff: str) -> bool:
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--count", type=int, default=60, help="number of migration pairs to generate")
+    args = ap.parse_args()
     key = os.environ["MISTRAL_API_KEY"]
     docs = ""
     p = Path("data/raw/pqc_docs.jsonl")
     if p.exists():
-        docs = "\n\n".join(json.loads(l)["text"][:3000] for l in p.open())[:30000]
+        docs = "\n\n".join(json.loads(l)["text"][:1500] for l in p.open())[:12000]
     out = Path("data/processed/migration_pairs.jsonl"); out.parent.mkdir(parents=True, exist_ok=True)
     kept = 0
     with out.open("w") as f:
-        for snippet in CLASSICAL_SNIPPETS * 40:  # ~240 pairs
-            prompt = f"REFERENCE DOCS:\n{docs[:12000]}\n\nCLASSICAL CODE:\n{snippet}\n\nOutput JSON: {{\"diff\": \"<unified diff>\"}}"
+        import itertools
+    for snippet in itertools.islice(itertools.cycle(CLASSICAL_SNIPPETS), args.count):
+            prompt = f"REFERENCE DOCS:\n{docs[:6000]}\n\nCLASSICAL CODE:\n{snippet}\n\nOutput JSON: {{\"diff\": \"<unified diff>\"}}"
             try:
                 gen = extract_json(mistral(key, TEACHER, prompt))
                 diff = gen.get("diff", "")
@@ -73,6 +78,7 @@ def main():
                 {"role": "user", "content": f"Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65):\n{snippet}"},
                 {"role": "assistant", "content": diff}]}) + "\n")
             kept += 1
+            print(f"[{kept}] kept", flush=True)
     print(f"wrote {kept} pairs")
     # push to hub
     import random
