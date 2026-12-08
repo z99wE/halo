@@ -9,7 +9,7 @@ attn_implementation: flash_attention_2
 # user = "Fix the bug in",
 # assistant = unified diff patch)
 dataset:
-- z99wE/z99wE/quill-pqc-sft@train
+- z99wE/sf0Jmn/quill-pqc-sft@train
 conversation_field: messages
 assistant_message_template: "<|im_start|>assistant\n"
 test_size: 0.02

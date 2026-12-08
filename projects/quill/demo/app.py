@@ -16,7 +16,7 @@ SAMPLES = {
 }
 
 _model = None
-def load(model_id="z99wE/pqc-migrate-qwen3-8b-lora", adapter=None):
+def load(model_id="sf0Jmn/pqcly-qwen3-8b-lora", adapter=None):
     global _model
     if _model is None:
         import torch

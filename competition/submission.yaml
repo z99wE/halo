@@ -106,7 +106,7 @@ finetune:
                         # make it public for your final submission.
   recipe: "projects/quill/configs/sft-qwen3-8b-quill-pqc-lora.yaml"            # path of the Halo config you trained with
   command: "whitehalo launch sft projects/quill/configs/sft-qwen3-8b-quill-pqc-lora.yaml -n 1 -- --report_to=none"           # the training command you ran. Its seed goes in result.seed.
-  dataset: "z99wE/quill-pqc-sft"           # where your FULL training dataset is, on HuggingFace
+  dataset: "sf0Jmn/quill-pqc-sft"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "projects/quill/data/"      # path of the code that generated it
   generated_with: ["mistral-api: mistral-large-latest"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "python projects/quill/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-quill-pqc-lora"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.

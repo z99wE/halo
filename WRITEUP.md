@@ -65,6 +65,6 @@ whitehalo launch sft projects/quill/configs/sft-qwen3-8b-pqc-lora.yaml -n 1 -- -
 | Linkup | Found the docs |
 | Mistral API | Teacher for synthetic migration pairs |
 | White Circle | GRPO policy reward (anti hallucinated APIs) |
-| HuggingFace | Dataset z99wE/pqc-migrate-sft, model z99wE/pqc-migrate-qwen3-8b-lora, ZeroGPU demo Space |
+| HuggingFace | Dataset sf0Jmn/quill-pqc-sft, model sf0Jmn/pqcly-qwen3-8b-lora, ZeroGPU demo Space |
 | Lovable | This writeup + red→green demo |
 | Modal/NVIDIA/HF (compute credits) | Training runs on H100 |

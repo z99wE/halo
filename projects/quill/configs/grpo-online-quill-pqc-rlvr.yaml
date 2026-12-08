@@ -8,7 +8,7 @@ model_name_or_path: Qwen/Qwen3-8B
 attn_implementation: sdpa
 
 dataset:
-- z99wE/z99wE/quill-pqc-sft@train
+- z99wE/sf0Jmn/quill-pqc-sft@train
 test_size: 0.01
 prompt_field: messages
 system_prompt: "You are a post-quantum migration agent. Given code using RSA/ECC, output ONLY a unified diff patch replacing it with NIST PQC: ML-KEM-768 for key encapsulation (FIPS 203), ML-DSA-65 for signatures (FIPS 204). Never invent API names."
