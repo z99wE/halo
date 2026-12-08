@@ -1,4 +1,4 @@
-# Quill — the quantum-proof owl
+# Pqcly — the quantum-proof migration agent (mascot: Pqcly the owl)
 
 Deep-tech PQC in the truest sense: an autonomous agent (Halo-trained Qwen3-8B) that migrates
 RSA/ECC code to ML-KEM/ML-DSA (FIPS 203/204) and **proves every patch with executable tests**.

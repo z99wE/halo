@@ -1,15 +1,15 @@
 # Patchwright — DESIGN.md (brand system, modeled on the MetaMask design-spec format)
 
 version: alpha
-name: "Quill"
+name: "Pqcly"
 description: >-
-  Quill — a cute, fluffy, intelligent owl mascot for a deep-tech post-quantum migration
+  Pqcly — a cute, fluffy, intelligent owl mascot for a deep-tech post-quantum migration
   agent. Brand follows the MetaMask playbook: blush canvas, plum display ink, chartreuse
   PASS accents, 70px superellipse cards, mono voice for code. Mascot: assets/mascot.svg.
 
 seo:
-  title: "Quill — the quantum-proof owl that ships test-verified PQC migrations"
-  metaDescription: "Quill reads a repo full of RSA/ECC and opens a ML-KEM/ML-DSA PR with tests green. Halo-trained, self-verifying, Apache-2.0."
+  title: "Pqcly — the quantum-proof migration agent (mascot: Pqcly the owl) that ships test-verified PQC migrations"
+  metaDescription: "Pqcly reads a repo full of RSA/ECC and opens a ML-KEM/ML-DSA PR with tests green. Halo-trained, self-verifying, Apache-2.0."
 
 colors:
   ink: "#0a0a0a"
@@ -33,7 +33,7 @@ typography:
 rounded: { sm: 4px, md: 8px, lg: 12px, card: 70px, pill: 9999px }
 
 components:
-  hero: blush canvas, plum 160px headline "QUANTUM-PROOF. TEST-VERIFIED.", Quill mascot (assets/mascot.svg)
+  hero: blush canvas, plum 160px headline "QUANTUM-PROOF. TEST-VERIFIED.", Pqcly mascot (assets/mascot.svg)
   card: white fill, 70px radius
   badge-pass: chartreuse pill, ink text, mono "PASS — tests green"
   badge-fail: red pill, white text, mono "FAIL"

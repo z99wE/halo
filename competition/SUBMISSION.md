@@ -10,7 +10,7 @@
 
 ## What changed and why
 
-**Quill** post-trains Qwen3-8B with Halo into an autonomous, self-verifying **PQC migration
+**Pqcly** post-trains Qwen3-8B with Halo into an autonomous, self-verifying **PQC migration
 agent**: given a repo using RSA/ECC, it opens an ML-KEM/ML-DSA (FIPS 203/204) PR with tests green. Not a chatbot — a worker
 with mechanical, auditable output. SFT on Mistral-generated issue→patch pairs (seeded via
 Linkup/Firecrawl), RLSVR self-improvement loop (arXiv 2607.23802), online GRPO with RLVR

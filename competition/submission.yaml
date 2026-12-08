@@ -31,7 +31,7 @@ track: "ft-hf"
 partner_tracks: ["firecrawl", "white-circle", "lovable", "baseten", "nebius"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Quill: deep-tech PQC migration agent with a self-verifying owl mascot — Halo SFT + RLVR/White-Circle GRPO on Qwen3-8B, ML-KEM/ML-DSA patches graded by tests"
+title: "Pqcly: deep-tech PQC migration agent with a self-verifying owl mascot — Halo SFT + RLVR/White-Circle GRPO on Qwen3-8B, ML-KEM/ML-DSA patches graded by tests"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
 description: "Post-train Qwen/Qwen3-8B with Halo into Patchwright, an autonomous SWE-fix agent: given a GitHub issue + repo, it emits a unified-diff PR whose tests pass. SFT on Mistral-generated issue->patch pairs (seeded via Linkup/Firecrawl), RLSVR self-improvement loop, then online GRPO with RLVR rewards (tests pass, no test-gaming) + White Circle policies; S* self-verifying inference (pass@1 -> pass@k). Fully mechanical eval on held-out tasks. Open-core B2B product (see BUSINESS.md); cloud bot on Baseten, data gen on Nebius. Not a chatbot. Project code: projects/quill/."

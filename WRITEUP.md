@@ -1,4 +1,4 @@
-# Quill — writeup (publish on HuggingFace Space or Lovable, no sign-in)
+# Pqcly — writeup (publish on HuggingFace Space or Lovable, no sign-in)
 
 Team lead: @z99wE
 
