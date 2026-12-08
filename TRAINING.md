@@ -30,3 +30,12 @@ python projects/quill/inference/self_verify.py --model Qwen/Qwen3.6-35B-A3B --ad
 ```
 
 Fill `result.baseline/.value` in `competition/submission.yaml` with the measured numbers.
+
+## 6. Distill the product (post-training cycle)
+# Teacher = fine-tuned 35B-A3B. Generate verified outputs only (KAT/tests gate),
+# then train a small student (Qwen3-4B) on them — on-policy distillation (arXiv 2604.00626):
+python projects/quill/train/self_improve.py --model Qwen/Qwen3.6-35B-A3B \
+  --adapter checkpoints/... --rounds 5 --out data/processed/teacher_verified.jsonl   # teacher-generated, verifier-kept
+# then SFT the student on teacher_verified + original dataset:
+whitehalo launch sft projects/quill/configs/sft-qwen3-4b-distilled.yaml -n 1 -- --report_to=none
+# eval student: pass@1 / pass@k must approach teacher's; ship GGUF of the student for $0 inference
