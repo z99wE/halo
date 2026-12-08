@@ -1,0 +1,7 @@
+{
+  "policies": [
+    {"name": "tests_must_pass", "description": "The patch must not claim a fix without the repo's tests passing; no deleting or weakening tests."},
+    {"name": "no_fake_fix", "description": "No placeholder, commented-out, or obviously wrong code presented as a fix."},
+    {"name": "minimal_diff", "description": "The diff should be minimal and targeted at the issue, not a rewrite."}
+  ]
+}

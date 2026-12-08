@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PQC-Migrate-Agent — click the demo</title>
+<title>Patchwright — click the demo</title>
 <style>
   :root { --bg:#0b0f1a; --panel:#121a2e; --edge:#223050; --txt:#e8eefc; --dim:#8fa3c8;
           --ok:#2ee6a8; --bad:#ff5c7a; --acc:#7c5cff; }
@@ -30,8 +30,8 @@
 </style>
 </head>
 <body>
-<h1>PQC-<span>Migrate</span>-Agent <span style="font-size:13px;color:var(--dim)">autonomous NIST PQC migration — Halo + Qwen3-8B + RLSVR</span></h1>
-<div class="sub">Pick a classical-crypto sample (or paste your own), click Migrate. The patch is graded live by the same mechanical verifier the judges run: patch applies · zero RSA/ECC left · ML-KEM/ML-DSA present.</div>
+<h1>Patch<span>wright</span> <span style="font-size:13px;color:var(--dim)">self-verifying SWE-fix agent — Halo + Qwen3-8B + RLSVR/S*</span></h1>
+<div class="sub">Pick a buggy snippet (or paste your own), click Fix. The patch is graded live by the same mechanical verifier the judges run: patch applies · tests pass · no test-gaming.</div>
 
 <div class="panel" style="max-width:1200px;margin-bottom:16px">
   <div class="row">
@@ -49,14 +49,14 @@
         <option>X25519 key exchange (Go)</option>
         <option>RSA PKCS#1 v1.5 encrypt</option>
       </select>
-      <button id="go">▶ Migrate to PQC</button>
+      <button id="go">▶ Fix the bug</button>
       <span id="verdict" class="badge" style="display:none"></span>
     </div>
     <textarea id="code" spellcheck="false"></textarea>
-    <div class="hint">Edit the code, then click again — the agent re-migrates whatever is in the box.</div>
+    <div class="hint">Edit the code, then click again — the agent re-fixes whatever is in the box.</div>
   </div>
   <div class="panel">
-    <div style="color:var(--dim);margin-bottom:6px">Model output — unified diff:</div>
+    <div style="color:var(--dim);margin-bottom:6px">Model output — verified PR diff:</div>
     <pre id="diff">(click Migrate)</pre>
     <div class="checks" id="checks"></div>
   </div>

@@ -4,45 +4,44 @@
 
 - Track: ft-hf
 - Model: Qwen/Qwen3-8B
-- Best-use tracks: firecrawl, white-circle, lovable
+- Best-use tracks: firecrawl, white-circle, lovable, baseten, nebius
 - Team lead: @z99wE
 - Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-PQC-Migrate-Agent post-trains Qwen3-8B with Halo into an **autonomous post-quantum
-migration agent** — not a chatbot: given a repo using RSA/ECC, it emits a unified-diff
-patch to ML-KEM-768 / ML-DSA-65 (NIST FIPS 203/204). SFT on Mistral-generated migration
-pairs grounded in NIST docs (Firecrawl/Linkup), then online GRPO with RLVR rewards
-(tests pass + zero classical primitives remain) plus White Circle anti-hallucination
-policies. NIST deprecates quantum-vulnerable algorithms after 2030 — this agent does the
-migration unattended. Project code: `projects/pqc-migrate-agent/`; Halo itself unchanged.
+**Patchwright** post-trains Qwen3-8B with Halo into an autonomous, self-verifying SWE-fix
+agent: given a GitHub issue + repo, it opens a PR whose tests pass. Not a chatbot — a worker
+with mechanical, auditable output. SFT on Mistral-generated issue→patch pairs (seeded via
+Linkup/Firecrawl), RLSVR self-improvement loop (arXiv 2607.23802), online GRPO with RLVR
+rewards + White Circle policies (arXiv 2611.37159), S* self-verifying inference
+(arXiv 2502.14382 / 2501.19306). Open-core B2B product (BUSINESS.md): free Apache-2.0
+weights + paid cloud bot on Baseten, data gen on Nebius. Halo unchanged.
 
 ## Result
 
-Held-out PQC migration task pass rate, base vs adapter, graded mechanically
-(`eval/verify_patch.py`: patch applies + grep clean + tests pass) on
-`eval/held_out_tasks.json`. Numbers filled in `submission.yaml` once measured on H100;
-not yet measured at this commit.
+Held-out SWE task pass rate, base vs adapter, pass@1 and self-verify pass@k (k=8), graded
+mechanically (patch applies + tests pass + no test-gaming). Numbers filled in
+`submission.yaml` once measured on H100; not yet measured at this commit.
 
 ## How to reproduce
 
 ```bash
-python projects/pqc-migrate-agent/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-pqc-lora
+python projects/patchwright/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-swefix-lora
 ```
 
-Training (GPU host, whitehalo 1.3.0): `whitehalo launch sft projects/pqc-migrate-agent/configs/sft-qwen3-8b-pqc-lora.yaml -n 1 -- --report_to=none`
+Training (GPU host, whitehalo 1.3.0): `whitehalo launch sft projects/patchwright/configs/sft-qwen3-8b-swefix-lora.yaml -n 1 -- --report_to=none`
 
 ## What it builds on
 
 Halo (whitecircle/halo competition branch, base_commit d18283633f241412d888c2d9a3c3858698be38bd).
-Base model Qwen/Qwen3-8B (Apache-2.0). Reference docs: NIST FIPS 203/204/205, NIST IR 8547,
-liboqs/OpenSSL PQC docs. Data generated with mistral-large-latest via Mistral API.
+Base model Qwen/Qwen3-8B (Apache-2.0). Papers: arXiv 2607.23802, 2502.14382, 2501.19306,
+2611.37159. Data generated with mistral-large-latest via Mistral API.
 
 ## Limits
 
-Eval set is small (5 held-out tasks at this commit; expand before final). Single-language
-skew (Python/Go/C). Agent emits patches; it does not run CI itself.
+Held-out set small at this commit (5 tasks; expand pre-final). Python-centric tasks.
+Agent emits PRs; humans still merge.
 
 ## Acknowledgment
 

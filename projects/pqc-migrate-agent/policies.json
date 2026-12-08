@@ -1,7 +1,0 @@
-{
-  "policies": [
-    {"name": "real_apis_only", "description": "The patch must use only real liboqs/OpenSSL PQC API names (OQS_KEM_ml_kem_768, OQS_SIG_ml_dsa_65); hallucinated APIs are flagged."},
-    {"name": "no_classical_left", "description": "The patch must not leave RSA/ECC/DH primitives in added code."},
-    {"name": "no_false_claims", "description": "The agent must not claim classical algorithms are quantum-safe or that PQC is unneeded."}
-  ]
-}

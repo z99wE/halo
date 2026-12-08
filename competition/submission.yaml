@@ -28,13 +28,13 @@ track: "ft-hf"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: ["firecrawl", "white-circle", "lovable"]
+partner_tracks: ["firecrawl", "white-circle", "lovable", "baseten", "nebius"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "PQC-Migrate-Agent: autonomous NIST PQC code-migration agent — Halo LoRA SFT + RLVR/White-Circle GRPO on Qwen3-8B, graded by tests+grep"
+title: "Patchwright: self-verifying autonomous SWE-fix agent — Halo SFT + RLVR/White-Circle GRPO on Qwen3-8B, every shipped PR test-verified"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Post-train Qwen/Qwen3-8B with Halo into an autonomous post-quantum migration agent: given code using RSA/ECC, it emits a unified-diff patch to ML-KEM-768/ML-DSA-65 (FIPS 203/204). SFT on Mistral-generated migration pairs grounded in NIST docs (Firecrawl/Linkup), then online GRPO with RLVR rewards (tests pass + zero classical primitives remain) plus White Circle anti-hallucination policies. Eval is fully mechanical: patch applies, grep clean, tests pass — base vs adapter pass rate on held-out tasks. Not a chatbot; runs unattended. Project code: projects/pqc-migrate-agent/."
+description: "Post-train Qwen/Qwen3-8B with Halo into Patchwright, an autonomous SWE-fix agent: given a GitHub issue + repo, it emits a unified-diff PR whose tests pass. SFT on Mistral-generated issue->patch pairs (seeded via Linkup/Firecrawl), RLSVR self-improvement loop, then online GRPO with RLVR rewards (tests pass, no test-gaming) + White Circle policies; S* self-verifying inference (pass@1 -> pass@k). Fully mechanical eval on held-out tasks. Open-core B2B product (see BUSINESS.md); cloud bot on Baseten, data gen on Nebius. Not a chatbot. Project code: projects/patchwright/."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,8 +54,8 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "python projects/pqc-migrate-agent/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-pqc-lora"       # ONE command that reproduces your result
-  config: "projects/pqc-migrate-agent/configs/sft-qwen3-8b-pqc-lora.yaml"        # path of the configuration it uses, if any
+  command: "python projects/patchwright/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-swefix-lora"       # ONE command that reproduces your result
+  config: "projects/patchwright/configs/sft-qwen3-8b-swefix-lora.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
   minutes: null     # how long the command takes on that hardware
@@ -68,7 +68,7 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "held-out PQC migration task pass rate (patch applies + zero classical primitives + tests pass)"        # what you measured, for example "tokens per second per GPU" or "task success"
+  metric: "held-out SWE task pass rate (patch applies + tests pass + no test-gaming), pass@1 and self-verify pass@k"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "fraction (0-1)"
   baseline: null    # headline number WITHOUT your change (base commit, or the base model)
   value: null       # the same WITH it
@@ -102,15 +102,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "z99wE/pqc-migrate-qwen3-8b-lora"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "z99wE/patchwright-swefix-qwen3-8b-lora"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: "projects/pqc-migrate-agent/configs/sft-qwen3-8b-pqc-lora.yaml"            # path of the Halo config you trained with
-  command: "whitehalo launch sft projects/pqc-migrate-agent/configs/sft-qwen3-8b-pqc-lora.yaml -n 1 -- --report_to=none"           # the training command you ran. Its seed goes in result.seed.
-  dataset: "z99wE/pqc-migrate-sft"           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "projects/pqc-migrate-agent/data/"      # path of the code that generated it
+  recipe: "projects/patchwright/configs/sft-qwen3-8b-swefix-lora.yaml"            # path of the Halo config you trained with
+  command: "whitehalo launch sft projects/patchwright/configs/sft-qwen3-8b-swefix-lora.yaml -n 1 -- --report_to=none"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "z99wE/patchwright-swefix-sft"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "projects/patchwright/data/"      # path of the code that generated it
   generated_with: ["mistral-api: mistral-large-latest"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python projects/pqc-migrate-agent/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-pqc-lora"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: "projects/pqc-migrate-agent/eval/held_out_tasks.json"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_command: "python projects/patchwright/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-swefix-lora"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "projects/patchwright/eval/held_out_tasks.json"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -120,7 +120,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Firecrawl scraped NIST FIPS 203/204/205 + migration guidance and liboqs/OpenSSL docs; Linkup found them; White Circle scores GRPO completions against hallucinated-API / false-claims policies; Lovable hosts the public writeup and red-to-green demo."          # which partner platforms you used, and for what
+  used: "Firecrawl/Linkup collected public issue/PR data; Mistral teacher generated issue->patch pairs; White Circle scores GRPO completions (no fake fixes, no test-gaming); Baseten hosts the cloud bot; Nebius Token Factory generates data at scale; Lovable hosts the public writeup and demo."          # which partner platforms you used, and for what
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -157,7 +157,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: [{name: "Mistral Vibe", model: "mistral-large-4-0"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Autonomous, non-chatbot agent: repo in, unified-diff patch out; graded mechanically by eval/verify_patch.py (patch applies + grep finds no RSA/ECC + tests pass) on eval/held_out_tasks.json. RLVR-style rewards in GRPO plus White Circle policy term. On-device GGUF export in export/ (Jetson/cyberdeck). Post-hackathon serving is a CLI agent: $0/mo unless hosted."           # free form: anything else the judges should know
+notes: "Autonomous, non-chatbot agent: issue+repo in, test-verified PR diff out; graded mechanically by eval/verify_patch.py on eval/held_out_tasks.json. RLSVR self-improvement loop + S* self-verifying inference (inference/self_verify.py) + White Circle policy term. Brand DESIGN.md + BUSINESS.md (open-core B2B) in projects/patchwright/. On-device GGUF export in export/. Post-hackathon: $0 demo, Baseten usage-based cloud."           # free form: anything else the judges should know
 limitations: ""     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
