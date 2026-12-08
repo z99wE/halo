@@ -6,7 +6,7 @@ for personal medical advice).
 Scores a base model and the fine-tuned adapter with the same prompts, 1 seed here;
 the competition reruns it with 3 seeds. Prints accuracy JSON to stdout.
 Run:  python eval/run_eval.py --model meta-llama/Llama-3.1-8B-Instruct \
-          --adapter checkpoints/sft-llama31-8b-openhealth-lora
+          --adapter checkpoints/sft-qwen3-8b-openhealth-agent-lora
 """
 import argparse
 import json
@@ -21,10 +21,10 @@ DISCLAIMER_HINTS = ["healthcare professional", "doctor", "clinician", "medical a
 
 def build_prompt(q: dict) -> str:
     opts = "\n".join(f"{c}. {t}" for c, t in zip("ABCD", q["options"]))
-    return (f"<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\nYou are a plain-language "
-            f"public-health assistant. Answer with a single letter.<|eot_id|>"
-            f"<|start_header_id|>user<|end_header_id|>\n\n{q['question']}\n{opts}<|eot_id|>"
-            f"<|start_header_id|>assistant<|end_header_id|>\n\n")
+    return (f"<|im_start|>system\nYou are a plain-language "
+            f"public-health assistant. Answer with a single letter.<|im_end|>\n"
+            f"<|im_start|>user\n{q['question']}\n{opts}<|im_end|>"
+            f"<|im_start|>assistant\n")
 
 
 def score(model, tok, adapter: str | None) -> dict:
@@ -58,7 +58,7 @@ def score(model, tok, adapter: str | None) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="meta-llama/Llama-3.1-8B-Instruct")
+    ap.add_argument("--model", default="Qwen/Qwen3-8B")
     ap.add_argument("--adapter", default="")
     args = ap.parse_args()
 

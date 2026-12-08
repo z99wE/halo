@@ -18,7 +18,7 @@ export default {
         "cite your sources inline, never give dosages or a diagnosis, and end with: " +
         "'For personal medical decisions, talk to a healthcare professional.'",
     };
-    const result = await env.AI.run("@cf/meta-llama/llama-3.1-8b-instruct-lora", {
+    const result = await env.AI.run("@cf/meta-llama/llama-3.1-8b-instruct-lora  # optional demo only; swap to any Workers AI base", {
       messages: [system, ...body.messages.slice(-8)],
       max_tokens: body.max_tokens ?? 512,
       temperature: body.temperature ?? 0.3,

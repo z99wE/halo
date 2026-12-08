@@ -1,10 +1,10 @@
 # OpenHealth Agent — source-grounded agentic health assistant with Halo
 
-Post-training track `ft-hf` (Halo Competition): fine-tune **`meta-llama/Llama-3.1-8B-Instruct`**
+Post-training track `ft-hf` (Halo Competition): fine-tune **`Qwen/Qwen3-8B`**
 with **Halo** into an *agentic* health assistant that **searches authoritative sources, then
 answers with inline citations and a clinician disclaimer** — SFT on teacher-generated agentic
 trajectories, then **online GRPO rewarded by White Circle policies** (no dosing, no diagnosis,
-citation required, disclaimer required) — and serve the adapter **free on Cloudflare Workers AI**.
+citation required, disclaimer required) — and publish the adapter + benchmark gains on HuggingFace.
 
 ## Pipeline
 
@@ -19,9 +19,7 @@ source passages
    │  Halo SFT (LoRA) on trajectories                   -> configs/sft-llama31-8b-health-agent-lora.yaml
    ▼  Halo ONLINE GRPO, White Circle reward policies   -> configs/grpo-online-health-whitecircle.yaml
 adapter on HuggingFace (public at submission)
-   │  wrangler ai finetune create (BYO LoRA)            -> serve/upload_lora.sh
-   ▼
-Cloudflare Worker, free inference tier                  -> serve/worker.js
+   │  (optional demo: Cloudflare Workers AI BYO LoRA)  -> serve/ (not required for the track)
 ```
 
 ## Why this task
@@ -31,24 +29,19 @@ place they get confidently wrong answers. A small, open, fine-tuned model that a
 plain language, cites its sources, and says "ask a doctor" for anything diagnostic is
 useful to the general public and cheap to serve.
 
-## Why Llama-3.1-8B as the base (and not MedGemma)
+## Why Qwen3-8B as the base (and not MedGemma)
 
-MedGemma is itself just a post-trained Gemma — the medical ability comes from the fine-tune,
-not the base weights, which is exactly what this track rewards. The base choice is constrained
-by two hard requirements:
-
-1. **Halo must train it.** Llama-3.1-8B is in Halo's supported "any HF model with a
-   `tp_plan`" row (standard FSDP, TP-capable, LoRA verified). Gemma 3 / MedGemma checkpoints
-   are multimodal and not in Halo's compatibility matrix — risky with 5 days left.
-2. **Free inference on Cloudflare.** Workers AI BYO-LoRA only accepts adapters whose
-   `model_type` is `llama`, `mistral`, or `gemma` **and** whose base matches a Cloudflare
-   `-lora` variant. `@cf/meta-llama/llama-3.1-8b-instruct-lora` is exactly that; a MedGemma
-   adapter would not load, and self-hosting a 4B+ model is not free.
+The judges rerun your eval and score the **gain over the base model** on fresh items, so the
+base should be (a) trainable by Halo and (b) strong enough that a clean medical fine-tune shows
+a clear, measurable improvement. Qwen3-8B is a named row in Halo's compatibility matrix
+(dense, TP/CP-capable, LoRA verified on release checkpoints, examples in `examples/sft/qwen3/`)
+and fits one H100 — the fastest path to real MedMCQA / MedQA / PubMedQA gains in the time left.
+MedGemma checkpoints are multimodal and not in Halo's matrix, so they are the riskier bet.
 
 ## Public benchmarks
 
 Besides our held-out set (`eval/held_out.json`), base and fine-tuned adapter are scored with
-identical 5-shot prompts on **PubMedQA (pqa_labeled)** and **MedMCQA (validation)** via
+identical 5-shot prompts on **PubMedQA (pqa_labeled)**, **MedMCQA (validation)** and **MedQA (USMLE-style, bigbio/med_qa)** via
 `eval/run_benchmarks.py`. Results (base vs fine-tuned, deltas) go into the HuggingFace model
 card and the public writeup — the public leaderboard-style comparison.
 
@@ -74,7 +67,7 @@ Training needs Hopper/Blackwell GPUs; launch it on a compute provider with `whit
 pip install whitehalo==1.3.0
 whitehalo setup
 # SFT on agentic trajectories:
-whitehalo launch sft projects/health-qa/configs/sft-llama31-8b-health-agent-lora.yaml -n 1 -- --report_to=none
+whitehalo launch sft projects/health-qa/configs/sft-qwen3-8b-health-agent-lora.yaml -n 1 -- --report_to=none
 # Online GRPO with White Circle policies (create them first):
 #   halo run create-whitecircle-policies projects/health-qa/policies.json --environment <env-id>
 WHITECIRCLE_API_KEY=wc-... whitehalo launch grpo/online projects/health-qa/configs/grpo-online-health-whitecircle.yaml -n 1 -- --report_to=none

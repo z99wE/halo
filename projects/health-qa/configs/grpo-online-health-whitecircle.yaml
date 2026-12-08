@@ -6,7 +6,7 @@
 # See agent-docs/training-methods/grpo/rewards/whitecircle.md and examples/grpo/online/whitecircle/.
 
 # --- Model ---
-model_name_or_path: meta-llama/Llama-3.1-8B-Instruct
+model_name_or_path: Qwen/Qwen3-8B
 attn_implementation: sdpa
 
 # --- Dataset --- (prompts = the user questions from our trajectory set)
@@ -46,7 +46,7 @@ vllm_mode: server
 vllm_server_host: 127.0.0.1
 
 # --- Output ---
-output_dir: checkpoints/online-grpo-llama31-8b-openhealth-whitecircle
+output_dir: checkpoints/online-grpo-qwen3-8b-openhealth-whitecircle
 save_strategy: "no"
 logging_steps: 1
 report_to: none

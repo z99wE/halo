@@ -4,8 +4,8 @@
 
 Results are printed as JSON and meant to be pasted into the HuggingFace model card /
 leaderboard-style results table in the public writeup.
-Run:  python eval/run_benchmarks.py --model meta-llama/Llama-3.1-8B-Instruct \
-          --adapter checkpoints/sft-llama31-8b-openhealth-lora --n 500
+Run:  python eval/run_benchmarks.py --model Qwen/Qwen3-8B \
+          --adapter checkpoints/sft-qwen3-8b-openhealth-agent-lora --n 500
 """
 import argparse
 import json
@@ -37,6 +37,20 @@ def load_medmcqa(n: int):
         ans = ["A", "B", "C", "D"][int(r["cop"]) - 1] if 1 <= int(r["cop"]) <= 4 else "A"
         out.append({"q": r["question"],
                     "options": [r["opa"], r["opb"], r["opc"], r["opd"]], "answer": ans})
+    return out
+
+
+def load_medqa(n: int):
+    from datasets import load_dataset
+    ds = load_dataset("bigbio/med_qa", "med_qa_en_source", split="test")
+    out = []
+    for r in list(ds)[:n]:
+        opts = r["options"]
+        labels = [o["label"] for o in opts]
+        texts = [o["text"] for o in opts]
+        gold = r["answer_idx"]
+        letter = labels[gold] if gold < len(labels) else "A"
+        out.append({"q": r["question"], "options": texts, "answer": letter})
     return out
 
 
@@ -75,7 +89,7 @@ def run(model, tok, items, label: str) -> float:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="meta-llama/Llama-3.1-8B-Instruct")
+    ap.add_argument("--model", default="Qwen/Qwen3-8B")
     ap.add_argument("--adapter", default="")
     ap.add_argument("--n", type=int, default=500)
     args = ap.parse_args()
@@ -85,17 +99,20 @@ def main() -> int:
     tok = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16,
                                                  device_map="auto")
-    pub, med = load_pubmedqa(args.n), load_medmcqa(args.n)
+    pub, med, usmle = load_pubmedqa(args.n), load_medmcqa(args.n), load_medqa(args.n)
     base_pub = run(model, tok, pub, "pubmedqa_base")
     base_med = run(model, tok, med, "medmcqa_base")
+    base_usmle = run(model, tok, usmle, "medqa_base")
     if args.adapter:
         from peft import PeftModel
         ft = PeftModel.from_pretrained(model, args.adapter)
         ft_pub = run(ft, tok, pub, "pubmedqa_finetuned")
         ft_med = run(ft, tok, med, "medmcqa_finetuned")
+        ft_usmle = run(ft, tok, usmle, "medqa_finetuned")
         print(json.dumps({"summary": {
             "pubmedqa": {"base": base_pub, "finetuned": ft_pub, "delta": ft_pub - base_pub},
             "medmcqa": {"base": base_med, "finetuned": ft_med, "delta": ft_med - base_med},
+            "medqa": {"base": base_usmle, "finetuned": ft_usmle, "delta": ft_usmle - base_usmle},
         }}))
     return 0
 
