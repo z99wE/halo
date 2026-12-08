@@ -16,7 +16,7 @@ source passages
    │  Mistral teacher + Linkup/Firecrawl tools generate agentic trajectories
    │  (user -> [search: q] -> tool results -> cited answer)   -> data/generate_trajectories.py
    ▼  + plain Q&A pairs (data/generate_qa.py)          -> data/build_dataset.py (HF hub)
-   │  Halo SFT (LoRA) on trajectories                   -> configs/sft-llama31-8b-health-agent-lora.yaml
+   │  Halo SFT (LoRA) on trajectories                   -> configs/sft-qwen3-8b-health-agent-lora.yaml
    ▼  Halo ONLINE GRPO, White Circle reward policies   -> configs/grpo-online-health-whitecircle.yaml
 adapter on HuggingFace (public at submission)
    │  (optional demo: Cloudflare Workers AI BYO LoRA)  -> serve/ (not required for the track)
