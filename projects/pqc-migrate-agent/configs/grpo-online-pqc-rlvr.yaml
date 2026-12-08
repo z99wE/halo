@@ -1,0 +1,49 @@
+# Online GRPO — Qwen3-8B LoRA, RLVR reward: unit tests pass + zero classical
+# public-key primitives remain (grep) + patch applies. White Circle policy term
+# catches hallucinated PQC APIs / false "quantum-safe" claims.
+#   halo run create-whitecircle-policies projects/pqc-migrate-agent/policies.json --environment <env-id>
+#   WHITECIRCLE_API_KEY=wc-... whitehalo launch grpo/online projects/pqc-migrate-agent/configs/grpo-online-pqc-rlvr.yaml -n 1 -- --report_to=none
+
+model_name_or_path: Qwen/Qwen3-8B
+attn_implementation: sdpa
+
+dataset:
+- z99wE/pqc-migrate-sft@train
+test_size: 0.01
+prompt_field: messages
+system_prompt: "You are a post-quantum migration agent. Given code using RSA/ECC, output ONLY a unified diff patch replacing it with NIST PQC: ML-KEM-768 for key encapsulation (FIPS 203), ML-DSA-65 for signatures (FIPS 204). Never invent API names."
+
+rewards:
+  - source: whitecircle
+    name: policy
+    weight: 0.5
+    environment_id: YOUR_WHITECIRCLE_ENVIRONMENT_ID
+  # RLVR verifier (tests pass + grep clean) is attached via the reward harness in eval/verify_patch.py
+
+beta: 0.0
+num_generations: 8
+temperature: 1.0
+loss_type: grpo
+scale_rewards: batch
+
+per_device_train_batch_size: 8
+gradient_accumulation_steps: 1
+max_steps: 300
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+max_prompt_length: 4096
+max_completion_length: 4096
+
+use_vllm: true
+vllm_mode: server
+vllm_server_host: 127.0.0.1
+
+output_dir: checkpoints/online-grpo-qwen3-8b-pqc-rlvr
+save_strategy: "no"
+logging_steps: 1
+report_to: none
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
