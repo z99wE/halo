@@ -13,11 +13,12 @@ worker whose output is graded mechanically.
 
 ## Method (philosophy)
 
-Backbone: **RLSVR — arXiv 2607.23802, "From RLVR to RLSVR: task transformation induces
-self-verifiable rewards for open-ended LLM self-improvement"** — instead of human labels,
-the agent generates its own migration tasks, and only outputs that pass an exact mechanical
-checker are kept as training signal. Benchmarks: PQCImplement-Bench (arXiv 2612.03088) and
-PQCMigrate-Bench (arXiv 2612.06106) motivate the task format.
+Backbone: three proven arXiv results combined — **RLSVR (2607.23802)** for
+self-generated, mechanically-verified training tasks; **S\* test-time scaling for code
+(2502.14382)** + **self-verification (2501.19306)** so the agent emits k candidate patches
+at inference and an executable verifier picks the passing one; **anti-reward-hacking in
+recursive self-improvement (2611.37159)** via the White Circle policy term. Task format:
+PQCImplement-Bench (2612.03088) / PQCMigrate-Bench (2612.06106).
 
 1. **Data**: NIST FIPS 203/204/205 + IR 8547 + liboqs/OpenSSL docs scraped with Firecrawl,
    found with Linkup. Mistral teacher generates (classical snippet → PQC patch) pairs,
@@ -31,8 +32,10 @@ PQCMigrate-Bench (arXiv 2612.06106) motivate the task format.
 
 ## Results
 
-Held-out migration task pass rate, base vs adapter, mechanical grader
-(`eval/verify_patch.py` on `eval/held_out_tasks.json`). Table: [fill after measuring on H100].
+Held-out migration task pass@1 vs **self-verify pass@k** (k=8), base vs adapter,
+mechanical grader (`eval/verify_patch.py` on `eval/held_out_tasks.json`;
+inference loop: `inference/self_verify.py`). Table: [fill after measuring on H100].
+The headline is the pass@1 → pass@k gap: verification at inference, proven by S\*.
 
 ## Reproduce
 
@@ -46,7 +49,7 @@ whitehalo launch sft projects/pqc-migrate-agent/configs/sft-qwen3-8b-pqc-lora.ya
 - Base model: Qwen/Qwen3-8B (Apache-2.0)
 - Docs: NIST FIPS 203/204/205, NIST IR 8547, liboqs, OpenSSL (public)
 - Data generation: mistral-large-latest (Mistral API)
-- Papers: arXiv 2607.23802, 2612.03088, 2612.06106
+- Papers: arXiv 2607.23802, 2502.14382, 2501.19306, 2611.37159, 2612.03088, 2612.06106
 - Training framework: Halo (whitecircle/halo, competition branch)
 
 ## Platforms used

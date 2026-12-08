@@ -11,11 +11,21 @@ Fully autonomous — judges feed it fixed repos; no user paste, no upload UI.
 
 ## Philosophy (arXiv backbone)
 
-**RLSVR — arXiv 2607.23802** ("From RLVR to RLSVR: task transformation induces
-self-verifiable rewards"): the agent generates its *own* migration tasks and only
-mechanically-verified solutions become training signal — self-improvement without human
-labels. Task format follows **PQCImplement-Bench (2612.03088)** and **PQCMigrate-Bench
-(2612.06106)**. See `train/self_improve.py` for the loop.
+Three proven ideas, combined into one agent that checks its own work:
+
+1. **RLSVR — arXiv 2607.23802**: the agent generates its *own* migration tasks; only
+   mechanically-verified solutions become training signal (self-improvement, no human
+   labels). Loop in `train/self_improve.py`.
+2. **S\* test-time scaling for code — arXiv 2502.14382** + **self-verification
+   (arXiv 2501.19306)**: at inference the agent emits k candidate patches and an
+   *executable* verifier picks the passing one (`inference/self_verify.py`) — proven
+   Pass@k gains, and immune to LLM-judge reward hacking because the checker is exact.
+3. **Anti-reward-hacking in recursive self-improvement — arXiv 2611.37159**: White Circle
+   policy term in GRPO flags hallucinated PQC APIs / false "quantum-safe" claims.
+
+Task format follows **PQCImplement-Bench (2612.03088)** / **PQCMigrate-Bench (2612.06106)**.
+The 2050 story: an autonomous engineer that migrates code to post-quantum standards and
+*proves every patch with tests before shipping it*.
 
 ## Pipeline
 
