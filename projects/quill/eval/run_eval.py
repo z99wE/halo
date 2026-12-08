@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Base-vs-adapter pass rate on held-out migration tasks (mechanical grader).
+"""Base-vs-adapter pass rate on held-out migration tasks (mechanical + KAT/hybrid/side-channel grader).
 Run: python eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-pqc-lora
 """
 import argparse, json
 from pathlib import Path
 from verify_patch import grade
+from kat_verify import deep_grade
 
 
 def main():
@@ -30,7 +31,7 @@ def main():
             with torch.no_grad():
                 out = m.generate(inp, max_new_tokens=2048, do_sample=False)
             diff = tok.decode(out[0][inp.shape[1]:], skip_special_tokens=True)
-            ok += 1 if grade(t, diff)["pass"] else 0
+            ok += 1 if (grade(t, diff)["pass"] and all(deep_grade(t["files"], diff).values())) else 0
         return ok / len(tasks)
 
     b = pass_rate(base)

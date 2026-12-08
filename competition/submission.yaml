@@ -157,7 +157,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: [{name: "Mistral Vibe", model: "mistral-large-4-0"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Autonomous, non-chatbot agent: issue+repo in, test-verified PR diff out; graded mechanically by eval/verify_patch.py on eval/held_out_tasks.json. RLSVR self-improvement loop + S* self-verifying inference (inference/self_verify.py) + White Circle policy term. Brand DESIGN.md + BUSINESS.md (open-core B2B) in projects/quill/. On-device GGUF export in export/. Post-hackathon: $0 demo, Baseten usage-based cloud."           # free form: anything else the judges should know
+notes: "Autonomous, non-chatbot agent: issue+repo in, test-verified PR diff out; graded mechanically by eval/verify_patch.py + eval/kat_verify.py (KAT/hybrid/side-channel/CBOM) on eval/held_out_tasks.json. RLSVR self-improvement loop + S* self-verifying inference (inference/self_verify.py) + White Circle policy term. Brand DESIGN.md + BUSINESS.md (open-core B2B) in projects/quill/. On-device GGUF export in export/. Post-hackathon: $0 demo, Baseten usage-based cloud."           # free form: anything else the judges should know
 limitations: ""     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.

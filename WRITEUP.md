@@ -30,6 +30,11 @@ PQCImplement-Bench (2612.03088) / PQCMigrate-Bench (2612.06106).
    applies + grep finds zero classical primitives + tests pass, plus a **White Circle**
    policy term flagging hallucinated APIs / false "quantum-safe" claims.
 
+## Deep verification
+KAT round-trips on ML-KEM-768/ML-DSA-65 (liboqs), RFC 9370 hybrid requirement, constant-time
+hygiene check, and CBOM completeness vs the NIST 2030/2035 timeline (`eval/kat_verify.py`,
+`data/cbom_scan.py`).
+
 ## Results
 
 Held-out migration task pass@1 vs **self-verify pass@k** (k=8), base vs adapter,
