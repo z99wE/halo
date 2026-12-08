@@ -9,6 +9,14 @@ NIST PQC (ML-KEM / ML-DSA / SLH-DSA, FIPS 203/204/205). Graded mechanically:
 
 Fully autonomous — judges feed it fixed repos; no user paste, no upload UI.
 
+## Philosophy (arXiv backbone)
+
+**RLSVR — arXiv 2607.23802** ("From RLVR to RLSVR: task transformation induces
+self-verifiable rewards"): the agent generates its *own* migration tasks and only
+mechanically-verified solutions become training signal — self-improvement without human
+labels. Task format follows **PQCImplement-Bench (2612.03088)** and **PQCMigrate-Bench
+(2612.06106)**. See `train/self_improve.py` for the loop.
+
 ## Pipeline
 
 ```
