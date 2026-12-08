@@ -8,7 +8,7 @@ model_name_or_path: Qwen/Qwen3-8B
 attn_implementation: sdpa
 
 dataset:
-- z99wE/patchwright-swefix-sft@train
+- z99wE/z99wE/quill-pqc-sft@train
 test_size: 0.01
 prompt_field: messages
 system_prompt: "You are a post-quantum migration agent. Given code using RSA/ECC, output ONLY a unified diff patch replacing it with NIST PQC: ML-KEM-768 for key encapsulation (FIPS 203), ML-DSA-65 for signatures (FIPS 204). Never invent API names."
@@ -38,7 +38,7 @@ use_vllm: true
 vllm_mode: server
 vllm_server_host: 127.0.0.1
 
-output_dir: checkpoints/online-grpo-qwen3-8b-swefix-rlvr
+output_dir: checkpoints/online-grpo-qwen3-8b-quill-pqc-rlvr
 save_strategy: "no"
 logging_steps: 1
 report_to: none

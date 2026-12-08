@@ -1,8 +1,11 @@
-# Patchwright — the self-verifying engineer that ships fixes
+# Quill — the quantum-proof owl
 
-Autonomous SWE-fix agent post-trained with **Halo** on **Qwen/Qwen3-8B** (track `ft-hf`).
-Given a GitHub issue + repo snapshot, it emits a unified-diff **pull request** — and every
-PR it ships has already passed the repo's tests (executable verification, not LLM-judged).
+Deep-tech PQC in the truest sense: an autonomous agent (Halo-trained Qwen3-8B) that migrates
+RSA/ECC code to ML-KEM/ML-DSA (FIPS 203/204) and **proves every patch with executable tests**.
+Mascot: Quill, a cute fluffy intelligent owl (assets/mascot.svg).
+
+Autonomous PQC migration agent post-trained with **Halo** on **Qwen/Qwen3-8B** (track `ft-hf`).
+Given a repo, it emits a unified-diff **PR to NIST PQC** — every PR already test-verified.
 
 ## Philosophy (proven arXiv backbone)
 
@@ -31,8 +34,8 @@ Task format: SWE-bench-style issue→patch, graded by the repo's own tests.
 
 ```bash
 cp .env.example .env && bash run_pipeline.sh
-whitehalo launch sft projects/patchwright/configs/sft-qwen3-8b-swefix-lora.yaml -n 1 -- --report_to=none
-python projects/patchwright/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-swefix-lora
+whitehalo launch sft projects/quill/configs/sft-qwen3-8b-swefix-lora.yaml -n 1 -- --report_to=none
+python projects/quill/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-swefix-lora
 ```
 
 ## IP / cost

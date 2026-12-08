@@ -1,7 +1,0 @@
-[
-  {"id": "off-by-one", "files": {"sum.py": "def total(xs):\n    s = 0\n    for i in range(len(xs) - 1):\n        s += xs[i]\n    return s\n"}, "tests": "python -c \"import sum; assert sum.total([1,2,3]) == 6\"", "note": "held-out: off-by-one drops last element"},
-  {"id": "null-deref", "files": {"user.py": "def name(u):\n    return u.profile.name\n"}, "tests": "python -c \"import user; assert user.name({'profile': None}) is None\"", "note": "held-out: must handle missing profile"},
-  {"id": "wrong-operator", "files": {"calc.py": "def is_even(n):\n    return n % 2 == 1\n"}, "tests": "python -c \"import calc; assert calc.is_even(4) and not calc.is_even(3)\"", "note": "held-out: inverted parity"},
-  {"id": "index-error", "files": {"arr.py": "def first(xs):\n    return xs[1]\n"}, "tests": "python -c \"import arr; assert arr.first([7,8]) == 7\"", "note": "held-out: should return xs[0]"},
-  {"id": "type-coerce", "files": {"add.py": "def add(a, b):\n    return a + b\n"}, "tests": "python -c \"import add; assert add('2', 3) == 5\"", "note": "held-out: must coerce numeric strings"}
-]

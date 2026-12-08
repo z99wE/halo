@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+  <!-- Quill: cute fluffy intelligent owl, quantum-lattice motif -->
+  <defs>
+    <radialGradient id="body" cx="50%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#baf24a"/>
+      <stop offset="100%" stop-color="#7da812"/>
+    </radialGradient>
+  </defs>
+  <!-- ear tufts -->
+  <path d="M150 120 L185 60 L215 125 Z" fill="#3d065f"/>
+  <path d="M330 120 L295 60 L265 125 Z" fill="#3d065f"/>
+  <!-- fluffy body -->
+  <ellipse cx="240" cy="270" rx="130" ry="140" fill="url(#body)"/>
+  <!-- belly fluff -->
+  <ellipse cx="240" cy="330" rx="85" ry="70" fill="#e5ffc3"/>
+  <!-- wings -->
+  <path d="M115 260 q-35 60 10 110 q25 -45 15 -110 Z" fill="#3d065f"/>
+  <path d="M365 260 q35 60 -10 110 q-25 -45 -15 -110 Z" fill="#3d065f"/>
+  <!-- big intelligent eyes -->
+  <circle cx="195" cy="215" r="42" fill="#fff"/>
+  <circle cx="285" cy="215" r="42" fill="#fff"/>
+  <circle cx="195" cy="218" r="18" fill="#3d065f"/>
+  <circle cx="285" cy="218" r="18" fill="#3d065f"/>
+  <circle cx="201" cy="211" r="6" fill="#fff"/>
+  <circle cx="291" cy="211" r="6" fill="#fff"/>
+  <!-- glasses -->
+  <circle cx="195" cy="215" r="52" fill="none" stroke="#0a0a0a" stroke-width="7"/>
+  <circle cx="285" cy="215" r="52" fill="none" stroke="#0a0a0a" stroke-width="7"/>
+  <path d="M247 215 h-14" stroke="#0a0a0a" stroke-width="7"/>
+  <!-- beak -->
+  <path d="M240 245 l-14 22 h28 Z" fill="#ffa680"/>
+  <!-- feet -->
+  <path d="M205 405 l-10 20 M225 408 l0 22 M245 408 l10 22" stroke="#661800" stroke-width="7" stroke-linecap="round"/>
+  <path d="M275 405 l-10 20 M295 408 l0 22" stroke="#661800" stroke-width="7" stroke-linecap="round"/>
+  <!-- quantum lattice shield held in front -->
+  <g transform="translate(240 360)">
+    <path d="M0 -38 L34 0 L0 38 L-34 0 Z" fill="#3d065f" stroke="#d075ff" stroke-width="4"/>
+    <path d="M0 -38 V38 M-34 0 H34 M-24 -24 L24 24 M24 -24 L-24 24" stroke="#baf24a" stroke-width="3"/>
+    <circle r="7" fill="#baf24a"/>
+  </g>
+</svg>

@@ -10,8 +10,8 @@
 
 ## What changed and why
 
-**Patchwright** post-trains Qwen3-8B with Halo into an autonomous, self-verifying SWE-fix
-agent: given a GitHub issue + repo, it opens a PR whose tests pass. Not a chatbot — a worker
+**Quill** post-trains Qwen3-8B with Halo into an autonomous, self-verifying **PQC migration
+agent**: given a repo using RSA/ECC, it opens an ML-KEM/ML-DSA (FIPS 203/204) PR with tests green. Not a chatbot — a worker
 with mechanical, auditable output. SFT on Mistral-generated issue→patch pairs (seeded via
 Linkup/Firecrawl), RLSVR self-improvement loop (arXiv 2607.23802), online GRPO with RLVR
 rewards + White Circle policies (arXiv 2611.37159), S* self-verifying inference
@@ -20,17 +20,17 @@ weights + paid cloud bot on Baseten, data gen on Nebius. Halo unchanged.
 
 ## Result
 
-Held-out SWE task pass rate, base vs adapter, pass@1 and self-verify pass@k (k=8), graded
-mechanically (patch applies + tests pass + no test-gaming). Numbers filled in
+Held-out PQC migration task pass rate, base vs adapter, pass@1 and self-verify pass@k (k=8), graded
+mechanically (patch applies + tests pass + no classical primitives). Numbers filled in
 `submission.yaml` once measured on H100; not yet measured at this commit.
 
 ## How to reproduce
 
 ```bash
-python projects/patchwright/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-swefix-lora
+python projects/quill/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-quill-pqc-lora
 ```
 
-Training (GPU host, whitehalo 1.3.0): `whitehalo launch sft projects/patchwright/configs/sft-qwen3-8b-swefix-lora.yaml -n 1 -- --report_to=none`
+Training (GPU host, whitehalo 1.3.0): `whitehalo launch sft projects/quill/configs/sft-qwen3-8b-quill-pqc-lora.yaml -n 1 -- --report_to=none`
 
 ## What it builds on
 
@@ -40,8 +40,7 @@ Base model Qwen/Qwen3-8B (Apache-2.0). Papers: arXiv 2607.23802, 2502.14382, 250
 
 ## Limits
 
-Held-out set small at this commit (5 tasks; expand pre-final). Python-centric tasks.
-Agent emits PRs; humans still merge.
+Held-out set small at this commit (5 tasks; expand pre-final). Brand/mascot assets in projects/quill/assets/.
 
 ## Acknowledgment
 

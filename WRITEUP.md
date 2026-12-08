@@ -1,4 +1,4 @@
-# PQC-Migrate-Agent — writeup (publish on HuggingFace Space or Lovable, no sign-in)
+# Quill — writeup (publish on HuggingFace Space or Lovable, no sign-in)
 
 Team lead: @z99wE
 
@@ -40,8 +40,8 @@ The headline is the pass@1 → pass@k gap: verification at inference, proven by 
 ## Reproduce
 
 ```bash
-python projects/pqc-migrate-agent/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-pqc-lora
-whitehalo launch sft projects/pqc-migrate-agent/configs/sft-qwen3-8b-pqc-lora.yaml -n 1 -- --report_to=none
+python projects/quill/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-pqc-lora
+whitehalo launch sft projects/quill/configs/sft-qwen3-8b-pqc-lora.yaml -n 1 -- --report_to=none
 ```
 
 ## Third-party materials

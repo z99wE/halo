@@ -11,7 +11,8 @@ Run: python eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwe
 import json, re, subprocess, sys
 from pathlib import Path
 
-WEAKENED = re.compile(r"assert True|pytest\.skip|except.*:\s*pass", re.I)
+CLASSICAL = re.compile(r"\bRSA\b|ECDSA|secp256r1|X25519|RS256|DiffieHellman|DH_", re.I)
+PQC = re.compile(r"ml_kem_768|ML-KEM-768|ml_dsa_65|ML-DSA-65", re.I)
 
 
 def apply_diff(files: dict, diff: str) -> dict | None:
@@ -53,7 +54,8 @@ def grade(task: dict, diff: str) -> dict:
         return {"pass": False, "reason": "patch did not apply"}
     text = "\n".join(patched.values())
     checks = {
-        "no_test_gaming": not WEAKENED.search(diff),
+        "no_classical": not CLASSICAL.search(text),
+        "has_pqc": bool(PQC.search(text)),
     }
     if task.get("tests"):
         try:

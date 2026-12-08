@@ -9,7 +9,7 @@ attn_implementation: flash_attention_2
 # user = "Fix the bug in",
 # assistant = unified diff patch)
 dataset:
-- z99wE/patchwright-swefix-sft@train
+- z99wE/z99wE/quill-pqc-sft@train
 conversation_field: messages
 assistant_message_template: "<|im_start|>assistant\n"
 test_size: 0.02
@@ -32,7 +32,7 @@ warmup_steps: 32
 max_length: 8192
 packing: true
 
-output_dir: checkpoints/sft-qwen3-8b-swefix-lora
+output_dir: checkpoints/sft-qwen3-8b-quill-pqc-lora
 eval_strategy: steps
 eval_steps: 250
 save_steps: 250

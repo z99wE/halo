@@ -1,16 +1,15 @@
 # Patchwright — DESIGN.md (brand system, modeled on the MetaMask design-spec format)
 
 version: alpha
-name: "Patchwright"
+name: "Quill"
 description: >-
-  An autonomous, self-verifying software engineer that ships test-passing pull requests.
-  Brand borrows the MetaMask playbook: warm blush canvas instead of crypto-dark, deep plum
-  ink at display scale, ultra-heavy condensed display type, 70px superellipse cards, and a
-  mono voice for code. One audience (engineering teams), so one domain color: plum.
+  Quill — a cute, fluffy, intelligent owl mascot for a deep-tech post-quantum migration
+  agent. Brand follows the MetaMask playbook: blush canvas, plum display ink, chartreuse
+  PASS accents, 70px superellipse cards, mono voice for code. Mascot: assets/mascot.svg.
 
 seo:
-  title: "Patchwright — the self-verifying engineer that ships fixes"
-  metaDescription: "Patchwright reads a GitHub issue, writes the fix, runs the tests, and opens a verified PR. Open weights, self-verifying by construction."
+  title: "Quill — the quantum-proof owl that ships test-verified PQC migrations"
+  metaDescription: "Quill reads a repo full of RSA/ECC and opens a ML-KEM/ML-DSA PR with tests green. Halo-trained, self-verifying, Apache-2.0."
 
 colors:
   ink: "#0a0a0a"
@@ -34,10 +33,10 @@ typography:
 rounded: { sm: 4px, md: 8px, lg: 12px, card: 70px, pill: 9999px }
 
 components:
-  hero: blush canvas, plum 160px headline "SHIP THE FIX.", orange wrench triangle marks
+  hero: blush canvas, plum 160px headline "QUANTUM-PROOF. TEST-VERIFIED.", Quill mascot (assets/mascot.svg)
   card: white fill, 70px radius
   badge-pass: chartreuse pill, ink text, mono "PASS — tests green"
   badge-fail: red pill, white text, mono "FAIL"
   button-primary: ink fill, white text, pill
 
-assets: ["assets/logo.svg", "assets/hero.svg"]
+assets: ["assets/logo.svg", "assets/mascot.svg"]

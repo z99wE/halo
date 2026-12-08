@@ -1,7 +1,7 @@
-# Patchwright — post-hackathon business model (free to monetize, B2B)
+# Quill — post-hackathon business model (free to monetize, B2B)
 
 ## Product
-Autonomous SWE-fix agent on open weights (Qwen3-8B, Apache-2.0 — ours forever, no Halo
+Autonomous PQC migration agent on open weights (Qwen3-8B, Apache-2.0 — ours forever, no Halo
 dependency at runtime). Given a GitHub issue + repo, it emits a **test-verified** PR.
 Self-improving via RLSVR loop; self-verifying at inference (S* pass@k). Not a chatbot.
 
@@ -12,7 +12,7 @@ Self-improving via RLSVR loop; self-verifying at inference (S* pass@k). Not a ch
 - Market 2026: AI-native dev tools are the fastest-growing enterprise spend category.
 
 ## The moat
-Review bots (CodeRabbit, Greptile, Qodo) **comment**; Patchwright **ships** — every PR it
+Review bots (CodeRabbit, Greptile, Qodo) **comment**; Quill **ships** — every PR it
 opens has already passed the repo's tests (executable verification, not LLM-judged). That is
 a checkable, defensible difference enterprises can audit.
 
@@ -32,4 +32,4 @@ a checkable, defensible difference enterprises can audit.
 
 ## Competition answer ("aren't others doing this?")
 Yes — but they review, we verify-and-ship. Ship nothing unverified = the trust moat.
-Positioning line: *"CodeRabbit tells you what's wrong. Patchwright opens the PR that fixes it — green."*
+Positioning line: *"CodeRabbit tells you what's wrong. Quill opens the PR that fixes it — green."*

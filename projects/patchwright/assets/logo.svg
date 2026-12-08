@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-  <rect width="240" height="240" rx="70" fill="#fff1eb"/>
-  <path d="M60 170 L120 60 L180 170 Z" fill="#ffa680"/>
-  <path d="M85 170 L120 105 L155 170 Z" fill="#3d065f"/>
-  <text x="120" y="215" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="20" font-weight="bold" fill="#3d065f">PATCHWRIGHT</text>
-</svg>

@@ -2,7 +2,7 @@
 """Generate (classical code -> PQC patch) SFT pairs with the Mistral teacher, grounded in
 collected NIST/libOQS docs, self-filtered for correctness (patch applies, no classical
 primitives left). Output: data/processed/migration_pairs.jsonl {messages:[...]} + pushes
-to HF as z99wE/pqc-migrate-sft.
+to HF as z99wE/quill-pqc-sft.
 """
 import json, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -81,8 +81,8 @@ def main():
     random.Random(42).shuffle(rows)
     n = max(1, int(len(rows) * 0.02))
     DatasetDict({"train": Dataset.from_list(rows[n:]), "test": Dataset.from_list(rows[:n])}
-                ).push_to_hub("z99wE/pqc-migrate-sft", private=True)
-    print("pushed z99wE/pqc-migrate-sft (make PUBLIC at final submission)")
+                ).push_to_hub("z99wE/quill-pqc-sft", private=True)
+    print("pushed z99wE/quill-pqc-sft (make PUBLIC at final submission)")
 
 
 if __name__ == "__main__": main()
