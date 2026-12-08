@@ -14,9 +14,9 @@ export default {
     const system = {
       role: "system",
       content:
-        "You are OpenHealth QA, a plain-language public-health assistant. Answer clearly, " +
-        "cite your source when you have one, and never give dosing or a diagnosis — for personal " +
-        "medical decisions, tell the user to talk to a healthcare professional.",
+        "You are OpenHealth, a source-grounded public-health assistant. Answer in plain language, " +
+        "cite your sources inline, never give dosages or a diagnosis, and end with: " +
+        "'For personal medical decisions, talk to a healthcare professional.'",
     };
     const result = await env.AI.run("@cf/meta-llama/llama-3.1-8b-instruct-lora", {
       messages: [system, ...body.messages.slice(-8)],

@@ -37,7 +37,20 @@ def main() -> int:
     dsd = DatasetDict({k: Dataset.from_list(v) for k, v in ds.items()})
     dsd.push_to_hub(args.repo, private=True)
     print(f"pushed {len(unique)} rows ({len(ds['train'])} train / {len(ds['test'])} test) to {args.repo}")
-    print("make it PUBLIC before the final submission cutoff")
+
+    # agentic trajectories (user -> [search] -> tool -> cited answer) for SFT + GRPO prompts
+    traj_path = Path("data/processed/trajectories.jsonl")
+    if traj_path.exists():
+        trajs = [json.loads(l) for l in traj_path.open()]
+        random.Random(42).shuffle(trajs)
+        n_eval = max(1, int(len(trajs) * args.eval_frac))
+        td = DatasetDict({
+            "train": Dataset.from_list(trajs[n_eval:]),
+            "test": Dataset.from_list(trajs[:n_eval]),
+        })
+        td.push_to_hub("z99wE/openhealth-agent-trajectories", private=True)
+        print(f"pushed {len(trajs)} trajectories to z99wE/openhealth-agent-trajectories")
+    print("make them PUBLIC before the final submission cutoff")
     return 0
 
 

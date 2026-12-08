@@ -1,25 +1,27 @@
-# OpenHealth QA — plain-language public-health Q&A with Halo
+# OpenHealth Agent — source-grounded agentic health assistant with Halo
 
 Post-training track `ft-hf` (Halo Competition): fine-tune **`meta-llama/Llama-3.1-8B-Instruct`**
-with **Halo** (LoRA SFT, optional offline GRPO) into a plain-language health-information
-assistant for the general public, and serve the adapter **free on Cloudflare Workers AI**.
+with **Halo** into an *agentic* health assistant that **searches authoritative sources, then
+answers with inline citations and a clinician disclaimer** — SFT on teacher-generated agentic
+trajectories, then **online GRPO rewarded by White Circle policies** (no dosing, no diagnosis,
+citation required, disclaimer required) — and serve the adapter **free on Cloudflare Workers AI**.
 
 ## Pipeline
 
 ```
 public sources (MedlinePlus, NIH, WHO, CDC)
-   │  Firecrawl (scrape) + Linkup (search)          -> data/collect_sources.py
+   │  Firecrawl (scrape) + Linkup (search)              -> data/collect_sources.py
    ▼
 source passages
-   │  Mistral API (mistral-large-latest) generates + self-filters Q&A pairs
-   ▼                                              -> data/generate_qa.py
-SFT dataset (messages format) on HuggingFace    -> data/build_dataset.py
-   │  Halo SFT (LoRA)  whitehalo launch sft ...    -> configs/sft-llama31-8b-health-lora.yaml
-   ▼  (optional) offline GRPO with White Circle reward on agentic trajectories
-adapter on HuggingFace                          -> configs/grpo-offline-health.yaml
-   │  wrangler ai finetune create (BYO LoRA)      -> serve/upload_lora.sh
+   │  Mistral teacher + Linkup/Firecrawl tools generate agentic trajectories
+   │  (user -> [search: q] -> tool results -> cited answer)   -> data/generate_trajectories.py
+   ▼  + plain Q&A pairs (data/generate_qa.py)          -> data/build_dataset.py (HF hub)
+   │  Halo SFT (LoRA) on trajectories                   -> configs/sft-llama31-8b-health-agent-lora.yaml
+   ▼  Halo ONLINE GRPO, White Circle reward policies   -> configs/grpo-online-health-whitecircle.yaml
+adapter on HuggingFace (public at submission)
+   │  wrangler ai finetune create (BYO LoRA)            -> serve/upload_lora.sh
    ▼
-Cloudflare Worker, free inference tier          -> serve/worker.js
+Cloudflare Worker, free inference tier                  -> serve/worker.js
 ```
 
 ## Why this task
@@ -63,7 +65,7 @@ card and the public writeup — the public leaderboard-style comparison.
 
 ```bash
 cp .env.example .env        # fill in HF_TOKEN, FIRECRAWL_API_KEY, LINKUP_API_KEY, MISTRAL_API_KEY, WHITECIRCLE_API_KEY
-bash run_pipeline.sh        # collect -> generate -> dataset -> (train on GPU host) -> eval -> serve
+bash run_pipeline.sh        # collect -> trajectories -> datasets -> (train on GPU host) -> eval -> serve
 ```
 
 Training needs Hopper/Blackwell GPUs; launch it on a compute provider with `whitehalo`:
@@ -71,5 +73,9 @@ Training needs Hopper/Blackwell GPUs; launch it on a compute provider with `whit
 ```bash
 pip install whitehalo==1.3.0
 whitehalo setup
-whitehalo launch sft projects/health-qa/configs/sft-llama31-8b-health-lora.yaml -n 1 -- --report_to=none
+# SFT on agentic trajectories:
+whitehalo launch sft projects/health-qa/configs/sft-llama31-8b-health-agent-lora.yaml -n 1 -- --report_to=none
+# Online GRPO with White Circle policies (create them first):
+#   halo run create-whitecircle-policies projects/health-qa/policies.json --environment <env-id>
+WHITECIRCLE_API_KEY=wc-... whitehalo launch grpo/online projects/health-qa/configs/grpo-online-health-whitecircle.yaml -n 1 -- --report_to=none
 ```
