@@ -4,7 +4,7 @@ arXiv 2501.19306): generate k candidate patches, grade each with the EXECUTABLE 
 (eval/verify_patch.py), return the first passing one (or best-scoring). Unlike LLM-judged
 verification, the checker is exact — no reward hacking possible.
 
-Run: python inference/self_verify.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-pqc-lora --k 8
+Run: python inference/self_verify.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqc-lora --k 8
 """
 import argparse, json, sys
 from pathlib import Path
@@ -14,7 +14,7 @@ from verify_patch import grade
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="Qwen/Qwen3-8B")
+    ap.add_argument("--model", default="Qwen/Qwen3.6-35B-A3B")
     ap.add_argument("--adapter", default="")
     ap.add_argument("--k", type=int, default=8)
     ap.add_argument("--tasks", default=str(Path(__file__).parent.parent / "eval" / "held_out_tasks.json"))

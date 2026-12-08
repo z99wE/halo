@@ -23,7 +23,7 @@ PQCImplement-Bench (2612.03088) / PQCMigrate-Bench (2612.06106).
 1. **Data**: NIST FIPS 203/204/205 + IR 8547 + liboqs/OpenSSL docs scraped with Firecrawl,
    found with Linkup. Mistral teacher generates (classical snippet → PQC patch) pairs,
    pre-filtered mechanically (no RSA/ECC in added lines, real ML-KEM/ML-DSA APIs).
-2. **SFT**: Halo LoRA on Qwen/Qwen3-8B (`configs/sft-qwen3-8b-pqc-lora.yaml`).
+2. **SFT**: Halo LoRA on Qwen/Qwen3.6-35B-A3B (`configs/sft-qwen3.6-35b-a3b-pqc-lora.yaml`).
 3. **Self-improvement**: `train/self_improve.py` — model generates its own tasks, verifier
    keeps only passing solutions (RLSVR loop).
 4. **GRPO/RLVR**: Halo online GRPO (`configs/grpo-online-pqc-rlvr.yaml`); reward = patch
@@ -45,13 +45,13 @@ The headline is the pass@1 → pass@k gap: verification at inference, proven by 
 ## Reproduce
 
 ```bash
-python projects/quill/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-pqc-lora
-whitehalo launch sft projects/quill/configs/sft-qwen3-8b-pqc-lora.yaml -n 1 -- --report_to=none
+python projects/quill/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqc-lora
+whitehalo launch sft projects/quill/configs/sft-qwen3.6-35b-a3b-pqc-lora.yaml -n 1 -- --report_to=none
 ```
 
 ## Third-party materials
 
-- Base model: Qwen/Qwen3-8B (Apache-2.0)
+- Base model: Qwen/Qwen3.6-35B-A3B (Apache-2.0)
 - Docs: NIST FIPS 203/204/205, NIST IR 8547, liboqs, OpenSSL (public)
 - Data generation: mistral-large-latest (Mistral API)
 - Papers: arXiv 2607.23802, 2502.14382, 2501.19306, 2611.37159, 2612.03088, 2612.06106
@@ -65,6 +65,6 @@ whitehalo launch sft projects/quill/configs/sft-qwen3-8b-pqc-lora.yaml -n 1 -- -
 | Linkup | Found the docs |
 | Mistral API | Teacher for synthetic migration pairs |
 | White Circle | GRPO policy reward (anti hallucinated APIs) |
-| HuggingFace | Dataset sf0Jmn/quill-pqc-sft, model sf0Jmn/pqcly-qwen3-8b-lora, ZeroGPU demo Space |
+| HuggingFace | Dataset sf0Jmn/quill-pqc-sft, model sf0Jmn/pqcly-qwen3.6-35b-a3b-lora, ZeroGPU demo Space |
 | Lovable | This writeup + red→green demo |
 | Modal/NVIDIA/HF (compute credits) | Training runs on H100 |

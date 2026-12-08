@@ -7,7 +7,7 @@ clean + tests pass) are added to the training set. Self-supervised signal, no hu
 Loop:  sample classical snippets -> model patch -> verify_patch.grade -> keep if pass
        -> append to dataset -> SFT/GRPO step (Halo) -> repeat
 
-Run:  python train/self_improve.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-pqc-lora \
+Run:  python train/self_improve.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqc-lora \
           --rounds 5 --out data/processed/self_improved.jsonl
 """
 import argparse, json, random, re
@@ -30,7 +30,7 @@ CLASSICAL_POOL = [
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="Qwen/Qwen3-8B")
+    ap.add_argument("--model", default="Qwen/Qwen3.6-35B-A3B")
     ap.add_argument("--adapter", default="")
     ap.add_argument("--rounds", type=int, default=5)
     ap.add_argument("--per-round", type=int, default=64)

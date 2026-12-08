@@ -6,7 +6,7 @@ Grader: apply model's unified diff to files, then check
   2. grep: zero matches of classical_pattern in patched files
   3. grep: pqc_pattern present
   4. tests pass (if given)
-Run: python eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-pqc-lora
+Run: python eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqc-lora
 """
 import json, re, subprocess, sys
 from pathlib import Path
@@ -70,7 +70,7 @@ def grade(task: dict, diff: str) -> dict:
 def main():
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="Qwen/Qwen3-8B")
+    ap.add_argument("--model", default="Qwen/Qwen3.6-35B-A3B")
     ap.add_argument("--adapter", default="")
     ap.add_argument("--tasks", default="eval/held_out_tasks.json")
     args = ap.parse_args()

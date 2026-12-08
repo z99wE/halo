@@ -16,7 +16,7 @@ SAMPLES = {
 }
 
 _model = None
-def load(model_id="sf0Jmn/pqcly-qwen3-8b-lora", adapter=None):
+def load(model_id="sf0Jmn/pqcly-qwen3.6-35b-a3b-lora", adapter=None):
     global _model
     if _model is None:
         import torch
@@ -49,7 +49,7 @@ def run(sample_name: str, custom: str):
 if __name__ == "__main__":
     import gradio as gr
     with gr.Blocks(title="PQC-Migrate-Agent") as demo:
-        gr.Markdown("# PQC-Migrate-Agent\nAutonomous post-quantum migration agent (Halo, Qwen3-8B). Pick a sample or paste classical crypto code — get a NIST PQC patch, graded live by tests+grep.")
+        gr.Markdown("# PQC-Migrate-Agent\nAutonomous post-quantum migration agent (Halo, Qwen3.6-35B-A3B). Pick a sample or paste classical crypto code — get a NIST PQC patch, graded live by tests+grep.")
         sample = gr.Dropdown(list(SAMPLES.keys()), value=list(SAMPLES.keys())[0], label="Sample")
         custom = gr.Textbox(label="Or paste your own classical snippet", lines=6)
         btn = gr.Button("Migrate to PQC")

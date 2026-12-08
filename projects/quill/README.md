@@ -1,10 +1,10 @@
 # Pqcly — the quantum-proof migration agent (mascot: Pqcly the owl)
 
-Deep-tech PQC in the truest sense: an autonomous agent (Halo-trained Qwen3-8B) that migrates
+Deep-tech PQC in the truest sense: an autonomous agent (Halo-trained Qwen3.6-35B-A3B) that migrates
 RSA/ECC code to ML-KEM/ML-DSA (FIPS 203/204) and **proves every patch with executable tests**.
 Mascot: Quill, a cute fluffy intelligent owl (assets/mascot.svg).
 
-Autonomous PQC migration agent post-trained with **Halo** on **Qwen/Qwen3-8B** (track `ft-hf`).
+Autonomous PQC migration agent post-trained with **Halo** on **Qwen/Qwen3.6-35B-A3B** (track `ft-hf`).
 Given a repo, it emits a unified-diff **PR to NIST PQC** — every PR already test-verified.
 
 ## Philosophy (proven arXiv backbone)
@@ -34,8 +34,8 @@ Task format: SWE-bench-style issue→patch, graded by the repo's own tests.
 
 ```bash
 cp .env.example .env && bash run_pipeline.sh
-whitehalo launch sft projects/quill/configs/sft-qwen3-8b-swefix-lora.yaml -n 1 -- --report_to=none
-python projects/quill/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-swefix-lora
+whitehalo launch sft projects/quill/configs/sft-qwen3.6-35b-a3b-swefix-lora.yaml -n 1 -- --report_to=none
+python projects/quill/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-swefix-lora
 ```
 
 ## IP / cost

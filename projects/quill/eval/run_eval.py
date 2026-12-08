@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Base-vs-adapter pass rate on held-out migration tasks (mechanical + KAT/hybrid/side-channel grader).
-Run: python eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-pqc-lora
+Run: python eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqc-lora
 """
 import argparse, json
 from pathlib import Path
@@ -10,7 +10,7 @@ from kat_verify import deep_grade
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="Qwen/Qwen3-8B")
+    ap.add_argument("--model", default="Qwen/Qwen3.6-35B-A3B")
     ap.add_argument("--adapter", default="")
     ap.add_argument("--tasks", default=str(Path(__file__).parent / "held_out_tasks.json"))
     args = ap.parse_args()

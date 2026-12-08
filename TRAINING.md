@@ -9,12 +9,12 @@ whitehalo doctor
 whitehalo setup
 cp projects/quill/.env .env   # keys: HF_TOKEN etc.
 
-# 1. SFT — LoRA on Qwen3-8B over the generated migration pairs
-whitehalo launch sft projects/quill/configs/sft-qwen3-8b-quill-pqc-lora.yaml -n 1 -- --report_to=none
+# 1. SFT — LoRA on Qwen3.6-35B-A3B over the generated migration pairs
+whitehalo launch sft projects/quill/configs/sft-qwen3.6-35b-a3b-quill-pqc-lora.yaml -n 1 -- --report_to=none
 
 # 2. (optional, if time) RLSVR self-improvement rounds, then append + retrain
-python projects/quill/train/self_improve.py --model Qwen/Qwen3-8B \
-  --adapter checkpoints/sft-qwen3-8b-quill-pqc-lora --rounds 3 --per-round 32
+python projects/quill/train/self_improve.py --model Qwen/Qwen3.6-35B-A3B \
+  --adapter checkpoints/sft-qwen3.6-35b-a3b-quill-pqc-lora --rounds 3 --per-round 32
 
 # 3. Online GRPO with RLVR + White Circle policies (needs vLLM server + env id)
 #    halo run create-whitecircle-policies projects/quill/policies.json --environment <env-id>
@@ -22,11 +22,11 @@ python projects/quill/train/self_improve.py --model Qwen/Qwen3-8B \
 WHITECIRCLE_API_KEY=$WHITECIRCLE_API_KEY whitehalo launch grpo/online projects/quill/configs/grpo-online-quill-pqc-rlvr.yaml -n 1 -- --report_to=none
 
 # 4. Eval: base vs adapter, pass@1 and self-verify pass@k
-python projects/quill/eval/run_eval.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-quill-pqc-lora
-python projects/quill/inference/self_verify.py --model Qwen/Qwen3-8B --adapter checkpoints/sft-qwen3-8b-quill-pqc-lora --k 8
+python projects/quill/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-quill-pqc-lora
+python projects/quill/inference/self_verify.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-quill-pqc-lora --k 8
 
 # 5. Push adapter to HF (private until final submission)
-#    huggingface-cli upload sf0Jmn/pqcly-qwen3-8b-lora checkpoints/sft-qwen3-8b-quill-pqc-lora
+#    huggingface-cli upload sf0Jmn/pqcly-qwen3.6-35b-a3b-lora checkpoints/sft-qwen3.6-35b-a3b-quill-pqc-lora
 ```
 
 Fill `result.baseline/.value` in `competition/submission.yaml` with the measured numbers.
