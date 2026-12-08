@@ -1,41 +1,40 @@
 #!/usr/bin/env python3
 """Generate (classical code -> PQC patch) SFT pairs with the Mistral teacher, grounded in
-collected NIST/libOQS docs, self-filtered for correctness (patch applies, no classical
-primitives left). Output: data/processed/migration_pairs.jsonl {messages:[...]} + pushes
-to HF as sf0Jmn/quill-pqc-sft.
+collected NIST docs, mechanically pre-filtered, LLM-judged, parallel (8 workers).
+Output: data/processed/migration_pairs.jsonl, then pushed to HF as sf0Jmn/quill-pqc-sft.
+Run: python data/generate_migration_pairs.py --count 600
 """
-import json, os, re, subprocess, sys, tempfile
+import json, os, re, sys, itertools, threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 TEACHER = """You are a post-quantum migration agent. Rewrite the CLASSICAL code to use NIST PQC only:
 ML-KEM-768 for key encapsulation (FIPS 203, liboqs: OQS_KEM_ml_kem_768), ML-DSA-65 for signatures
-(FIPS 204, OQS_SIG_ml_dsa_65). Output a unified diff against the original. Never invent API names.
-Use only APIs present in the REFERENCE docs."""
+(FIPS 204, OQS_SIG_ml_dsa_65), X25519MLKEM768 hybrid for TLS key exchange (RFC 9370).
+Output a unified diff against the original. Never invent API names. Use only APIs in the REFERENCE docs."""
 
 FILTER = """Judge this migration pair. JSON {"keep": bool, "reason": str}. Keep only if the patch
-removes all RSA/ECC primitives, uses real ML-KEM/ML-DSA APIs from the reference, and is a valid diff."""
+removes all RSA/ECC primitives, uses real ML-KEM/ML-DSA/hybrid APIs from the reference, keeps
+KEM/SIG roles correct, and is a valid minimal diff."""
 
 CLASSICAL_SNIPPETS = [
-    "RSA-2048 key generation and PKCS#1 v1.5 encryption via openssl",
-    "ECDSA P-256 signing and verification (secp256r1)",
-    "RSA-4096 TLS certificate key exchange",
-    "ECC X25519 key agreement in a key exchange handler",
-    "RSA signature verification of a JWT (RS256)",
-    "Diffie-Hellman DH over 2048-bit prime group",
+    "Python: RSA-2048 keygen + PKCS#1 v1.5 encrypt (cryptography lib)",
+    "Python: ECDSA P-256 sign/verify (cryptography lib)",
+    "Python: JWT RS256 verification (pyjwt)",
+    "Go: crypto/ecdh X25519 key agreement",
+    "Go: crypto/rsa 4096 GenerateKey + PKCS1v15Encrypt",
+    "JS: node:crypto RSA-OAEP encrypt/decrypt",
+    "JS: jose RS256 JWT sign/verify",
+    "Rust: rsa crate 2048-bit keygen + pkcs1v15 encrypt",
+    "Java: RSA/ECB/PKCS1Padding Cipher, java.security",
+    "C: OpenSSL RSA_public_encrypt / EVP_PKEY_sign with EVP_sha256",
+    "TLS server config: ssl_ciphers with ECDHE-RSA-AES128-GCM, rsa 2048 cert",
+    "SSH: ssh-rsa host key verification",
+    "Python: Diffie-Hellman 2048-bit MODP group exchange",
+    "Go: ecdsa P-384 signature in x509 certificate verify",
+    "K8s TLS secret: tls.key is RSA 2048",
+    "Python: itsdangerous signer with RSA",
 ]
-
-
-def mistral(key, system, user, temp=0.4, retries=4):
-    import time
-    for attempt in range(retries):
-        try:
-            return _mistral_once(key, system, user, temp)
-        except Exception as e:
-            if attempt == retries - 1: raise
-            time.sleep(5 * (attempt + 1))
-
-
-def mistral_once_placeholder(): pass
 
 
 def _mistral_once(key, system, user, temp=0.4):
@@ -45,11 +44,22 @@ def _mistral_once(key, system, user, temp=0.4):
                          "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                          "temperature": temp, "response_format": {"type": "json_object"}}).encode(),
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
+    with urllib.request.urlopen(req, timeout=180) as r:
         content = json.load(r)["choices"][0]["message"]["content"]
     if isinstance(content, list):  # thinking + text blocks
         return "\n".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
     return content
+
+
+def mistral(key, system, user, temp=0.4, retries=4):
+    import time
+    for attempt in range(retries):
+        try:
+            return _mistral_once(key, system, user, temp)
+        except Exception:
+            if attempt == retries - 1:
+                raise
+            time.sleep(5 * (attempt + 1))
 
 
 def extract_json(t):
@@ -58,51 +68,61 @@ def extract_json(t):
 
 
 def patch_is_clean(diff: str) -> bool:
-    """Mechanical pre-check: no classical primitives in added lines, has ML-KEM/ML-DSA."""
-    added = [l[1:] for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++")]
-    text = "\n".join(added)
-    return bool(re.search(r"ml_kem_768|ML-KEM-768|ml_dsa_65|ML-DSA-65", text, re.I)) and \
-           not re.search(r"\bRSA\b|ECDSA|secp256r1|X25519|DH_", text)
+    added = "\n".join(l[1:] for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++"))
+    return bool(re.search(r"ml_kem_768|ML-KEM-768|ml_dsa_65|ML-DSA-65|X25519MLKEM768", added, re.I)) and \
+           not re.search(r"\bRSA\b|ECDSA|secp256r1|X25519(?!MLKEM768)|DH_", added)
 
 
 def main():
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--count", type=int, default=60, help="number of migration pairs to generate")
+    ap.add_argument("--count", type=int, default=600)
     args = ap.parse_args()
     key = os.environ["MISTRAL_API_KEY"]
+
     docs = ""
     p = Path("data/raw/pqc_docs.jsonl")
     if p.exists():
         docs = "\n\n".join(json.loads(l)["text"][:1500] for l in p.open())[:12000]
-    out = Path("data/processed/migration_pairs.jsonl"); out.parent.mkdir(parents=True, exist_ok=True)
+
+    out = Path("data/processed/migration_pairs.jsonl")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    lock = threading.Lock()
     kept = 0
-    import itertools
     f = out.open("w")
+
+    def work(snippet):
+        prompt = f"REFERENCE DOCS:\n{docs[:6000]}\n\nCLASSICAL CODE:\n{snippet}\n\nOutput JSON: {{\"diff\": \"<unified diff>\"}}"
+        try:
+            gen = extract_json(mistral(key, TEACHER, prompt))
+            diff = gen.get("diff", "")
+            if not isinstance(diff, str): return None
+            if not diff.startswith("---") and "+++" not in diff: return None
+            if not patch_is_clean(diff): return None
+            verdict = extract_json(mistral(key, FILTER, json.dumps({"diff": diff, "reference": docs[:4000]}), temp=0.0))
+            if not verdict.get("keep"): return None
+            return {"messages": [
+                {"role": "user", "content": f"Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768):\n{snippet}"},
+                {"role": "assistant", "content": diff}]}
+        except Exception as e:
+            print(f"[gen] {e}", file=sys.stderr, flush=True)
+            return None
+
     try:
-        for snippet in itertools.islice(itertools.cycle(CLASSICAL_SNIPPETS), args.count):
-            prompt = f"REFERENCE DOCS:\n{docs[:6000]}\n\nCLASSICAL CODE:\n{snippet}\n\nOutput JSON: {{\"diff\": \"<unified diff>\"}}"
-            try:
-                gen = extract_json(mistral(key, TEACHER, prompt))
-                diff = gen.get("diff", "")
-                if not isinstance(diff, str):
+        snippets = list(itertools.islice(itertools.cycle(CLASSICAL_SNIPPETS), args.count))
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            for row in ex.map(work, snippets):
+                if row is None:
                     continue
-                if not diff.startswith("---") and "+++" not in diff: continue
-                if not patch_is_clean(diff): continue
-                verdict = extract_json(mistral(key, FILTER, json.dumps({"diff": diff, "reference": docs[:4000]}), temp=0.0))
-                if not verdict.get("keep"): continue
-            except Exception as e:
-                print(f"[gen] {e}", file=sys.stderr); continue
-            f.write(json.dumps({"messages": [
-                {"role": "user", "content": f"Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65):\n{snippet}"},
-                {"role": "assistant", "content": diff}]}) + "\n")
-            f.flush()
-            kept += 1
-            print(f"[{kept}] kept", flush=True)
+                with lock:
+                    f.write(json.dumps(row) + "\n")
+                    f.flush()
+                    kept += 1
+                    print(f"[{kept}] kept", flush=True)
     finally:
         f.close()
     print(f"wrote {kept} pairs")
-    # push to hub
+
     import random
     from datasets import Dataset, DatasetDict
     rows = [json.loads(l) for l in out.open()]
@@ -113,4 +133,5 @@ def main():
     print("pushed sf0Jmn/quill-pqc-sft (make PUBLIC at final submission)")
 
 
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    main()
