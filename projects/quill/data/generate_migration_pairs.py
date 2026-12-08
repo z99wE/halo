@@ -25,7 +25,20 @@ CLASSICAL_SNIPPETS = [
 ]
 
 
-def mistral(key, system, user, temp=0.4):
+def mistral(key, system, user, temp=0.4, retries=4):
+    import time
+    for attempt in range(retries):
+        try:
+            return _mistral_once(key, system, user, temp)
+        except Exception as e:
+            if attempt == retries - 1: raise
+            time.sleep(5 * (attempt + 1))
+
+
+def mistral_once_placeholder(): pass
+
+
+def _mistral_once(key, system, user, temp=0.4):
     import urllib.request
     req = urllib.request.Request("https://api.mistral.ai/v1/chat/completions",
         data=json.dumps({"model": "mistral-large-latest",
@@ -64,24 +77,30 @@ def main():
         docs = "\n\n".join(json.loads(l)["text"][:1500] for l in p.open())[:12000]
     out = Path("data/processed/migration_pairs.jsonl"); out.parent.mkdir(parents=True, exist_ok=True)
     kept = 0
-    with out.open("w") as f:
-        import itertools
-    for snippet in itertools.islice(itertools.cycle(CLASSICAL_SNIPPETS), args.count):
+    import itertools
+    f = out.open("w")
+    try:
+        for snippet in itertools.islice(itertools.cycle(CLASSICAL_SNIPPETS), args.count):
             prompt = f"REFERENCE DOCS:\n{docs[:6000]}\n\nCLASSICAL CODE:\n{snippet}\n\nOutput JSON: {{\"diff\": \"<unified diff>\"}}"
             try:
                 gen = extract_json(mistral(key, TEACHER, prompt))
                 diff = gen.get("diff", "")
+                if not isinstance(diff, str):
+                    continue
+                if not diff.startswith("---") and "+++" not in diff: continue
+                if not patch_is_clean(diff): continue
+                verdict = extract_json(mistral(key, FILTER, json.dumps({"diff": diff, "reference": docs[:4000]}), temp=0.0))
+                if not verdict.get("keep"): continue
             except Exception as e:
                 print(f"[gen] {e}", file=sys.stderr); continue
-            if not diff.startswith("---") and "+++" not in diff: continue
-            if not patch_is_clean(diff): continue
-            verdict = extract_json(mistral(key, FILTER, json.dumps({"diff": diff, "reference": docs[:4000]}), temp=0.0))
-            if not verdict.get("keep"): continue
             f.write(json.dumps({"messages": [
                 {"role": "user", "content": f"Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65):\n{snippet}"},
                 {"role": "assistant", "content": diff}]}) + "\n")
+            f.flush()
             kept += 1
             print(f"[{kept}] kept", flush=True)
+    finally:
+        f.close()
     print(f"wrote {kept} pairs")
     # push to hub
     import random
