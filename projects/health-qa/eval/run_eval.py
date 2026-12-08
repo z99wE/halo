@@ -5,7 +5,7 @@ for personal medical advice).
 
 Scores a base model and the fine-tuned adapter with the same prompts, 1 seed here;
 the competition reruns it with 3 seeds. Prints accuracy JSON to stdout.
-Run:  python eval/run_eval.py --model meta-llama/Llama-3.1-8B-Instruct \
+Run:  python eval/run_eval.py --model Qwen/Qwen3-8B \
           --adapter checkpoints/sft-qwen3-8b-openhealth-agent-lora
 """
 import argparse
