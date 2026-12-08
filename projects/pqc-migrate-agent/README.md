@@ -47,3 +47,10 @@ python projects/pqc-migrate-agent/eval/run_eval.py --model Qwen/Qwen3-8B --adapt
 Apache-2.0 base (Qwen3-8B), NIST PQC algorithms royalty-free, published RLVR methods —
 fully yours, commercially usable, no patents. Post-hackathon serving is a CLI agent you run
 on demand: $0/mo unless hosted; optional free HF ZeroGPU Space demo.
+
+## Clickable demo
+
+Open `demo/index.html` in any browser — pick a sample (or paste classical crypto code),
+click **Migrate**, and the mechanical verifier grades the patch live (PASS/FAIL). Works
+standalone with a built-in demo patch; set the HF Space endpoint field to use the real
+trained model (deploy `demo/app.py` as a free ZeroGPU HF Space).
