@@ -14,7 +14,7 @@
 
 ## Data generation (grounded, mechanically verified)
 
-Pairs are now **grounded**: the teacher writes a realistic classical-crypto source file, then a unified diff migrating it to ML-KEM-768 / ML-DSA-65 / X25519MLKEM768. Every pair must pass the mechanical grader before it is kept (diff applies to the classical file, patched result has PQC primitives and zero classical residue); failed pairs get up to 3 verifier-feedback self-repair rounds. Two bulk runs are in flight (Nebius Token Factory + NVIDIA NIM teachers) writing to `data/processed/grounded_*.jsonl`; the merged, deduped dataset auto-pushes to HuggingFace (`sf0Jmn/pqcly-sft`) at the end of each run. Earlier description-level pairs are retained for breadth.
+Pairs are now **grounded**: the teacher writes a realistic classical-crypto source file, then a unified diff migrating it to ML-KEM-768 / ML-DSA-65 / X25519MLKEM768. Every pair must pass the mechanical grader before it is kept (diff applies to the classical file, patched result has PQC primitives and zero classical residue); failed pairs get up to 3 verifier-feedback self-repair rounds. Two bulk runs are in flight (Nebius Token Factory + NVIDIA NIM teachers) writing to `data/processed/grounded_*.jsonl`; the merged, deduped dataset auto-pushes to HuggingFace (`sf0Jmn/pqcly-sft`) at the end of each run, and `python3 data/push_dataset.py` pushes on demand. Earlier description-level pairs are retained for breadth. Every grounded pair is re-verifiable: a batch audit re-grades the whole file through the mechanical grader (49/49 passing at last audit).
 
 ## Quality assurance
 
