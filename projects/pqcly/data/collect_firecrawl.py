@@ -72,6 +72,51 @@ REAL_CODE_URLS = [
     ("Python", "pyjwt", "https://pyjwt.readthedocs.io/en/latest/usage.html"),
 ]
 
+
+# Wave 2: individual function/class pages — much higher code-block density
+WAVE2_URLS = [
+    ("Python", "x509-rsa", "https://cryptography.io/en/latest/x509/reference/"),
+    ("Python", "serialization-rsa", "https://cryptography.io/en/latest/hazmat/primitives/serialization/"),
+    ("Python", "kdf-hkdf", "https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/"),
+    ("C", "EVP_PKEY_sign", "https://www.openssl.org/docs/man3.0/man3/EVP_PKEY_sign.html"),
+    ("C", "EVP_PKEY_keygen", "https://www.openssl.org/docs/man3.0/man3/EVP_PKEY_keygen.html"),
+    ("C", "EVP_DigestVerify", "https://www.openssl.org/docs/man3.0/man3/EVP_DigestVerify.html"),
+    ("C", "X25519", "https://www.openssl.org/docs/man3.0/man7/X25519.html"),
+    ("C", "EVP_PKEY_derive", "https://www.openssl.org/docs/man3.0/man3/EVP_PKEY_derive.html"),
+    ("C#", "RSA-create", "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.rsa.create"),
+    ("C#", "ECDiffieHellman", "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.ecdiffiehellman"),
+    ("C#", "RSACng-sign", "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.rsacng.signdata"),
+    ("Java", "Signature", "https://docs.oracle.com/en/java/javase/21/docs/api/java.security.base/java/security/Signature.html"),
+    ("Java", "Cipher", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/Cipher.html"),
+    ("Java", "KeyPairGenerator", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/KeyPairGenerator.html"),
+    ("Java", "KeyAgreement", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/KeyAgreement.html"),
+    ("PHP", "openssl-verify", "https://www.php.net/manual/en/function.openssl-verify.php"),
+    ("PHP", "openssl-private-decrypt", "https://www.php.net/manual/en/function.openssl-private-decrypt.php"),
+    ("PHP", "openssl-get-publickey", "https://www.php.net/manual/en/function.openssl-get-publickey.php"),
+    ("PHP", "openssl-spki-new", "https://www.php.net/manual/en/function.openssl-spki-new.php"),
+    ("Ruby", "OpenSSL-PKey-EC", "https://docs.ruby-lang.org/en/3.3/OpenSSL/PKey/EC.html"),
+    ("Ruby", "OpenSSL-Cipher", "https://docs.ruby-lang.org/en/3.3/OpenSSL/Cipher.html"),
+    ("Ruby", "OpenSSL-X509", "https://docs.ruby-lang.org/en/3.3/OpenSSL/X509/Certificate.html"),
+    ("JavaScript", "createSign", "https://nodejs.org/api/crypto.html#cryptocreatesignalgorithm-options"),
+    ("JavaScript", "createVerify", "https://nodejs.org/api/crypto.html#cryptocreateverifyalgorithm-options"),
+    ("JavaScript", "generateKeyPair", "https://nodejs.org/api/crypto.html#cryptogeneratekeypairsynctype-options"),
+    ("JavaScript", "diffieHellman", "https://nodejs.org/api/crypto.html#cryptodiffiehellmanprime-generator-keylen"),
+    ("Rust", "rsa-RsaPrivateKey", "https://docs.rs/rsa/latest/rsa/struct.RsaPrivateKey.html"),
+    ("Rust", "rsa-RsaPublicKey", "https://docs.rs/rsa/latest/rsa/struct.RsaPublicKey.html"),
+    ("Rust", "p256-ecdsa-SigningKey", "https://docs.rs/p256/latest/p256/struct.SigningKey.html"),
+    ("Rust", "p256-ecdsa-VerifyingKey", "https://docs.rs/p256/latest/p256/struct.VerifyingKey.html"),
+    ("Rust", "ecdsa-signature", "https://docs.rs/ecdsa/latest/ecdsa/"),
+    ("Kotlin", "ktor-jwt-rsa", "https://ktor.io/docs/jwt.html"),
+    ("Kotlin", "bouncycastle-java", "https://www.bouncycastle.org/documentation.html"),
+    ("Swift", "P256-Signing", "https://developer.apple.com/documentation/cryptokit/p256/signing/privatekey"),
+    ("Swift", "Curve25519-agreement", "https://developer.apple.com/documentation/cryptokit/curve25519/keyagreement/privatekey"),
+    ("Python", "hashlib-rsa-example", "https://www.geeksforgeeks.org/how-to-encrypt-and-decrypt-using-rsa-in-python/"),
+    ("Java", "bouncycastle-rsa", "https://www.baeldung.com/java-rsa-encryption"),
+    ("Go", "rsa-SignPKCS1v15", "https://pkg.go.dev/crypto/rsa#SignPKCS1v15"),
+    ("Go", "rsa-EncryptOAEP", "https://pkg.go.dev/crypto/rsa#EncryptOAEP"),
+    ("Go", "ecdsa-GenerateKey", "https://pkg.go.dev/crypto/ecdsa#GenerateKey"),
+]
+
 FENCE = re.compile(r"```[a-zA-Z0-9+#.]*\n(.*?)```", re.S)
 
 
@@ -128,7 +173,7 @@ def mode_real_code(key, out_path):
                 pass
     kept = 0
     with out.open("a") as f:
-        for lang, prim, url in REAL_CODE_URLS:
+        for lang, prim, url in REAL_CODE_URLS + WAVE2_URLS:
             md = scrape(key, url)
             blocks = [b.strip() for m in FENCE.finditer(md) for b in [m.group(1)]]
             # docs.rs/go doc code may also appear as indented blocks; keep it simple
