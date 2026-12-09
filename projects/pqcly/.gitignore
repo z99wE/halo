@@ -1,3 +1,5 @@
 
 # generated training data lives on HuggingFace (sf0Jmn/pqcly-sft), not in the repo
 data/processed/*.jsonl
+data/fireworks_qa/
+data/processed/.harvest_state.json

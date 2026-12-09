@@ -202,6 +202,7 @@ def main():
     ap.add_argument("--judge", choices=["mistral", "nebius", "nvidia", "fireworks"], default="nvidia",
                     help="judge teacher for bulk runs; mistral reserved for spot-checks")
     ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--temp", type=float, default=0.4, help="teacher sampling temperature (re-passes at higher temp add diversity)")
     ap.add_argument("--real", action="store_true",
                     help="input side comes from real-world snippets collected via Linkup (data/processed/real_snippets.jsonl); teacher writes only the migration")
     ap.add_argument("--snippets", default="data/processed/real_snippets.jsonl")
@@ -222,15 +223,15 @@ def main():
                 if attempt == 4: raise
                 _t.sleep(6 * (attempt + 1) + random.uniform(0, 2))  # jitter: avoid thundering herd
     if args.teacher == "mistral":
-        gen_fn = lambda sys_, usr_: _retry(mistral, key, sys_, usr_, 0.4)
+        gen_fn = lambda sys_, usr_: _retry(mistral, key, sys_, usr_, args.temp)
     elif args.teacher == "nebius":
-        gen_fn = lambda sys_, usr_: _retry(_nebius_once, nkey, sys_, usr_, 0.4)
+        gen_fn = lambda sys_, usr_: _retry(_nebius_once, nkey, sys_, usr_, args.temp)
     elif args.teacher == "fireworks":
-        gen_fn = lambda sys_, usr_: _retry(_fireworks_once, fwkey, sys_, usr_, 0.4)
+        gen_fn = lambda sys_, usr_: _retry(_fireworks_once, fwkey, sys_, usr_, args.temp)
     elif args.teacher == "openrouter":
-        gen_fn = lambda sys_, usr_: _retry(_openrouter_once, orkey, sys_, usr_, 0.4)
+        gen_fn = lambda sys_, usr_: _retry(_openrouter_once, orkey, sys_, usr_, args.temp)
     else:
-        gen_fn = lambda sys_, usr_: _retry(_nvidia_once, vkey, sys_, usr_, 0.4)
+        gen_fn = lambda sys_, usr_: _retry(_nvidia_once, vkey, sys_, usr_, args.temp)
     if args.judge == "mistral":
         judge_fn = lambda sys_, usr_: _retry(mistral, key, sys_, usr_, 0.0)
     elif args.judge == "nebius":
