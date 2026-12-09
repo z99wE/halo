@@ -15,6 +15,10 @@ test_size: 0.02
 
 # --- Parallelism & MoE precision (per Halo qwen3_5_moe example) ---
 expert_parallel_size: 1
+# EP1: Halo defaults fsdp_shard_ep1_experts=true, which conflicts with
+# fp32_non_ep_params (FSDP2 uniform-dtype assert). Single GPU needs no expert
+# sharding, so disable it (remedy per Halo's own load_rules error).
+fsdp_shard_ep1_experts: false
 moe_balancing: bias_update_transient
 fp32_router: true
 fp32_experts: true
