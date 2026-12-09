@@ -1,10 +1,9 @@
-# SFT — Qwen3.6-35B-A3B LoRA on Pqcly migration pairs (classical code -> PQC patch).
-# Aligned with Halo's examples/sft/qwen3_5/qwen3.5-35b-a3b-ultrachat-ep.yaml (qwen3_5_moe family).
-# SINGLE-GPU variant (EP1) for 1xHopper hosts, e.g. HF Jobs h200 ($5/hr).
-# Gradient accumulation 16->128 keeps the effective global batch at 128.
-# Launch: halo launch sft <this.yaml> --nproc 1 -- --report_to=none
+# SFT — Qwen3.6-35B-A3B LoRA on Pqcly pairs. SINGLE-GPU recipe rebuilt from Halo's official
+# 1-GPU 35B-A3B example pattern (qwen4/qwen4-35b-a3b-1gpu-lora.yaml): bf16 whole-model, no
+# EP keys, no fp32 precision keys, moe_balancing none (router frozen), fused cross-entropy.
 
 model_name_or_path: Qwen/Qwen3.6-35B-A3B
+moe_balancing: none      # router frozen under LoRA (per Halo 1-GPU example)
 
 # --- Dataset ---
 dataset:
@@ -13,20 +12,11 @@ conversation_field: messages
 assistant_message_template: "<|im_start|>assistant\n"
 test_size: 0.02
 
-# --- Parallelism & MoE precision (per Halo qwen3_5_moe example) ---
-expert_parallel_size: 1
-# EP1: Halo defaults fsdp_shard_ep1_experts=true, which conflicts with
-# fp32_non_ep_params (FSDP2 uniform-dtype assert). Single GPU needs no expert
-# sharding, so disable it (remedy per Halo's own load_rules error).
-fsdp_shard_ep1_experts: false
-moe_balancing: bias_update_transient
-fp32_router: true
-fp32_experts: true
-fp32_non_ep_params: true
-
 # --- Attention & kernels ---
 attn_implementation: flash_attention_2
 packing: true
+liger_kernel_config:
+  fused_linear_cross_entropy: true
 max_length: 8192
 
 # --- LoRA ---
@@ -38,11 +28,10 @@ lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_p
 # --- Training ---
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
-gradient_accumulation_steps: 128
-num_train_epochs: 2.0  # budget wrap: ~30M tokens, 1.5-3h on one H200
+num_train_epochs: 2.0
 gradient_checkpointing_kwargs:
   use_reentrant: false
-learning_rate: 1.0e-04
+gradient_accumulation_steps: 16   # official 1-GPU recipe
 lr_scheduler_type: cosine
 warmup_steps: 32
 
