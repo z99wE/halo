@@ -248,6 +248,7 @@ def main():
             docs += "\n\n".join(json.loads(l)["text"][:1500] for l in p.open())[:12000]
 
     out = Path(args.out)
+    repair_log = out.parent / (out.stem + "_repairs.jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
     lock = threading.Lock()
     kept = 0
@@ -317,12 +318,25 @@ def main():
                         diff = synth_diff(fname, classical, patched_file)
                         user = ("Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768).\n"
                                 f"File: {fname}\n\n{classical}")
+                        try:
+                            with open(repair_log, "a") as rf:
+                                rf.write(json.dumps({"task": snippet, "repaired": attempt > 0,
+                                                     "patch": patched_file[:8000],
+                                                     "turns": attempt + 2}) + "\n")
+                        except Exception:
+                            pass
                         return {"messages": [{"role": "user", "content": user},
                                              {"role": "assistant", "content": diff}]}
                     residue = [m.group(0) for m in vp.CLASSICAL.finditer(patched_file)][:8]
                     fb = "classical residue found: " + (", ".join(residue) if residue else "none") \
                         + f"; has_pqc={g.get('has_pqc')}"
                     print(f"[repair {attempt + 1}/3] gate failed ({fb}) for: {snippet[:60]}", flush=True)
+                    try:
+                        with open(repair_log, "a") as rf:
+                            rf.write(json.dumps({"task": snippet, "failed_patch": patched_file[:8000],
+                                                 "feedback": fb, "attempt": attempt + 1}) + "\n")
+                    except Exception:
+                        pass
                     prompt = (f"Your migrated file was REJECTED. Grader: {fb}.\n"
                               f"Original file ({fname}):\n{classical}\n\nYour migrated file:\n{patched_file}\n\n"
                               "Write a corrected FULL migrated file with no classical crypto anywhere "
