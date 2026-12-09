@@ -290,6 +290,7 @@ def main():
                 return {"messages": [{"role": "user", "content": user},
                                      {"role": "assistant", "content": diff}]}
             if args.grounded:
+                snippet = item  # task description string
                 prompt = (f"REFERENCE DOCS:\n{docs[:6000]}\n\nTASK:\n{snippet}\n\n"
                           "Write the classical file, then the full migrated file. Output JSON only.")
                 gen, classical, fname = extract_json(gen_fn(GROUNDED_TEACHER, prompt)), None, None
