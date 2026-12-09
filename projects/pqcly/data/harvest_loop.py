@@ -52,6 +52,25 @@ QUERIES = [
     "RS256 vs ES256 jwt sign example", "RSA file encryption example python",
     "RSA public key encrypt javascript example",
 ]
+QUERIES += [
+    # academic sources: arXiv + IACR ePrint papers carry real implementation listings
+    "site:arxiv.org RSA implementation code",
+    "site:arxiv.org ECDSA signature implementation",
+    "site:arxiv.org diffie hellman key exchange implementation code",
+    "site:arxiv.org RSA OAEP implementation listing",
+    "site:arxiv.org X25519 implementation code",
+    "site:eprint.iacr.org RSA implementation code",
+    "site:eprint.iacr.org ECDSA implementation",
+    "site:eprint.iacr.org RSA OAEP side channel implementation",
+    "arxiv paper RSA encryption python implementation appendix",
+    "arxiv paper ECDSA C implementation code listing",
+    "arxiv lattice RSA comparison implementation code",
+    "arxiv JWT RSA implementation evaluation code",
+    "eprint.iacr.org post quantum migration implementation listing",
+    "arxiv ML-KEM Kyber implementation benchmark code",
+    "arxiv ML-DSA Dilithium implementation code listing",
+    "arxiv hybrid X25519 Kyber implementation code",
+]
 
 
 def load_state():
@@ -79,7 +98,7 @@ def linkup_search(key, q, depth="deep", retries=4):
             time.sleep(5 * (attempt + 1))
 
 
-def fc_scrape(key, url, retries=2):
+def fc_scrape(key, url, retries=3):
     for attempt in range(retries):
         try:
             req = urllib.request.Request(
