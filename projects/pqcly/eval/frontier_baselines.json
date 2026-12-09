@@ -1,0 +1,770 @@
+{
+  "nebius": {
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "k": 1,
+    "pass@k": 0.2927,
+    "n": 41,
+    "passes": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "details": [
+      {
+        "id": "heldout-rsa_keygen",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-rsa_oaep",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-ecdsa_sign",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-jwt_rs256",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-ecdh_x25519",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-dh_modp",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-rsa_verify_webhook",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-rsa_keywrap",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-go_x25519",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-go_ecdsa",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-go_rsa",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-js_rs256",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-js_rsa_oaep",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-java_rsa",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-c_openssl_rsa",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-rust_rsa",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-tls_config",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-ssh_hostkey",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-k8s_tls",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-php_openssl",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-ruby_rsa",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-01",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-02",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "wild-03",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "wild-04",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "wild-05",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "wild-06",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "wild-07",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "wild-08",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "wild-09",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-10",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-11",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-12",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-13",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-14",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-15",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-16",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "wild-17",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-18",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "wild-19",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "wild-20",
+        "sample": 0,
+        "pass": false
+      }
+    ]
+  },
+  "nvidia": {
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "k": 1,
+    "pass@k": 0.3171,
+    "n": 41,
+    "passes": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "details": [
+      {
+        "id": "heldout-rsa_keygen",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-rsa_oaep",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-ecdsa_sign",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-jwt_rs256",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-ecdh_x25519",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-dh_modp",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-rsa_verify_webhook",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-rsa_keywrap",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-go_x25519",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-go_ecdsa",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-go_rsa",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-js_rs256",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-js_rsa_oaep",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-java_rsa",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "heldout-c_openssl_rsa",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-rust_rsa",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-tls_config",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-ssh_hostkey",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-k8s_tls",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-php_openssl",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-ruby_rsa",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-01",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-02",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-03",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-04",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-05",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-06",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-07",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-08",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-09",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-10",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-11",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-12",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-13",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-14",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-15",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-16",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-17",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-18",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-19",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-20",
+        "sample": 0,
+        "pass": false
+      }
+    ]
+  },
+  "bynara": {
+    "model": "muse-ember-1.1-free",
+    "k": 1,
+    "pass@k": 0.5122,
+    "n": 41,
+    "passes": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "details": [
+      {
+        "id": "heldout-rsa_keygen",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-rsa_oaep",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-ecdsa_sign",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-jwt_rs256",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-ecdh_x25519",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-dh_modp",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-rsa_verify_webhook",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-rsa_keywrap",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-go_x25519",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-go_ecdsa",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-go_rsa",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-js_rs256",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-js_rsa_oaep",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-java_rsa",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-c_openssl_rsa",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-rust_rsa",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "heldout-tls_config",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-ssh_hostkey",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-k8s_tls",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-php_openssl",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "heldout-ruby_rsa",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-01",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-02",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-03",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-04",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-05",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-06",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-07",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-08",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-09",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-10",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-11",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-12",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-13",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-14",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-15",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-16",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-17",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-18",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "wild-19",
+        "sample": 0,
+        "pass": true
+      },
+      {
+        "id": "wild-20",
+        "sample": 0,
+        "pass": false
+      }
+    ]
+  }
+}

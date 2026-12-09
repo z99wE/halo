@@ -61,15 +61,16 @@ def gen(m, tok, task, max_new=2048, do_sample=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen3.6-35B-A3B")
-    ap.add_argument("--adapter", default="")
+    ap.add_argument("--adapter", default="", help="PEFT adapter dir (stock peft load; NOT for Halo mixed expert-LoRA adapters)")
+    ap.add_argument("--merged", default="", help="Merged model dir (from merge_peft_adapters --streaming); evaluated as 'adapter'")
     ap.add_argument("--tasks", default="held_out_tasks.json,wild_eval_tasks.json")
     ap.add_argument("--k", type=int, default=4)
     ap.add_argument("--out", default="eval_results.json")
     args = ap.parse_args()
+    assert args.adapter or args.merged, "need --adapter or --merged"
 
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    from peft import PeftModel
 
     sets = {}
     for name in args.tasks.split(","):
@@ -104,14 +105,26 @@ def main():
     base_per = eval_model(model, "base", sample_k=1)
     results["base_per_task"] = base_per
 
-    if args.adapter:
+    # free the base weights before loading the second model (96GB card holds one at a time)
+    del model
+    import gc
+    gc.collect()
+    torch.cuda.empty_cache()
+
+    if args.merged:
+        ft = AutoModelForCausalLM.from_pretrained(args.merged, torch_dtype=torch.bfloat16, device_map="auto")
+        ft_per = eval_model(ft, "adapter", sample_k=args.k)
+        results["adapter_per_task"] = ft_per
+        results["adapter"]["merged_from"] = args.merged
+    else:
+        from peft import PeftModel
         ft = PeftModel.from_pretrained(model, args.adapter)
         ft_per = eval_model(ft, "adapter", sample_k=args.k)
         results["adapter_per_task"] = ft_per
-        b = results["base"]["pass@1"]
-        a = results["adapter"]["pass@1"]
-        results["adapter"]["pass@k"] = sum(1 for r in ft_per if r.get(f"pass@{args.k}")) / max(len(ft_per), 1)
-        results["delta_pass@1"] = a - b
+    b = results["base"]["pass@1"]
+    a = results["adapter"]["pass@1"]
+    results["adapter"]["pass@k"] = sum(1 for r in ft_per if r.get(f"pass@{args.k}")) / max(len(ft_per), 1)
+    results["delta_pass@1"] = a - b
 
     Path(args.out).write_text(json.dumps(results, indent=1))
     print(f"results -> {args.out}", flush=True)
