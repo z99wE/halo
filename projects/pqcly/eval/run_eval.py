@@ -37,15 +37,25 @@ def passed(task, diff):
 
 
 def gen(m, tok, task, max_new=2048, do_sample=False):
-    msgs = [{"role": "user", "content": build_user(task)}]
-    inp = tok.apply_chat_template(msgs, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(m.device)
     import torch
+    msgs = [{"role": "user", "content": build_user(task)}]
+    enc = tok.apply_chat_template(msgs, tokenize=True, add_generation_prompt=True, return_tensors="pt")
+    # transformers may return a BatchEncoding (dict) or a raw tensor depending on version
+    input_ids = enc["input_ids"] if hasattr(enc, "keys") and "input_ids" in enc else enc
+    if hasattr(input_ids, "to"):
+        input_ids = input_ids.to(m.device)
+    attention_mask = None
+    if hasattr(enc, "keys") and "attention_mask" in enc:
+        attention_mask = enc["attention_mask"].to(m.device)
     kw = dict(max_new_tokens=max_new, do_sample=do_sample)
     if do_sample:
         kw.update(temperature=0.7, top_p=0.95)
+    gen_kw = dict(input_ids=input_ids, **kw)
+    if attention_mask is not None:
+        gen_kw["attention_mask"] = attention_mask
     with torch.no_grad():
-        out = m.generate(inp, **kw)
-    return tok.decode(out[0][inp.shape[1]:], skip_special_tokens=True)
+        out = m.generate(**gen_kw)
+    return tok.decode(out[0][input_ids.shape[1]:], skip_special_tokens=True)
 
 
 def main():
