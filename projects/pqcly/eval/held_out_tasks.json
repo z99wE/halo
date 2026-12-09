@@ -1,27 +1,149 @@
 [
-  {
-    "id": "rsa-keygen-to-mlkem",
-    "files": {"keygen.py": "from cryptography.hazmat.primitives.asymmetric import rsa\n\ndef make_key():\n    return rsa.generate_private_key(public_exponent=65537, key_size=2048)\n"},
-    "note": "held-out: RSA-2048 keygen must become ML-KEM-768 encapsulation"
+ {
+  "id": "heldout-rsa_keygen",
+  "files": {
+   "code.py": "from cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n"
   },
-  {
-    "id": "ecdsa-jwt-to-mldsa",
-    "files": {"auth.py": "import jwt\n\ndef verify(token, key):\n    return jwt.decode(token, key, algorithms=['RS256'])\n"},
-    "note": "held-out: RS256 JWT verify must become ML-DSA-65"
+  "note": "held-out: rsa_keygen must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-rsa_oaep",
+  "files": {
+   "code.py": "from cryptography.hazmat.primitives.asymmetric import padding\nct = pub.encrypt(msg, padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None))\n"
   },
-  {
-    "id": "ecdh-to-hybrid",
-    "files": {"kex.go": "package kex\n\nimport \"crypto/ecdh\"\n\nfunc KeyExchange() { c := ecdh.X25519() }\n"},
-    "note": "held-out: X25519 must become X25519MLKEM768 hybrid"
+  "note": "held-out: rsa_oaep must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-ecdsa_sign",
+  "files": {
+   "code.py": "from cryptography.hazmat.primitives.asymmetric import ec\npriv = ec.generate_private_key(ec.SECP256R1())\nsig = priv.sign(data, ec.ECDSA(hashes.SHA256()))\n"
   },
-  {
-    "id": "rsa-encrypt-to-kem",
-    "files": {"enc.py": "def encrypt(pub, msg):\n    return pub.encrypt(msg, padding=PKCS1v15())  # RSA\n"},
-    "note": "held-out: RSA PKCS1v15 encrypt must become ML-KEM-768 encapsulate"
+  "note": "held-out: ecdsa_sign must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-jwt_rs256",
+  "files": {
+   "auth.py": "import jwt\ntoken = jwt.encode({'sub': u}, key, algorithm='RS256')\n"
   },
-  {
-    "id": "dh-group-to-mlkem",
-    "files": {"dh.c": "void dh() { /* 2048-bit MODP group Diffie-Hellman */ }\n"},
-    "note": "held-out: finite-field DH must become ML-KEM-768"
-  }
+  "note": "held-out: jwt_rs256 must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-ecdh_x25519",
+  "files": {
+   "kex.py": "from cryptography.hazmat.primitives.asymmetric import x25519\nsk = x25519.X25519PrivateKey.generate()\nshared = sk.exchange(peer_pub)\n"
+  },
+  "note": "held-out: ecdh_x25519 must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-dh_modp",
+  "files": {
+   "dh.py": "params = dh.generate_parameters(generator=2, key_size=2048)\npriv = params.generate_private_key()\n"
+  },
+  "note": "held-out: dh_modp must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-rsa_verify_webhook",
+  "files": {
+   "webhook.py": "sig = rsa_verify(pub, payload, sig)  # RS256 webhook\n"
+  },
+  "note": "held-out: rsa_verify_webhook must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-rsa_keywrap",
+  "files": {
+   "wrap.py": "wrapped = rsa_wrap(pub, dek)  # RSA-OAEP key wrap\n"
+  },
+  "note": "held-out: rsa_keywrap must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-go_x25519",
+  "files": {
+   "snippet_8.ext": "package kex\nimport \"crypto/ecdh\"\nfunc Exchange() { k, _ := ecdh.X25519().GenerateKey(rand.Reader) }\n"
+  },
+  "note": "held-out: go_x25519 must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-go_ecdsa",
+  "files": {
+   "snippet_9.ext": "package sig\nimport \"crypto/ecdsa\"\nfunc Sign() { ecdsa.SignASN1(priv, digest, nil) }\n"
+  },
+  "note": "held-out: go_ecdsa must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-go_rsa",
+  "files": {
+   "snippet_10.ext": "package enc\nimport \"crypto/rsa\"\nfunc Gen() { k, _ := rsa.GenerateKey(rand.Reader, 2048) }\n"
+  },
+  "note": "held-out: go_rsa must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-js_rs256",
+  "files": {
+   "snippet_11.ext": "const jwt = require('jsonwebtoken');\nconst t = jwt.sign(payload, key, { algorithm: 'RS256' });\n"
+  },
+  "note": "held-out: js_rs256 must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-js_rsa_oaep",
+  "files": {
+   "snippet_12.ext": "const { publicEncrypt } = require('crypto');\nconst ct = publicEncrypt({ key: pub, padding: constants.RSA_PKCS1_OAEP_PADDING }, msg);\n"
+  },
+  "note": "held-out: js_rsa_oaep must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-java_rsa",
+  "files": {
+   "snippet_13.ext": "Cipher c = Cipher.getInstance(\"RSA/ECB/PKCS1Padding\");\nc.init(Cipher.ENCRYPT_MODE, pub);\n"
+  },
+  "note": "held-out: java_rsa must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-c_openssl_rsa",
+  "files": {
+   "snippet_14.ext": "EVP_PKEY *k = EVP_RSA_gen(2048);\nEVP_PKEY_sign(ctx, sig, &siglen, digest, dlen);\n"
+  },
+  "note": "held-out: c_openssl_rsa must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-rust_rsa",
+  "files": {
+   "snippet_15.ext": "use rsa::{RsaPrivateKey, PaddingScheme};\nlet sk = RsaPrivateKey::new(&mut rng, 2048)?;\n"
+  },
+  "note": "held-out: rust_rsa must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-tls_config",
+  "files": {
+   "snippet_16.ext": "ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384;\nssl_certificate /etc/nginx/rsa2048.crt;\n"
+  },
+  "note": "held-out: tls_config must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-ssh_hostkey",
+  "files": {
+   "snippet_17.ext": "HostKeyAlgorithms ssh-rsa\n"
+  },
+  "note": "held-out: ssh_hostkey must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-k8s_tls",
+  "files": {
+   "snippet_18.ext": "apiVersion: v1\nkind: Secret\ntype: kubernetes.io/tls\ndata:\n  tls.key: <rsa-2048-pem>\n"
+  },
+  "note": "held-out: k8s_tls must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-php_openssl",
+  "files": {
+   "snippet_19.ext": "$k = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);\n"
+  },
+  "note": "held-out: php_openssl must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ },
+ {
+  "id": "heldout-ruby_rsa",
+  "files": {
+   "snippet_20.ext": "key = OpenSSL::PKey::RSA.new(2048)\nsig = key.sign(OpenSSL::Digest::SHA256.new, data)\n"
+  },
+  "note": "held-out: ruby_rsa must migrate to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)"
+ }
 ]
