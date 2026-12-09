@@ -241,9 +241,10 @@ def main():
         judge_fn = lambda sys_, usr_: _retry(_nvidia_once, vkey, sys_, usr_, 0.0, NVIDIA_JUDGE)
 
     docs = ""
-    p = Path("data/raw/pqc_docs.jsonl")
-    if p.exists():
-        docs = "\n\n".join(json.loads(l)["text"][:1500] for l in p.open())[:12000]
+    for raw in ["data/raw/pqc_docs.jsonl", "data/raw/pqc_usage_docs.jsonl"]:
+        p = Path(raw)
+        if p.exists():
+            docs += "\n\n".join(json.loads(l)["text"][:1500] for l in p.open())[:12000]
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
