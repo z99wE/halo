@@ -36,10 +36,14 @@ def passed(task, diff):
     return bool(d.get("has_pqc") and d.get("cbom_complete") and d.get("no_secret_dependent_branch"))
 
 
-def gen(m, tok, task, max_new=2048, do_sample=False):
+def gen(m, tok, task, max_new=3072, do_sample=False):
     import torch
     msgs = [{"role": "user", "content": build_user(task)}]
-    enc = tok.apply_chat_template(msgs, tokenize=True, add_generation_prompt=True, return_tensors="pt")
+    # enable_thinking=False: Qwen3.6 is a hybrid reasoner; without suppression it
+    # emits a reasoning preamble instead of the bare diff the grader needs
+    # (verified by eval/debug_merge.py debug v2: heldout-rsa_oaep passes fully).
+    enc = tok.apply_chat_template(msgs, tokenize=True, add_generation_prompt=True,
+                                  return_tensors="pt", enable_thinking=False)
     # transformers may return a BatchEncoding (dict) or a raw tensor depending on version
     input_ids = enc["input_ids"] if hasattr(enc, "keys") and "input_ids" in enc else enc
     if hasattr(input_ids, "to"):
