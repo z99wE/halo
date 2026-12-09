@@ -13,6 +13,10 @@ REPO = "sf0Jmn/pqcly-sft"
 
 
 def main():
+    # integrity gate: purge eval overlaps first, then let the audit speak
+    import subprocess, sys as _sys
+    subprocess.run([_sys.executable, "data/purge_eval_overlap.py"], check=False)
+    subprocess.run([_sys.executable, "eval/contamination_audit.py"], check=True)
     rows, seen = [], set()
     for jf in sorted(Path("data/processed").glob("*.jsonl")):
         for line in jf.open():
