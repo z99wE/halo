@@ -37,7 +37,9 @@ def synth_diff(fname, classical, patched):
 
 def main():
     pairs, n_traces = 0, 0
-    with OUT.open("a") as out_f:
+    seen = set()  # idempotency: (task, last-failure hash) must be unique
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    with OUT.open("w") as out_f:  # rebuild from traces each run (append would duplicate)
         for tf in TRACE_FILES:
             tasks = {}  # task -> {"failures": [...], "success": {...}}
             for l in tf.open():
@@ -56,6 +58,10 @@ def main():
                 if not succ or not fails:
                     continue
                 last_fail = fails[-1]
+                key = hash((task, last_fail["failed_patch"]))
+                if key in seen:
+                    continue
+                seen.add(key)
                 classical, fname = succ["classical"], succ.get("fname", "app.py")
                 fixed = succ["patch"]
                 # re-verify the final file mechanically before teaching it

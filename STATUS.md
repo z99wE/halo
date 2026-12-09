@@ -14,9 +14,7 @@
 
 ## Data generation (grounded, mechanically verified)
 
-**Current: ~2,390 verified pairs across five teacher lineages** — DeepSeek-V4.1-Flash (Nebius Token Factory), Nemotron-550B (NVIDIA NIM), mistral-large, Kimi K3.1 Pro (Fireworks), Claude Sonnet 5.5 (OpenRouter) — plus the earlier description-level batch. Claude batch: 92/100 kept within the $5 OpenRouter cap. Mistral batch: 197/200 (98.5% yield). Dataset on HuggingFace: `sf0Jmn/pqcly-sft` (train 2,344 / test 47), re-pushed at each milestone via `data/push_dataset.py`.
-
-Pairs are now **grounded**: the teacher writes a realistic classical-crypto source file, then a unified diff migrating it to ML-KEM-768 / ML-DSA-65 / X25519MLKEM768. Every pair must pass the mechanical grader before it is kept (diff applies to the classical file, patched result has PQC primitives and zero classical residue); failed pairs get up to 3 verifier-feedback self-repair rounds. Bulk runs (Nebius, NVIDIA NIM, Kimi/Fireworks) write to `data/processed/grounded_*.jsonl`; the merged, deduped dataset auto-pushes to HuggingFace (`sf0Jmn/pqcly-sft`) at the end of each run, and `python3 data/push_dataset.py` pushes on demand. Earlier description-level pairs are retained for breadth. Every grounded pair is re-verifiable: a batch audit re-grades the whole file through the mechanical grader (49/49 passing at last audit).
+**Current: ~6,820 audited-clean pairs across EIGHT teacher lineages** — DeepSeek-V4.1-Flash (Nebius), Nemotron-550B (NVIDIA), mistral-large, Kimi K3.1 Pro + GLM-5.3-Flash (Fireworks), Claude Sonnet 5.5 (OpenRouter), GPT-5-mini + Gemini-3.8-flash (OpenRouter) — plus 453 earlier description-level pairs. Composition: ~3,640 grounded synthetic, ~1,400 real-code (Linkup + Firecrawl pools, 576+ harvested snippets incl. Stack Overflow/GitHub/arXiv/IACR sources), 306 multi-turn self-correction (repair traces), remainder prior batches. Every pair passes the mechanical grader; contamination audit clean (81 probes). Dataset: `sf0Jmn/pqcly-sft`, re-pushed at milestones via `data/push_dataset.py`.
 
 ## Quality assurance
 
