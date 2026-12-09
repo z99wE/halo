@@ -14,7 +14,8 @@ import re
 import sys
 from pathlib import Path
 
-TRAIN_FILES = sorted(Path("data/processed").glob("grounded*.jsonl")) + \
+TRAIN_FILES = [p for p in sorted(Path("data/processed").glob("grounded*.jsonl"))
+               if not p.name.endswith("_repairs.jsonl")] + \
               [Path(p) for p in ["data/processed/migration_pairs.jsonl",
                                 "data/processed/mistral_extra.jsonl",
                                 "data/processed/nvidia_bulk.jsonl"]]
@@ -54,10 +55,10 @@ def main():
         for l in tf.open():
             try:
                 d = json.loads(l)
+                user = normalize(d["messages"][0]["content"])
             except Exception:
                 continue
             n_train += 1
-            user = normalize(d["messages"][0]["content"])
             # exact containment: the full eval code inside a training prompt
             for full_probe in [p for p in probes if len(p) > 200]:
                 if full_probe in user:
