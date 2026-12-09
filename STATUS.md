@@ -12,9 +12,11 @@
 - Every pair passes mechanical gates (patch applies · zero classical primitives · FIPS parameter sets) plus an LLM judge; duplicates deduplicated on write.
 - Target: 10,000+ unique verified pairs. Progress flushed incrementally to `projects/pqcly/data/processed/` and pushed to `sf0Jmn/pqcly-sft` (HuggingFace, private until final submission).
 
-## Data generation (grounded, mechanically verified)
+## Data generation (FROZEN — Dec 10)
 
-**Current: ~6,820 audited-clean pairs across EIGHT teacher lineages** — DeepSeek-V4.1-Flash (Nebius), Nemotron-550B (NVIDIA), mistral-large, Kimi K3.1 Pro + GLM-5.3-Flash (Fireworks), Claude Sonnet 5.5 (OpenRouter), GPT-5-mini + Gemini-3.8-flash (OpenRouter) — plus 453 earlier description-level pairs. Composition: ~3,640 grounded synthetic, ~1,400 real-code (Linkup + Firecrawl pools, 576+ harvested snippets incl. Stack Overflow/GitHub/arXiv/IACR sources), 306 multi-turn self-correction (repair traces), remainder prior batches. Every pair passes the mechanical grader; contamination audit clean (81 probes). Dataset: `sf0Jmn/pqcly-sft`, re-pushed at milestones via `data/push_dataset.py`.
+**FINAL DATASET: 10,278 unique verified pairs** — 10,073 train / 205 test on `sf0Jmn/pqcly-sft`. Composition: ~5,100 grounded synthetic, ~2,900 real-code (Linkup + Firecrawl pools, 690 harvested snippets incl. SO/GitHub/arXiv/IACR), 529 multi-turn self-correction (from 4,417 repair traces), remainder prior batches across NINE teacher lineages (DeepSeek, Nemotron, Mistral, Kimi, Claude, GLM, GPT-5-mini, Gemini, Muse). Every pair passes the mechanical grader; contamination audit CLEAN (81 probes vs all pairs); eval-overlap purge gates every push. 20 sealed wild-eval tasks excluded.
+
+**Training: EP1 SFT LAUNCHED on HuggingFace Jobs** — job 6b196ca2521aa6716e046705, 1xH200, halo:hopper-1.3.0 image, probe-validated chain; auto-uploads adapter to sf0Jmn/pqcly-qwen3.6-35b-lora.
 
 ## Quality assurance
 
