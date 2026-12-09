@@ -139,6 +139,42 @@ def _openrouter_once(key, system, user, temp=0.4, model=None, json_mode=True):
     return content
 
 
+BYNARA_BASE = "https://router.bynara.id/v1/chat/completions"
+BYNARA_MODEL = os.environ.get("BYNARA_MODEL", "muse-ember-1.1-free")
+BYNARA_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+             "AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36")  # WAF requires browser UA
+
+
+def _bynara_once(key, system, user, temp=0.4, model=None):
+    import urllib.request
+    payload = {"model": model or BYNARA_MODEL,
+               "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+               "temperature": temp}
+    try:
+        payload["response_format"] = {"type": "json_object"}
+    except Exception:
+        pass
+    req = urllib.request.Request(BYNARA_BASE, data=json.dumps(payload).encode(),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                 "User-Agent": BYNARA_UA})
+    try:
+        with urllib.request.urlopen(req, timeout=240) as r:
+            content = json.load(r)["choices"][0]["message"]["content"]
+    except urllib.error.HTTPError as e:
+        if e.code == 400:  # some models lack JSON mode
+            del payload["response_format"]
+            req = urllib.request.Request(BYNARA_BASE, data=json.dumps(payload).encode(),
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                         "User-Agent": BYNARA_UA})
+            with urllib.request.urlopen(req, timeout=240) as r:
+                content = json.load(r)["choices"][0]["message"]["content"]
+        else:
+            raise
+    if isinstance(content, list):
+        return "\n".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+    return content
+
+
 def mistral(key, system, user, temp=0.4, retries=4):
     import time
     for attempt in range(retries):
@@ -198,7 +234,7 @@ def main():
     ap.add_argument("--count", type=int, default=600)
     ap.add_argument("--append", action="store_true", help="append to the dataset instead of overwriting")
     ap.add_argument("--out", default="data/processed/migration_pairs.jsonl")
-    ap.add_argument("--teacher", choices=["mistral", "nebius", "nvidia", "fireworks", "openrouter"], default="nvidia")
+    ap.add_argument("--teacher", choices=["mistral", "nebius", "nvidia", "fireworks", "openrouter", "bynara"], default="nvidia")
     ap.add_argument("--judge", choices=["mistral", "nebius", "nvidia", "fireworks"], default="nvidia",
                     help="judge teacher for bulk runs; mistral reserved for spot-checks")
     ap.add_argument("--workers", type=int, default=16)
@@ -214,6 +250,7 @@ def main():
     vkey = os.environ.get("NVIDIA_API_KEY", "")
     fwkey = os.environ.get("FIREWORKS_API_KEY", "")
     orkey = os.environ.get("OPENROUTER_API_KEY", "")
+    bnkey = os.environ.get("OPENAI_API_KEY", "")  # bynara router key
     import time as _t
     def _retry(fn, *a, **kw):
         for attempt in range(5):
@@ -230,6 +267,8 @@ def main():
         gen_fn = lambda sys_, usr_: _retry(_fireworks_once, fwkey, sys_, usr_, args.temp)
     elif args.teacher == "openrouter":
         gen_fn = lambda sys_, usr_: _retry(_openrouter_once, orkey, sys_, usr_, args.temp)
+    elif args.teacher == "bynara":
+        gen_fn = lambda sys_, usr_: _retry(_bynara_once, bnkey, sys_, usr_, args.temp)
     else:
         gen_fn = lambda sys_, usr_: _retry(_nvidia_once, vkey, sys_, usr_, args.temp)
     if args.judge == "mistral":
