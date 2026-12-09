@@ -4,7 +4,10 @@ cd "$(dirname "$0")"
 set -a; [ -f .env ] && . ./.env; set +a
 
 python data/collect_pqc_docs.py
-python data/generate_migration_pairs.py --count 600 --append --teacher nvidia --judge nvidia --workers 16
+# grounded generation: teacher writes the classical file too; every pair is
+# mechanically verified (diff applies + PQC present + no classical residue)
+# with up to 3 verifier-feedback self-repair rounds before it is kept.
+python data/generate_migration_pairs.py --count 600 --append --grounded --teacher nvidia --workers 12 --out data/processed/grounded.jsonl
 # (merge + HF push happens at the end of each gen run)
 
 # Training (GPU host, 8xH100, whitehalo 1.3.0):

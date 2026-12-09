@@ -8,6 +8,9 @@ import json, os, random, re, sys, itertools, threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "eval"))
+import verify_patch as vp
+
 TEACHER = """You are a post-quantum migration agent. Rewrite the CLASSICAL code to use NIST PQC only:
 ML-KEM-768 for key encapsulation (FIPS 203, liboqs: OQS_KEM_ml_kem_768), ML-DSA-65 for signatures
 (FIPS 204, OQS_SIG_ml_dsa_65), X25519MLKEM768 hybrid for TLS key exchange (RFC 9370).
@@ -107,6 +110,17 @@ def extract_json(t):
     return json.loads(m.group(0)) if m else {}
 
 
+GROUNDED_TEACHER = (
+    "You are a post-quantum cryptography migration engineer. Given a short task "
+    "description (language, classical primitive, deployment context), first WRITE a "
+    "small realistic classical-crypto source file (15-40 lines, with a plausible "
+    "filename, imports, and usage) that uses ONLY the classical primitive, then "
+    "produce a unified diff migrating it to NIST PQC (ML-KEM-768 / ML-DSA-65 / "
+    "X25519MLKEM768, FIPS 203/204, RFC 9370 hybrid where a KEM is needed). The diff "
+    "must apply cleanly to the file you wrote. Reply with ONLY JSON: "
+    '{"filename": "<name>", "classical": "<full original file>", "diff": "<unified diff>"}')
+
+
 def patch_is_clean(diff: str) -> bool:
     added = "\n".join(l[1:] for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++"))
     return bool(re.search(r"ml_kem_768|ML-KEM-768|ml_dsa_65|ML-DSA-65|X25519MLKEM768", added, re.I)) and \
@@ -123,8 +137,10 @@ def main():
     ap.add_argument("--judge", choices=["mistral", "nebius", "nvidia"], default="nvidia",
                     help="judge teacher for bulk runs; mistral reserved for spot-checks")
     ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--grounded", action="store_true",
+                    help="teacher also writes the classical file; pair kept ONLY if the diff mechanically applies and passes the grader")
     args = ap.parse_args()
-    key = os.environ["MISTRAL_API_KEY"]
+    key = os.environ.get("MISTRAL_API_KEY", "")
     nkey = os.environ.get("NEBIUS_API_KEY", "")
     vkey = os.environ.get("NVIDIA_API_KEY", "")
     import time as _t
@@ -167,8 +183,46 @@ def main():
                 pass
 
     def work(snippet):
-        prompt = f"REFERENCE DOCS:\n{docs[:6000]}\n\nCLASSICAL CODE:\n{snippet}\n\nOutput JSON: {{\"diff\": \"<unified diff>\"}}"
         try:
+            if args.grounded:
+                prompt = (f"REFERENCE DOCS:\n{docs[:6000]}\n\nTASK:\n{snippet}\n\n"
+                          "Write the classical file, then the migration diff. Output JSON only.")
+                gen, classical, fname = extract_json(gen_fn(GROUNDED_TEACHER, prompt)), None, None
+                for attempt in range(3):  # self-repair: verifier feedback to the teacher
+                    if not isinstance(gen, dict):
+                        break
+                    if classical is None:
+                        fname = gen.get("filename", "")
+                        classical = gen.get("classical", "")
+                        if not (isinstance(fname, str) and isinstance(classical, str)):
+                            break
+                        fname = fname.split("/")[-1].strip() or "app.py"
+                        if not classical.strip():
+                            break
+                    diff = gen.get("diff", "")
+                    if not (isinstance(diff, str) and diff.startswith("---")):
+                        break
+                    # MECHANICAL GATE: the diff must apply to the classical file and
+                    # the patched result must contain PQC and no classical residue.
+                    g = vp.grade({"id": snippet, "files": {fname: classical}}, diff)
+                    if g.get("pass") and g.get("has_pqc") and g.get("no_classical"):
+                        user = ("Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768).\n"
+                                f"File: {fname}\n\n{classical}")
+                        return {"messages": [{"role": "user", "content": user},
+                                             {"role": "assistant", "content": diff}]}
+                    fb = json.dumps({k: v for k, v in g.items() if k != "pass"})
+                    print(f"[repair {attempt + 1}/3] gate failed ({fb}) for: {snippet[:60]}", flush=True)
+                    prompt = (f"REFERENCE DOCS:\n{docs[:3000]}\n\n"
+                              f"Your migration diff was REJECTED by the mechanical grader: {fb}.\n"
+                              f"Original file ({fname}):\n{classical}\n\nYour diff:\n{diff}\n\n"
+                              "Fix the diff so the PATCHED file has no classical crypto at all "
+                              "(remove RSA/ECDSA/DH/X25519 imports, calls, variable names, comments; "
+                              "use ML-KEM-768 / ML-DSA-65 / X25519MLKEM768 only) and the diff still "
+                              "applies to the original. Output JSON: "
+                              '{"filename": "' + fname + '", "classical": <original unchanged>, "diff": "<corrected diff>"}')
+                    gen = extract_json(gen_fn(GROUNDED_TEACHER, prompt))
+                return None
+            prompt = f"REFERENCE DOCS:\n{docs[:6000]}\n\nCLASSICAL CODE:\n{snippet}\n\nOutput JSON: {{\"diff\": \"<unified diff>\"}}"
             gen = extract_json(gen_fn(TEACHER, prompt))
             diff = gen.get("diff", "")
             if not isinstance(diff, str): return None
@@ -201,14 +255,20 @@ def main():
         f.close()
     print(f"wrote {kept} pairs")
 
-    import random
     from datasets import Dataset, DatasetDict
-    rows = [json.loads(l) for l in out.open() if l.strip()]
-    if str(out) != "data/processed/migration_pairs.jsonl":
-        # side file (parallel run): merge with the primary dataset before pushing
-        primary = Path("data/processed/migration_pairs.jsonl")
-        if primary.exists():
-            rows += [json.loads(l) for l in primary.open() if l.strip()]
+    # merge ALL processed files (full-pair hash dedupe) before pushing
+    rows, seen = [], set()
+    for jf in sorted(Path("data/processed").glob("*.jsonl")):
+        for l in jf.open():
+            try:
+                d = json.loads(l)
+                h = hash(json.dumps(d["messages"], sort_keys=True))
+                if h in seen:
+                    continue
+                seen.add(h)
+                rows.append(d)
+            except Exception:
+                pass
     random.Random(42).shuffle(rows)
     n = max(1, int(len(rows) * 0.02))
     DatasetDict({"train": Dataset.from_list(rows[n:]), "test": Dataset.from_list(rows[:n])}

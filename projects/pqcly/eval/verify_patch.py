@@ -12,7 +12,7 @@ Run: python eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/
 import json, re, subprocess, sys, pathlib
 from pathlib import Path
 
-CLASSICAL = re.compile(r"\bRSA\b|ECDSA|secp256r1|X25519|RS256|DiffieHellman|DH_", re.I)
+CLASSICAL = re.compile(r"\bRSA\b|ECDSA|secp256r1|X25519(?!MLKEM768)|RS256|DiffieHellman|DH_", re.I)
 PQC = re.compile(r"ml_kem_768|ML-KEM-768|ml_dsa_65|ML-DSA-65", re.I)
 
 

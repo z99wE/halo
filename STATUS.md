@@ -12,6 +12,10 @@
 - Every pair passes mechanical gates (patch applies · zero classical primitives · FIPS parameter sets) plus an LLM judge; duplicates deduplicated on write.
 - Target: 10,000+ unique verified pairs. Progress flushed incrementally to `projects/pqcly/data/processed/` and pushed to `sf0Jmn/pqcly-sft` (HuggingFace, private until final submission).
 
+## Data generation (grounded, mechanically verified)
+
+Pairs are now **grounded**: the teacher writes a realistic classical-crypto source file, then a unified diff migrating it to ML-KEM-768 / ML-DSA-65 / X25519MLKEM768. Every pair must pass the mechanical grader before it is kept (diff applies to the classical file, patched result has PQC primitives and zero classical residue); failed pairs get up to 3 verifier-feedback self-repair rounds. Two bulk runs are in flight (Nebius Token Factory + NVIDIA NIM teachers) writing to `data/processed/grounded_*.jsonl`; the merged, deduped dataset auto-pushes to HuggingFace (`sf0Jmn/pqcly-sft`) at the end of each run. Earlier description-level pairs are retained for breadth.
+
 ## Quality assurance
 
 - `eval/verify_patch.py` — mechanical grader (patch application + primitive scan + tests).
