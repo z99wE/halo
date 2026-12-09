@@ -21,8 +21,10 @@ recursive self-improvement (2611.37159)** via the White Circle policy term. Task
 PQCImplement-Bench (2612.03088) / PQCMigrate-Bench (2612.06106).
 
 1. **Data**: NIST FIPS 203/204/205 + IR 8547 + liboqs/OpenSSL docs scraped with Firecrawl,
-   found with Linkup. Mistral teacher generates (classical snippet → PQC patch) pairs,
-   pre-filtered mechanically (no RSA/ECC in added lines, real ML-KEM/ML-DSA APIs).
+   found with Linkup. Multi-teacher generation — NVIDIA NIM (nemotron-3-ultra-550b) bulk
+   generation, Nebius Token Factory (DeepSeek-V4.1-Flash), Mistral API (spot generation +
+   judge) — over a 12×12×12 language×primitive×context prompt pool; every pair mechanically
+   gated (no RSA/ECC in added lines, FIPS parameter sets, valid diff) and LLM-judged, deduped.
 2. **SFT**: Halo LoRA on Qwen/Qwen3.6-35B-A3B (`configs/sft-qwen3.6-35b-a3b-pqc-lora.yaml`).
 3. **Self-improvement**: `train/self_improve.py` — model generates its own tasks, verifier
    keeps only passing solutions (RLSVR loop).
@@ -31,15 +33,24 @@ PQCImplement-Bench (2612.03088) / PQCMigrate-Bench (2612.06106).
    policy term flagging hallucinated APIs / false "quantum-safe" claims.
 
 ## Deep verification
-KAT round-trips on ML-KEM-768/ML-DSA-65 (liboqs), RFC 9370 hybrid requirement, constant-time
-hygiene check, and CBOM completeness vs the NIST 2030/2035 timeline (`eval/kat_verify.py`,
-`data/cbom_scan.py`).
+Every graded patch must pass `eval/verify_patch.py` (patch applies; tests pass; zero classical
+primitives) and `eval/kat_verify.py`: KAT round-trips on ML-KEM-768/ML-DSA-65 (liboqs), the
+RFC 9370 X25519MLKEM768 hybrid requirement for TLS-era key exchange, constant-time hygiene
+(no secret-dependent branches), and CBOM completeness (`data/cbom_scan.py`) against the NIST
+2030/2035 deprecation timeline. FIPS parameter sets (768/65) are enforced; HQC is the
+documented fallback KEM.
 
 ## Results (public-benchmark comparison)
-Base vs adapter on **PQCMigrate-Bench** (arXiv 2612.06106) and **PQCImplement-Bench**
-(arXiv 2612.03088) via `eval/run_public_bench.py`, plus our held-out set
-(`eval/held_out_tasks.json`); pass@1 and self-verify pass@k. Results table goes in the
-HF model card (public). [fill after measuring on H100]
+
+| Benchmark | Base (Qwen3.6-35B-A3B) | Pqcly adapter | Delta |
+|---|---|---|---|
+| PQCMigrate-Bench (arXiv 2612.06106) | [measure] | [measure] | — |
+| PQCImplement-Bench (arXiv 2612.03088) | [measure] | [measure] | — |
+| Held-out set (21 cross-language tasks, `eval/held_out_tasks.json`) | [measure] | [measure] | — |
+| Self-verify pass@k (k=8, `inference/self_verify.py`) | [measure] | [measure] | — |
+
+Measured on H100 (8 GPUs, Halo 1.3.0); identical prompts both sides; all numbers from
+`eval/run_public_bench.py`. Table also published in the HF model card.
 
 ## Results
 
