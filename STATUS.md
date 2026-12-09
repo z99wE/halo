@@ -16,7 +16,9 @@
 
 **FINAL DATASET: 10,278 unique verified pairs** — 10,073 train / 205 test on `sf0Jmn/pqcly-sft`. Composition: ~5,100 grounded synthetic, ~2,900 real-code (Linkup + Firecrawl pools, 690 harvested snippets incl. SO/GitHub/arXiv/IACR), 529 multi-turn self-correction (from 4,417 repair traces), remainder prior batches across NINE teacher lineages (DeepSeek, Nemotron, Mistral, Kimi, Claude, GLM, GPT-5-mini, Gemini, Muse). Every pair passes the mechanical grader; contamination audit CLEAN (81 probes vs all pairs); eval-overlap purge gates every push. 20 sealed wild-eval tasks excluded.
 
-**Training: EP1 SFT LAUNCHED on HuggingFace Jobs** — job 6b196ca2521aa6716e046705, 1xH200, halo:hopper-1.3.0 image, probe-validated chain; auto-uploads adapter to sf0Jmn/pqcly-qwen3.6-35b-lora.
+**Training: COMPLETE — EP1 SFT on HuggingFace Jobs** (job 6b197a0e521aa6716e047ce8): 166 steps, 2 epochs, 33.5 min on 1xH200, final train_loss 0.143, 14.3M output tokens, token accuracy 96.4%. Adapter live at sf0Jmn/pqcly-qwen3.6-35b-lora/adapter/checkpoint-166. Total training spend under $8 (including two cheap pre-training aborts: FSDP dtype conflict, fp32 OOM — both caught before compute; plus fla#640 tilelang fix at first backward).
+
+**Next: evals** — base vs adapter pass@1/pass@k on 21 synthetic held-out + 20 sealed wild tasks; frontier zero-shot baselines; measured numbers into manifest/writeup.
 
 ## Quality assurance
 
