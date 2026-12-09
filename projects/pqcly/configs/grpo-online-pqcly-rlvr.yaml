@@ -1,0 +1,71 @@
+# Online GRPO (RLVR + White Circle) — Qwen3.6-35B-A3B LoRA on Pqcly migration prompts.
+# Built on Halo's examples/grpo/online/qwen3_5/online-grpo-qwen3.6-35b-a3b-dapo-math.yaml
+# (qwen3_5_moe: EP=2 — train GPUs 1,2 + vLLM rollout server on GPU 0).
+#
+#   halo run create-whitecircle-policies projects/pqcly/policies.json --environment <env-id>
+#   (set environment_id below, then start the vLLM server per agent-docs/training-methods/grpo/online.md)
+#   WHITECIRCLE_API_KEY=wc-... whitehalo launch grpo/online projects/pqcly/configs/grpo-online-pqcly-rlvr.yaml -n 3 -- --report_to=none
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3.6-35B-A3B
+attn_implementation: flash_attention_2
+model_init_kwargs:
+  output_router_logits: true
+moe_balancing: none  # explicit aux_loss is REJECTED on a GRPO trainer; router logits stay on for MoE metrics
+
+# --- Parallelism (EP=2 on the 2 train GPUs, vLLM server separate) ---
+expert_parallel_size: 2
+
+# --- Dataset (Pqcly migration prompts) ---
+dataset:
+- sf0Jmn/pqcly-sft@train
+test_size: 0.01
+prompt_field: messages
+system_prompt: "You are a post-quantum migration agent. Given code using RSA/ECC, output ONLY a unified diff patch replacing it with NIST PQC: ML-KEM-768 for key encapsulation (FIPS 203), ML-DSA-65 for signatures (FIPS 204), X25519MLKEM768 hybrid for TLS (RFC 9370). Never invent API names."
+
+# --- Rewards ---
+rewards:
+  - source: whitecircle    # flags hallucinated APIs, fake fixes, left-in classical primitives
+    name: policy
+    weight: 1.0
+    environment_id: YOUR_WHITECIRCLE_ENVIRONMENT_ID
+  # RLVR verifier (patch applies + tests pass + grep clean) is attached via eval/verify_patch.py
+  # as the rollout-grading harness; White Circle adds the anti-reward-hacking policy term.
+
+# --- GRPO hyperparameters (per Halo's Qwen3.6-35B-A3B example) ---
+beta: 0.0
+num_iterations: 1
+epsilon: 0.15
+scale_rewards: group
+num_generations: 8
+temperature: 1.0
+loss_type: grpo
+
+# --- Training ---
+per_device_train_batch_size: 1
+num_train_epochs: 1.0
+gradient_accumulation_steps: 8
+gradient_checkpointing_kwargs:
+  use_reentrant: true   # EP requires reentrant GC
+learning_rate: 1.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 20
+max_prompt_length: 4096
+max_completion_length: 4096
+
+# --- vLLM rollout server ---
+use_vllm: true
+vllm_mode: server
+vllm_server_host: 127.0.0.1
+
+# --- PEFT ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+# --- Output ---
+output_dir: checkpoints/online-grpo-qwen3.6-35b-a3b-pqcly-rlvr
+save_strategy: "no"
+logging_steps: 1
+report_to: none

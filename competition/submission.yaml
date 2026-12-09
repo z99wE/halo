@@ -102,7 +102,7 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "z99wE/pqcly-qwen3.6-35b-a3b-lora"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "sf0Jmn/pqcly-qwen3.6-35b-lora"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqcly-lora.yaml"            # path of the Halo config you trained with
   command: "whitehalo launch sft projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqcly-lora.yaml -n 1 -- --report_to=none"           # the training command you ran. Its seed goes in result.seed.

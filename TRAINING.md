@@ -10,7 +10,7 @@ whitehalo setup
 cp projects/pqcly/.env .env   # keys: HF_TOKEN etc.
 
 # 1. SFT — LoRA on Qwen3.6-35B-A3B over the generated migration pairs
-whitehalo launch sft projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqcly-lora.yaml -n 1 -- --report_to=none
+whitehalo launch sft projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqcly-lora.yaml -n 8 -- --report_to=none
 
 # 2. (optional, if time) RLSVR self-improvement rounds, then append + retrain
 python projects/pqcly/train/self_improve.py --model Qwen/Qwen3.6-35B-A3B \
