@@ -56,6 +56,62 @@ QUERY_BANK = [
     ("Java", "DH", "java keyagreement diffie hellman example"),
 ]
 
+
+# B2B / enterprise-stack queries: the shapes a per-repo migration bot actually
+# meets in client codebases (auth middleware, payments, TLS, secrets, signing)
+B2B_QUERY_BANK = [
+    ("Java", "Spring Security RSA", "spring security rsa key pair jwt example code"),
+    ("Java", "Spring JWT RS256", "spring boot jjwt RS256 sign example"),
+    ("Java", "mTLS", "java httpclient mutual tls keystore example"),
+    ("Java", "payment RSA", "java RSA encrypt payment data example code"),
+    ("C#", "RSACryptoServiceProvider", "c# RSACryptoServiceProvider sign verify example"),
+    ("C#", "X509 certs", "c# X509Certificate2 RSA private key example"),
+    ("C#", "JWT RS256", "c# jwt signed RS256 validation example"),
+    ("C#", "BouncyCastle ECDSA", "c# bouncycastle ecdsa sign example"),
+    ("Python", "Django RSA", "django rsa encrypt user data example"),
+    ("Python", "Stripe webhook", "python stripe webhook signature verification example"),
+    ("Python", "JWT RS256", "python pyjwt RS256 encode decode example"),
+    ("Python", "paramiko RSA", "paramiko rsa key ssh connect example"),
+    ("Python", "TLS client", "python requests ssl verify rsa certificate example"),
+    ("Go", "http TLS", "golang http server tls rsa cert example"),
+    ("Go", "JWT RS256", "golang jwt rs256 sign parse example"),
+    ("Go", "ssh host key", "golang ssh known_hosts rsa host key example"),
+    ("JavaScript", "Express JWT", "node express jsonwebtoken RS256 middleware example"),
+    ("JavaScript", "crypto sign", "node js crypto createSign rsa example"),
+    ("JavaScript", "TLS server", "node https server rsa key example"),
+    ("TypeScript", "jose JWKS", "typescript jose createRemoteJWKSet RS256 example"),
+    ("TypeScript", "node crypto", "typescript node crypto publicEncrypt rsa example"),
+    ("Rust", "actix TLS", "rust actix tls rsa certificate example"),
+    ("Rust", "JSON web token", "rust jsonwebtoken rs256 encode example"),
+    ("PHP", "Laravel RSA", "laravel rsa encryption sign example"),
+    ("PHP", "JWT RS256", "php firebase jwt rs256 encode example"),
+    ("Ruby", "Rails RSA", "ruby rails openssl rsa sign example"),
+    ("Ruby", "JWT RS256", "ruby jwt rs256 sign example"),
+    ("Swift", "URLSession TLS", "swift urlsession certificate pinning rsa example"),
+    ("Kotlin", "RSA", "kotlin java security rsa cipher example"),
+    ("nginx", "TLS", "nginx ssl_certificate rsa ssl_protocols tls example config"),
+    ("Kubernetes", "TLS secrets", "kubernetes tls secret kubectl create tls cert rsa example"),
+    ("Postgres", "pgcrypto", "postgresql pgcrypto rsa encrypt example"),
+    ("MongoDB", "TLS", "mongodb tls ca pem rsa certificate example"),
+    ("gRPC", "mTLS", "grpc mtls go client credentials example"),
+    ("OAuth", "RS256", "oauth2 server rs256 access token sign example"),
+    ("SAML", "RSA sign", "saml response rsa signature verification example"),
+    ("Apache", "TLS", "apache httpd sslcertificatefile rsa example"),
+    ("Envoy", "TLS", "envoy tls_certificate rsa example yaml"),
+    ("RabbitMQ", "TLS", "rabbitmq tls cert rsa example configuration"),
+    ("Kafka", "mTLS", "kafka ssl keystore rsa example"),
+    ("Vault", " Transit RSA", "hashicorp vault transit rsa sign example api"),
+    ("AWS", "KMS RSA", "aws kms rsa sign encrypt example python boto3"),
+    ("GCP", "KMS RSA", "gcp kms rsa sign example python"),
+    ("Python", "cryptography OAEP", "python cryptography rsa oaep encrypt file example"),
+    ("Python", "Fernet legacy", "python rsa encrypt json payload example code"),
+    ("Java", "Weblogic TLS", "java sslcontext truststore rsa example"),
+    ("JS", "webhook RSA", "node verify webhook rsa signature example"),
+    ("Mobile", "RSA keystore", "android keystore rsa encrypt example"),
+    ("iOS", "SecKey RSA", "ios seckey rsa encrypt example swift"),
+    ("Hardware", "PKCS11 RSA", "pkcs11 rsa sign example c code"),
+]
+
 FENCE = re.compile(r"```[a-zA-Z0-9+#]*\n(.*?)```", re.S)
 
 
@@ -109,7 +165,7 @@ def main():
                 pass
     kept = 0
     with out.open("a") as f:
-        for lang, prim, q in QUERY_BANK:
+        for lang, prim, q in QUERY_BANK + B2B_QUERY_BANK:
             results = linkup_search(key, q)
             got = 0
             for res in results:
