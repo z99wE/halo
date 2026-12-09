@@ -37,6 +37,24 @@ CLASSICAL_SNIPPETS = [
 ]
 
 
+NEBIUS_BASE = "https://api.studio.nebius.com/v1/chat/completions"
+NEBIUS_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+
+
+def _nebius_once(key, system, user, temp=0.4):
+    import urllib.request
+    req = urllib.request.Request(NEBIUS_BASE,
+        data=json.dumps({"model": NEBIUS_MODEL,
+                         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                         "temperature": temp}).encode(),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        content = json.load(r)["choices"][0]["message"]["content"]
+    if isinstance(content, list):
+        return "\n".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+    return content
+
+
 def _mistral_once(key, system, user, temp=0.4):
     import urllib.request
     req = urllib.request.Request("https://api.mistral.ai/v1/chat/completions",
@@ -77,8 +95,23 @@ def main():
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=600)
+    ap.add_argument("--append", action="store_true", help="append to the dataset instead of overwriting")
+    ap.add_argument("--teacher", choices=["mistral", "nebius"], default="nebius",
+                    help="generation teacher; judge is always Mistral")
     args = ap.parse_args()
     key = os.environ["MISTRAL_API_KEY"]
+    nkey = os.environ.get("NEBIUS_API_KEY", "")
+    gen_fn = (lambda sys_, usr_, t: mistral(key, sys_, usr_, t)) if args.teacher == "mistral" \
+        else (lambda sys_, usr_, t: mistral(nkey, sys_, usr_, t))  # mistral() is just retry-wrapped call; swap endpoint below
+    if args.teacher == "nebius":
+        import time as _t
+        def gen_fn(sys_, usr_, temp=0.4):
+            for attempt in range(4):
+                try:
+                    return _nebius_once(nkey, sys_, usr_, temp)
+                except Exception:
+                    if attempt == 3: raise
+                    _t.sleep(5 * (attempt + 1))
 
     docs = ""
     p = Path("data/raw/pqc_docs.jsonl")
@@ -89,12 +122,12 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     lock = threading.Lock()
     kept = 0
-    f = out.open("w")
+    f = out.open("a" if args.append else "w")
 
     def work(snippet):
         prompt = f"REFERENCE DOCS:\n{docs[:6000]}\n\nCLASSICAL CODE:\n{snippet}\n\nOutput JSON: {{\"diff\": \"<unified diff>\"}}"
         try:
-            gen = extract_json(mistral(key, TEACHER, prompt))
+            gen = extract_json(gen_fn(TEACHER, prompt))
             diff = gen.get("diff", "")
             if not isinstance(diff, str): return None
             if not diff.startswith("---") and "+++" not in diff: return None
