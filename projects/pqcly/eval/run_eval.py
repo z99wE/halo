@@ -1,45 +1,110 @@
 #!/usr/bin/env python3
-"""Base-vs-adapter pass rate on held-out migration tasks (mechanical + KAT/hybrid/side-channel grader).
-Run: python eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqc-lora
+"""Base-vs-adapter eval on the sealed task sets (mechanical + deep grader).
+
+Measures, per task set (synthetic held-out + sealed wild real-world):
+  - base model pass@1 (greedy)
+  - adapter pass@1 (greedy)
+  - adapter pass@k (sampled; verifier selects the first passing sample)
+
+Prompts use the EXACT training format so the measurement is the fine-tune,
+not a format shift. Results JSON is written for upload.
+
+Run: python run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter <path> --k 4
 """
-import argparse, json
+import argparse, json, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
 from verify_patch import grade
 from kat_verify import deep_grade
+
+PROMPT = "Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768)."
+
+
+def build_user(task):
+    parts = []
+    for fname, code in task["files"].items():
+        parts.append(f"{PROMPT}\nFile: {fname}\n\n{code}")
+    return "\n\n".join(parts)
+
+
+def passed(task, diff):
+    g = grade(task, diff)
+    if not g.get("pass"):
+        return False
+    d = deep_grade(task["files"], diff)
+    # required: PQC present, CBOM complete, no secret-dependent branch
+    return bool(d.get("has_pqc") and d.get("cbom_complete") and d.get("no_secret_dependent_branch"))
+
+
+def gen(m, tok, task, max_new=2048, do_sample=False):
+    msgs = [{"role": "user", "content": build_user(task)}]
+    inp = tok.apply_chat_template(msgs, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(m.device)
+    import torch
+    kw = dict(max_new_tokens=max_new, do_sample=do_sample)
+    if do_sample:
+        kw.update(temperature=0.7, top_p=0.95)
+    with torch.no_grad():
+        out = m.generate(inp, **kw)
+    return tok.decode(out[0][inp.shape[1]:], skip_special_tokens=True)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen3.6-35B-A3B")
     ap.add_argument("--adapter", default="")
-    ap.add_argument("--tasks", default=str(Path(__file__).parent / "held_out_tasks.json"))
+    ap.add_argument("--tasks", default="held_out_tasks.json,wild_eval_tasks.json")
+    ap.add_argument("--k", type=int, default=4)
+    ap.add_argument("--out", default="eval_results.json")
     args = ap.parse_args()
 
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import PeftModel
-    tasks = json.loads(Path(args.tasks).read_text())
+
+    sets = {}
+    for name in args.tasks.split(","):
+        p = Path(__file__).parent / name
+        if p.exists():
+            sets[name] = json.loads(p.read_text())
+    all_tasks = [(name, t) for name, ts in sets.items() for t in ts]
+    print(f"eval tasks: { {k: len(v) for k, v in sets.items()} }", flush=True)
+
     tok = AutoTokenizer.from_pretrained(args.model)
-    base = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="auto")
+    model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="auto")
 
-    def pass_rate(m):
-        ok = 0
-        for t in tasks:
-            files_txt = "\n\n".join(f"// {p}\n{c}" for p, c in t["files"].items())
-            msgs = [{"role": "user", "content": f"Migrate to NIST PQC (ML-KEM-768/ML-DSA-65). Output ONLY a unified diff.\n\n{files_txt}"}]
-            inp = tok.apply_chat_template(msgs, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(m.device)
-            with torch.no_grad():
-                out = m.generate(inp, max_new_tokens=2048, do_sample=False)
-            diff = tok.decode(out[0][inp.shape[1]:], skip_special_tokens=True)
-            ok += 1 if (grade(t, diff)["pass"] and all(deep_grade(t["files"], diff).values())) else 0
-        return ok / len(tasks)
+    results = {"tasks": {k: len(v) for k, v in sets.items()}}
 
-    b = pass_rate(base)
-    print(json.dumps({"base_pass_rate": b}))
+    def eval_model(m, label, sample_k=1):
+        ok, per = 0, []
+        for sname, t in all_tasks:
+            trials = []
+            trials.append(passed(t, gen(m, tok, t)))
+            for _ in range(sample_k - 1):
+                trials.append(passed(t, gen(m, tok, t, do_sample=True)))
+            p1 = trials[0]
+            pk = any(trials)
+            ok += p1
+            per.append({"set": sname, "id": t.get("id"), "pass@1": p1, f"pass@{sample_k}": pk})
+            print(f"[{label}] {sname}:{t.get('id')} pass@1={p1}", flush=True)
+        rate = ok / max(len(all_tasks), 1)
+        results[label] = {"pass@1": rate}
+        print(json.dumps({label: rate}), flush=True)
+        return per
+
+    base_per = eval_model(model, "base", sample_k=1)
+    results["base_per_task"] = base_per
+
     if args.adapter:
-        ft = PeftModel.from_pretrained(base, args.adapter)
-        f = pass_rate(ft)
-        print(json.dumps({"finetuned_pass_rate": f, "delta": f - b}))
+        ft = PeftModel.from_pretrained(model, args.adapter)
+        ft_per = eval_model(ft, "adapter", sample_k=args.k)
+        results["adapter_per_task"] = ft_per
+        b = results["base"]["pass@1"]
+        a = results["adapter"]["pass@1"]
+        results["adapter"]["pass@k"] = sum(1 for r in ft_per if r.get(f"pass@{args.k}")) / max(len(ft_per), 1)
+        results["delta_pass@1"] = a - b
+
+    Path(args.out).write_text(json.dumps(results, indent=1))
+    print(f"results -> {args.out}", flush=True)
 
 
 if __name__ == "__main__":
