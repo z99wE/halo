@@ -202,6 +202,9 @@ def main():
     ap.add_argument("--judge", choices=["mistral", "nebius", "nvidia", "fireworks"], default="nvidia",
                     help="judge teacher for bulk runs; mistral reserved for spot-checks")
     ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--real", action="store_true",
+                    help="input side comes from real-world snippets collected via Linkup (data/processed/real_snippets.jsonl); teacher writes only the migration")
+    ap.add_argument("--snippets", default="data/processed/real_snippets.jsonl")
     ap.add_argument("--grounded", action="store_true",
                     help="teacher also writes the classical file; pair kept ONLY if the diff mechanically applies and passes the grader")
     args = ap.parse_args()
@@ -255,8 +258,34 @@ def main():
             except Exception:
                 pass
 
-    def work(snippet):
+    def work(item):
         try:
+            if args.real:
+                snippet, classical = item  # (task-desc, real code)
+                prompt = (f"REFERENCE DOCS:\n{docs[:6000]}\n\nREAL CODE TO MIGRATE ({snippet}):\n{classical}\n\n"
+                          "Write the full migrated file. Output JSON only.")
+                gen = extract_json(gen_fn(GROUNDED_TEACHER, prompt))
+                if not isinstance(gen, dict):
+                    return None
+                ext = {"Python": "py", "Go": "go", "JavaScript": "js", "TypeScript": "ts", "Java": "java",
+                       "C": "c", "C#": "cs", "Rust": "rs", "PHP": "php", "Ruby": "rb", "Swift": "swift",
+                       "Kotlin": "kt", "Django": "py", "TLS": "conf", "JWT": "py", "SSH": "py"}.get(snippet.split()[0], "py")
+                fname = (gen.get("filename") or f"classical.{ext}").split("/")[-1].strip()
+                patched_file = gen.get("patched", "")
+                if not isinstance(patched_file, str) or len(patched_file) < 40:
+                    return None
+                patched_file = strip_fences(patched_file)
+                if patched_file == classical:
+                    return None
+                g = vp.grade({"id": snippet, "files": {fname: classical}},
+                             synth_diff(fname, classical, patched_file))
+                if not (g.get("pass") and g.get("has_pqc") and g.get("no_classical")):
+                    return None
+                diff = synth_diff(fname, classical, patched_file)
+                user = ("Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768).\n"
+                        f"File: {fname}\n\n{classical}")
+                return {"messages": [{"role": "user", "content": user},
+                                     {"role": "assistant", "content": diff}]}
             if args.grounded:
                 prompt = (f"REFERENCE DOCS:\n{docs[:6000]}\n\nTASK:\n{snippet}\n\n"
                           "Write the classical file, then the full migrated file. Output JSON only.")
@@ -315,9 +344,22 @@ def main():
             return None
 
     try:
-        snippets = snippet_pool(args.count)
+        if args.real:
+            import random as _r
+            items = []
+            for l in open(args.snippets):
+                try:
+                    d = json.loads(l)
+                    items.append((f"{d['lang']}: {d['prim']} (real-world code, source: {d['source_url']})", d["code"]))
+                except Exception:
+                    pass
+            _r.Random(11).shuffle(items)
+            items = items[:args.count]
+            work_items = items
+        else:
+            work_items = snippet_pool(args.count)
         with ThreadPoolExecutor(max_workers=args.workers) as ex:
-            for row in ex.map(work, snippets):
+            for row in ex.map(work, work_items):
                 if row is None:
                     continue
                 with lock:
