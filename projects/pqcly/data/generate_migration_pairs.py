@@ -37,8 +37,50 @@ CLASSICAL_SNIPPETS = [
 ]
 
 
+NVIDIA_BASE = "https://integrate.api.nvidia.com/v1/chat/completions"
+NVIDIA_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
+NVIDIA_JUDGE = "z-ai/glm-5.3-flash"
+LANGS = ["Python (cryptography lib)", "Python (pyca/pycryptodome)", "Go (crypto/* stdlib)", "JavaScript (node:crypto)", "TypeScript (jose)", "Rust (rsa crate)", "Java (JCA)", "C (OpenSSL EVP)", "C# (BouncyCastle)", "PHP (openssl ext)", "Ruby (openssl gem)", "Swift (CryptoKit)"]
+PRIMS = ["RSA-2048 keygen + PKCS#1 v1.5 encrypt", "RSA-4096 OAEP encrypt/decrypt", "ECDSA P-256 sign/verify", "ECDSA P-384 sign/verify", "JWT RS256 sign or verify", "X25519 key agreement", "ECDH P-256 key exchange", "Diffie-Hellman 2048 MODP", "RSA TLS certificate + handshake", "ssh-rsa host key verification", "RSA-signed webhook verification", "RSA key wrap for file encryption"]
+CTX = ["in a web backend auth flow", "in a CLI tool", "in an embedded/IoT device", "in a mobile app", "in a banking microservice", "in a healthcare records API", "in a CI/CD signing step", "in a K8s TLS secret", "in an email gateway", "in a payment processor", "in an IoT OTA update path", "in a VPN tunnel setup"]
+def snippet_pool(n, seed=7):
+    import random, itertools
+    r = random.Random(seed)
+    pool, seen = [], set()
+    combos = list(itertools.product(LANGS, PRIMS, CTX))
+    r.shuffle(combos)
+    while len(pool) < min(n, len(combos) * 3):
+        for (l, p_, c) in combos:
+            key = (l, p_, c)
+            if key in seen: continue
+            seen.add(key)
+            pool.append(f"{l}: {p_}, {c}")
+            if len(pool) >= min(n, len(combos) * 3): break
+        break
+    # add randomized variants for scale beyond the cross-product
+    while len(pool) < n:
+        l, p_, c = combos[r.randrange(len(combos))]
+        extra = r.choice(["session keys", "key rotation", "backup encryption", "audit log signing", "API token signing", "secure channel handshake", "device pairing", "envelope encryption"])
+        pool.append(f"{l}: {p_} for {extra}, {c}")
+    return pool
+
+
 NEBIUS_BASE = "https://api.studio.nebius.com/v1/chat/completions"
 NEBIUS_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+
+
+def _nvidia_once(key, system, user, temp=0.4, model=NVIDIA_MODEL):
+    import urllib.request
+    req = urllib.request.Request(NVIDIA_BASE,
+        data=json.dumps({"model": model,
+                         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                         "temperature": temp}).encode(),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=240) as r:
+        content = json.load(r)["choices"][0]["message"]["content"]
+    if isinstance(content, list):
+        return "\n".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+    return content
 
 
 def _nebius_once(key, system, user, temp=0.4):
@@ -97,21 +139,34 @@ def main():
     ap.add_argument("--count", type=int, default=600)
     ap.add_argument("--append", action="store_true", help="append to the dataset instead of overwriting")
     ap.add_argument("--out", default="data/processed/migration_pairs.jsonl")
-    ap.add_argument("--teacher", choices=["mistral", "nebius"], default="nebius",
-                    help="generation teacher; judge is always Mistral")
+    ap.add_argument("--teacher", choices=["mistral", "nebius", "nvidia"], default="nvidia")
+    ap.add_argument("--judge", choices=["mistral", "nebius", "nvidia"], default="nvidia",
+                    help="judge teacher for bulk runs; mistral reserved for spot-checks")
+    ap.add_argument("--workers", type=int, default=16)
     args = ap.parse_args()
     key = os.environ["MISTRAL_API_KEY"]
     nkey = os.environ.get("NEBIUS_API_KEY", "")
-    gen_fn = (lambda sys_, usr_: mistral(key, sys_, usr_, 0.4)) if args.teacher == "mistral" else None
-    if args.teacher == "nebius":
-        import time as _t
-        def gen_fn(sys_, usr_, temp=0.4):
-            for attempt in range(4):
-                try:
-                    return _nebius_once(nkey, sys_, usr_, temp)
-                except Exception:
-                    if attempt == 3: raise
-                    _t.sleep(5 * (attempt + 1))
+    vkey = os.environ.get("NVIDIA_API_KEY", "")
+    import time as _t
+    def _retry(fn, *a, **kw):
+        for attempt in range(5):
+            try:
+                return fn(*a, **kw)
+            except Exception:
+                if attempt == 4: raise
+                _t.sleep(6 * (attempt + 1))
+    if args.teacher == "mistral":
+        gen_fn = lambda sys_, usr_: _retry(mistral, key, sys_, usr_, 0.4)
+    elif args.teacher == "nebius":
+        gen_fn = lambda sys_, usr_: _retry(_nebius_once, nkey, sys_, usr_, 0.4)
+    else:
+        gen_fn = lambda sys_, usr_: _retry(_nvidia_once, vkey, sys_, usr_, 0.4)
+    if args.judge == "mistral":
+        judge_fn = lambda sys_, usr_: _retry(mistral, key, sys_, usr_, 0.0)
+    elif args.judge == "nebius":
+        judge_fn = lambda sys_, usr_: _retry(_nebius_once, nkey, sys_, usr_, 0.0)
+    else:
+        judge_fn = lambda sys_, usr_: _retry(_nvidia_once, vkey, sys_, usr_, 0.0, NVIDIA_JUDGE)
 
     docs = ""
     p = Path("data/raw/pqc_docs.jsonl")
@@ -123,6 +178,13 @@ def main():
     lock = threading.Lock()
     kept = 0
     f = out.open("a" if args.append else "w")
+    seen_users = set()
+    if args.append and out.exists():
+        for l in out.open():
+            try:
+                seen_users.add(hash(json.loads(l)["messages"][0]["content"]))
+            except Exception:
+                pass
 
     def work(snippet):
         prompt = f"REFERENCE DOCS:\n{docs[:6000]}\n\nCLASSICAL CODE:\n{snippet}\n\nOutput JSON: {{\"diff\": \"<unified diff>\"}}"
@@ -132,7 +194,7 @@ def main():
             if not isinstance(diff, str): return None
             if not diff.startswith("---") and "+++" not in diff: return None
             if not patch_is_clean(diff): return None
-            verdict = extract_json(mistral(key, FILTER, json.dumps({"diff": diff, "reference": docs[:4000]}), temp=0.0))
+            verdict = extract_json(judge_fn(FILTER, json.dumps({"diff": diff, "reference": docs[:4000]})))
             if not verdict.get("keep"): return None
             return {"messages": [
                 {"role": "user", "content": f"Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768):\n{snippet}"},
@@ -142,12 +204,15 @@ def main():
             return None
 
     try:
-        snippets = list(itertools.islice(itertools.cycle(CLASSICAL_SNIPPETS), args.count))
-        with ThreadPoolExecutor(max_workers=8) as ex:
+        snippets = snippet_pool(args.count)
+        with ThreadPoolExecutor(max_workers=args.workers) as ex:
             for row in ex.map(work, snippets):
                 if row is None:
                     continue
                 with lock:
+                    if hash(row["messages"][0]["content"]) in seen_users:
+                        continue
+                    seen_users.add(hash(row["messages"][0]["content"]))
                     f.write(json.dumps(row) + "\n")
                     f.flush()
                     kept += 1
