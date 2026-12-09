@@ -4,7 +4,7 @@ collected NIST docs, mechanically pre-filtered, LLM-judged, parallel (8 workers)
 Output: data/processed/migration_pairs.jsonl, then pushed to HF as sf0Jmn/pqcly-sft.
 Run: python data/generate_migration_pairs.py --count 600
 """
-import json, os, re, sys, itertools, threading
+import json, os, random, re, sys, itertools, threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -16,26 +16,6 @@ Output a unified diff against the original. Never invent API names. Use only API
 FILTER = """Judge this migration pair. JSON {"keep": bool, "reason": str}. Keep only if the patch
 removes all RSA/ECC primitives, uses real ML-KEM/ML-DSA/hybrid APIs from the reference, keeps
 KEM/SIG roles correct, and is a valid minimal diff."""
-
-CLASSICAL_SNIPPETS = [
-    "Python: RSA-2048 keygen + PKCS#1 v1.5 encrypt (cryptography lib)",
-    "Python: ECDSA P-256 sign/verify (cryptography lib)",
-    "Python: JWT RS256 verification (pyjwt)",
-    "Go: crypto/ecdh X25519 key agreement",
-    "Go: crypto/rsa 4096 GenerateKey + PKCS1v15Encrypt",
-    "JS: node:crypto RSA-OAEP encrypt/decrypt",
-    "JS: jose RS256 JWT sign/verify",
-    "Rust: rsa crate 2048-bit keygen + pkcs1v15 encrypt",
-    "Java: RSA/ECB/PKCS1Padding Cipher, java.security",
-    "C: OpenSSL RSA_public_encrypt / EVP_PKEY_sign with EVP_sha256",
-    "TLS server config: ssl_ciphers with ECDHE-RSA-AES128-GCM, rsa 2048 cert",
-    "SSH: ssh-rsa host key verification",
-    "Python: Diffie-Hellman 2048-bit MODP group exchange",
-    "Go: ecdsa P-384 signature in x509 certificate verify",
-    "K8s TLS secret: tls.key is RSA 2048",
-    "Python: itsdangerous signer with RSA",
-]
-
 
 NVIDIA_BASE = "https://integrate.api.nvidia.com/v1/chat/completions"
 NVIDIA_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
@@ -154,7 +134,7 @@ def main():
                 return fn(*a, **kw)
             except Exception:
                 if attempt == 4: raise
-                _t.sleep(6 * (attempt + 1))
+                _t.sleep(6 * (attempt + 1) + random.uniform(0, 2))  # jitter: avoid thundering herd
     if args.teacher == "mistral":
         gen_fn = lambda sys_, usr_: _retry(mistral, key, sys_, usr_, 0.4)
     elif args.teacher == "nebius":

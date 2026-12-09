@@ -1,3 +1,4 @@
+from __future__ import annotations
 #!/usr/bin/env python3
 """Mechanical grader for migration patches — no human judging.
 A task = {id, repo_files: {path: content}, classical_pattern: regex, pqc_pattern: regex, tests: [cmd...]}
@@ -8,7 +9,7 @@ Grader: apply model's unified diff to files, then check
   4. tests pass (if given)
 Run: python eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqc-lora
 """
-import json, re, subprocess, sys
+import json, re, subprocess, sys, pathlib
 from pathlib import Path
 
 CLASSICAL = re.compile(r"\bRSA\b|ECDSA|secp256r1|X25519|RS256|DiffieHellman|DH_", re.I)
@@ -16,36 +17,72 @@ PQC = re.compile(r"ml_kem_768|ML-KEM-768|ml_dsa_65|ML-DSA-65", re.I)
 
 
 def apply_diff(files: dict, diff: str) -> dict | None:
-    """Minimal unified-diff applier for the eval tasks (single-file patches)."""
+    """Apply a unified diff (multi-file, multi-hunk). Robust to LLM quirks:
+    accepts @@ headers with or without line numbers, and falls back to a
+    content search when the stated position does not match. Returns the new
+    file map, or None if the diff cannot be applied."""
+    out, cur_file = dict(files), None
     lines = diff.splitlines()
-    cur_file, out, i = None, [], 0
-    # parse @@ hunks
-    hunks = []
-    for idx, l in enumerate(lines):
-        if l.startswith("--- "):
-            cur_file = l[4:].split("\t")[0].lstrip("ab/")
-        elif l.startswith("@@"):
-            hunks.append((cur_file, idx))
+    hunks, i = [], 0
+    while i < len(lines):
+        l = lines[i]
+        if l.startswith("--- ") and i + 1 < len(lines) and lines[i + 1].startswith("+++ "):
+            cur_file = lines[i + 1][4:].split("\t")[0].lstrip("b/").strip()
+            i += 2
+            continue
+        if l.startswith("@@"):
+            if cur_file is None:
+                return None
+            m = re.match(r"@@[^@]*\+(\d+)?[^@]*@@", l)
+            new_start = int(m.group(1)) if m and m.group(1) else None
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith("@@") and not lines[j].startswith("--- "):
+                j += 1
+            hunks.append((cur_file, new_start, lines[i + 1:j]))
+            i = j
+            continue
+        i += 1
     if not hunks:
         return None
-    result = dict(files)
-    for fname, start in hunks:
-        if fname not in result:
+    by_file = {}
+    for fname, new_start, hl in hunks:
+        if fname not in out:
             return None
-        content = result[fname].splitlines()
-        new_lines, src_pos = [], 0
-        i = start + 1
-        while i < len(lines) and not lines[i].startswith("@@") and not lines[i].startswith("--- "):
-            l = lines[i]
-            if l.startswith("-"):
-                src_pos += 1
-            elif l.startswith("+"):
-                new_lines.append(l[1:])
+        by_file.setdefault(fname, []).append((new_start, hl))
+    for fname, hunk_list in by_file.items():
+        content = out[fname].splitlines()
+        for new_start, hl in hunk_list:
+            # sequences: src consumes original lines, new is what replaces them
+            src_seq, new_seq, pure_add = [], [], True
+            for l in hl:
+                if l.startswith("+"):
+                    new_seq.append(l[1:])
+                elif l.startswith("-"):
+                    src_seq.append(l[1:]); new_seq.append(l[1:])
+                    pure_add = False
+                else:
+                    body = l[1:] if l.startswith(" ") else l
+                    src_seq.append(body); new_seq.append(body)
+                    pure_add = False
+            pos = None
+            if not pure_add:
+                # try the stated position first, then search anywhere
+                if new_start is not None and new_start - 1 <= len(content) \
+                        and content[new_start - 1:new_start - 1 + len(src_seq)] == src_seq:
+                    pos = new_start - 1
+                else:
+                    for k in range(len(content) - len(src_seq) + 1):
+                        if content[k:k + len(src_seq)] == src_seq:
+                            pos = k
+                            break
+                if pos is None:
+                    return None
             else:
-                src_pos += 1
-            i += 1
-        result[fname] = "\n".join(content[:src_pos] + new_lines + content[src_pos:])
-    return result
+                pos = new_start - 1 if new_start else 0
+                pos = min(pos, len(content))
+            content[pos:pos + len(src_seq)] = new_seq
+        out[fname] = "\n".join(content)
+    return out
 
 
 def grade(task: dict, diff: str) -> dict:
@@ -58,11 +95,18 @@ def grade(task: dict, diff: str) -> dict:
         "has_pqc": bool(PQC.search(text)),
     }
     if task.get("tests"):
-        try:
-            subprocess.run(task["tests"], shell=True, capture_output=True, timeout=60, check=True)
-            checks["tests"] = True
-        except Exception:
-            checks["tests"] = False
+        # SECURITY: model-generated patches may contain arbitrary code; run graded
+        # tests in an isolated temp cwd with a hard timeout, never in the repo tree.
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix="pqcly-grade-") as sandbox:
+            for fname, content in patched.items():
+                (pathlib.Path(sandbox) / fname).write_text(content)
+            try:
+                subprocess.run(task["tests"], shell=True, capture_output=True,
+                               timeout=60, check=True, cwd=sandbox)
+                checks["tests"] = True
+            except Exception:
+                checks["tests"] = False
     checks["pass"] = all(checks.values())
     return checks
 

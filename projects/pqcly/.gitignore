@@ -1,0 +1,3 @@
+
+# generated training data lives on HuggingFace (sf0Jmn/pqcly-sft), not in the repo
+data/processed/*.jsonl

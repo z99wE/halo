@@ -18,6 +18,7 @@
 - `eval/kat_verify.py` — KAT round-trips (liboqs ML-KEM-768 / ML-DSA-65), RFC 9370 hybrid rule, constant-time hygiene, CBOM completeness.
 - `eval/run_public_bench.py` — public-benchmark comparison mode (PQCMigrate-Bench, PQCImplement-Bench).
 - `data/cbom_scan.py` — crypto inventory mapped to the NIST 2030/2035 deprecation timeline.
+- `tests/test_core.py` — 17-case regression suite for the grader stack (diff applier, grade/deep_grade, KAT structure, CBOM scan, held-out integrity); all green. The suite caught and fixed a real applier bug: `apply_diff` now handles LLM-style diffs (missing hunk positions, no context lines) with a content-search fallback, and graded tests run sandboxed (temp cwd, 60s timeout).
 
 ## Next milestones
 
