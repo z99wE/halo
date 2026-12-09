@@ -51,8 +51,8 @@ The headline is the pass@1 → pass@k gap: verification at inference, proven by 
 ## Reproduce
 
 ```bash
-python projects/quill/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqc-lora
-whitehalo launch sft projects/quill/configs/sft-qwen3.6-35b-a3b-pqc-lora.yaml -n 1 -- --report_to=none
+python projects/pqcly/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqc-lora
+whitehalo launch sft projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqc-lora.yaml -n 1 -- --report_to=none
 ```
 
 ## Third-party materials
@@ -71,6 +71,6 @@ whitehalo launch sft projects/quill/configs/sft-qwen3.6-35b-a3b-pqc-lora.yaml -n
 | Linkup | Found the docs |
 | Mistral API | Teacher for synthetic migration pairs |
 | White Circle | GRPO policy reward (anti hallucinated APIs) |
-| HuggingFace | Dataset sf0Jmn/quill-pqc-sft, model sf0Jmn/pqcly-qwen3.6-35b-a3b-lora, ZeroGPU demo Space |
+| HuggingFace | Dataset sf0Jmn/pqcly-sft, model sf0Jmn/pqcly-qwen3.6-35b-a3b-lora, ZeroGPU demo Space |
 | Lovable | This writeup + red→green demo |
 | Modal/NVIDIA/HF (compute credits) | Training runs on H100 |

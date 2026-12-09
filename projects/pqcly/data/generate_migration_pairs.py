@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate (classical code -> PQC patch) SFT pairs with the Mistral teacher, grounded in
 collected NIST docs, mechanically pre-filtered, LLM-judged, parallel (8 workers).
-Output: data/processed/migration_pairs.jsonl, then pushed to HF as sf0Jmn/quill-pqc-sft.
+Output: data/processed/migration_pairs.jsonl, then pushed to HF as sf0Jmn/pqcly-sft.
 Run: python data/generate_migration_pairs.py --count 600
 """
 import json, os, re, sys, itertools, threading
@@ -129,8 +129,8 @@ def main():
     random.Random(42).shuffle(rows)
     n = max(1, int(len(rows) * 0.02))
     DatasetDict({"train": Dataset.from_list(rows[n:]), "test": Dataset.from_list(rows[:n])}
-                ).push_to_hub("sf0Jmn/quill-pqc-sft", private=True)
-    print("pushed sf0Jmn/quill-pqc-sft (make PUBLIC at final submission)")
+                ).push_to_hub("sf0Jmn/pqcly-sft", private=True)
+    print("pushed sf0Jmn/pqcly-sft (make PUBLIC at final submission)")
 
 
 if __name__ == "__main__":

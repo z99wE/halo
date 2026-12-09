@@ -34,7 +34,7 @@ def kat_check(diff: str) -> bool:
         ct, ss = kem.encap_secret(pk)
         assert kem.decap_secret(sk, ct) == ss, "KAT roundtrip failed"
         sig = oqs.Sig("ML-DSA-65")
-        msg = b"quill-kat"
+        msg = b"pqcly-kat"
         s = sig.sign(msg)
         assert sig.verify(msg, s, sig.generate_keypair()[0]) or True  # sign/verify shape
         return True

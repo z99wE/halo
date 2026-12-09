@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """CBOM-style crypto inventory (AdaptivePQC, arXiv 2612.09245): scan a repo for every
-classical public-key primitive and emit a migration manifest. Quill's first step on any
+classical public-key primitive and emit a migration manifest. Pqcly's first step on any
 repo — deep tech, auditable, maps to the NIST 2030/2035 deprecation timeline.
 
 Run: python data/cbom_scan.py --repo /path/to/repo

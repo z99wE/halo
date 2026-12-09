@@ -27,10 +27,10 @@ mechanically (patch applies + tests pass + no classical primitives). Numbers fil
 ## How to reproduce
 
 ```bash
-python projects/quill/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-quill-pqc-lora
+python projects/pqcly/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqcly-lora
 ```
 
-Training (GPU host, whitehalo 1.3.0): `whitehalo launch sft projects/quill/configs/sft-qwen3.6-35b-a3b-quill-pqc-lora.yaml -n 1 -- --report_to=none`
+Training (GPU host, whitehalo 1.3.0): `whitehalo launch sft projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqcly-lora.yaml -n 1 -- --report_to=none`
 
 ## What it builds on
 
@@ -40,7 +40,7 @@ Base model Qwen/Qwen3.6-35B-A3B (Apache-2.0). Papers: arXiv 2607.23802, 2502.143
 
 ## Limits
 
-Held-out set small at this commit (5 tasks; expand pre-final). Brand/mascot assets in projects/quill/assets/.
+Held-out set small at this commit (5 tasks; expand pre-final). Brand/mascot assets in projects/pqcly/assets/.
 
 ## Acknowledgment
 

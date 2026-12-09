@@ -2,7 +2,7 @@
 model_name_or_path: Qwen/Qwen3-4B
 attn_implementation: flash_attention_2
 dataset:
-- sf0Jmn/quill-pqc-sft@train
+- sf0Jmn/pqcly-sft@train
 conversation_field: messages
 assistant_message_template: "<|im_start|>assistant\n"
 test_size: 0.02
