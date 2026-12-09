@@ -96,6 +96,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=600)
     ap.add_argument("--append", action="store_true", help="append to the dataset instead of overwriting")
+    ap.add_argument("--out", default="data/processed/migration_pairs.jsonl")
     ap.add_argument("--teacher", choices=["mistral", "nebius"], default="nebius",
                     help="generation teacher; judge is always Mistral")
     args = ap.parse_args()
@@ -118,7 +119,7 @@ def main():
     if p.exists():
         docs = "\n\n".join(json.loads(l)["text"][:1500] for l in p.open())[:12000]
 
-    out = Path("data/processed/migration_pairs.jsonl")
+    out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     lock = threading.Lock()
     kept = 0
@@ -158,7 +159,12 @@ def main():
 
     import random
     from datasets import Dataset, DatasetDict
-    rows = [json.loads(l) for l in out.open()]
+    rows = [json.loads(l) for l in out.open() if l.strip()]
+    if str(out) != "data/processed/migration_pairs.jsonl":
+        # side file (parallel run): merge with the primary dataset before pushing
+        primary = Path("data/processed/migration_pairs.jsonl")
+        if primary.exists():
+            rows += [json.loads(l) for l in primary.open() if l.strip()]
     random.Random(42).shuffle(rows)
     n = max(1, int(len(rows) * 0.02))
     DatasetDict({"train": Dataset.from_list(rows[n:]), "test": Dataset.from_list(rows[:n])}
