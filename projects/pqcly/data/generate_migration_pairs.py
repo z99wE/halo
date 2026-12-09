@@ -322,6 +322,7 @@ def main():
                         try:
                             with open(repair_log, "a") as rf:
                                 rf.write(json.dumps({"task": snippet, "repaired": attempt > 0,
+                                                     "fname": fname, "classical": classical[:8000],
                                                      "patch": patched_file[:8000],
                                                      "turns": attempt + 2}) + "\n")
                         except Exception:
