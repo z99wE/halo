@@ -40,9 +40,12 @@ def build_user(task):
 tok = AutoTokenizer.from_pretrained(MERGED)
 model = AutoModelForCausalLM.from_pretrained(MERGED, torch_dtype=torch.bfloat16, device_map="auto")
 
-def gen(user):
+def gen(user, enable_thinking=None):
     msgs = [{"role": "user", "content": user}]
-    enc = tok.apply_chat_template(msgs, tokenize=True, add_generation_prompt=True, return_tensors="pt")
+    kw_tpl = dict(tokenize=True, add_generation_prompt=True, return_tensors="pt")
+    if enable_thinking is not None:
+        kw_tpl["enable_thinking"] = enable_thinking
+    enc = tok.apply_chat_template(msgs, **kw_tpl)
     input_ids = enc["input_ids"] if hasattr(enc, "keys") and "input_ids" in enc else enc
     if hasattr(input_ids, "to"):
         input_ids = input_ids.to(model.device)
@@ -71,13 +74,12 @@ def report(label, task_or_files, user, diff):
     except Exception as e:  # noqa: BLE001
         print(f"=== {label} grade error: {type(e).__name__}: {e}", flush=True)
 
-# training pair: check near-reproduction of the target diff
-d1 = gen(train_user)
-report("TRAIN-PAIR", {"files": {"code.py": train_user}}, train_user, d1)
-sim = difflib_ratio(d1, train_target)
-print(f"=== TRAIN-PAIR similarity to training target: {sim:.3f}", flush=True)
-
-# held-out task
-d2 = gen(build_user(held))
-report("HELDOUT-RSA_OAEP", held, build_user(held), d2)
+# training pair + held-out task, in BOTH thinking modes: default (thinking on)
+# and enable_thinking=False (hybrid suppression — expected to match training render)
+for mode, label in ((None, "THINK-DEFAULT"), (False, "NOTHINK")):
+    d1 = gen(train_user, enable_thinking=mode)
+    report(f"{label} TRAIN-PAIR", {"files": {"code.py": train_user}}, train_user, d1)
+    print(f"=== {label} TRAIN-PAIR similarity to training target: {difflib_ratio(d1, train_target):.3f}", flush=True)
+    d2 = gen(build_user(held), enable_thinking=mode)
+    report(f"{label} HELDOUT-RSA_OAEP", held, build_user(held), d2)
 print("DEBUG DONE", flush=True)
