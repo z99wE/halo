@@ -115,10 +115,30 @@ GROUNDED_TEACHER = (
     "description (language, classical primitive, deployment context), first WRITE a "
     "small realistic classical-crypto source file (15-40 lines, with a plausible "
     "filename, imports, and usage) that uses ONLY the classical primitive, then "
-    "produce a unified diff migrating it to NIST PQC (ML-KEM-768 / ML-DSA-65 / "
-    "X25519MLKEM768, FIPS 203/204, RFC 9370 hybrid where a KEM is needed). The diff "
-    "must apply cleanly to the file you wrote. Reply with ONLY JSON: "
-    '{"filename": "<name>", "classical": "<full original file>", "diff": "<unified diff>"}')
+    "produce the FULL MIGRATED VERSION of that file using NIST PQC only "
+    "(ML-KEM-768 / ML-DSA-65 / X25519MLKEM768, FIPS 203/204, RFC 9370 hybrid where "
+    "a KEM is needed). The migrated file must contain ZERO classical crypto: no "
+    "RSA/ECDSA/DH/X25519 imports, calls, variable names, or comments. Reply with "
+    'ONLY JSON: {"filename": "<name>", "classical": "<full original file>", '
+    '"patched": "<full migrated file>"}')
+
+
+def strip_fences(t: str) -> str:
+    """Remove markdown code fences a teacher may wrap file contents in."""
+    t = t.strip()
+    if t.startswith("```"):
+        t = re.sub(r"^```[a-zA-Z0-9+#.]*\n", "", t)
+        if t.endswith("```"):
+            t = t[:-3]
+    return t.strip() + "\n"
+
+
+def synth_diff(fname: str, classical: str, patched: str) -> str:
+    """Build a canonical unified diff (always applies by construction)."""
+    import difflib
+    return "\n".join(difflib.unified_diff(
+        classical.splitlines(), patched.splitlines(),
+        fromfile=f"a/{fname}", tofile=f"b/{fname}", lineterm="")) + "\n"
 
 
 def patch_is_clean(diff: str) -> bool:
@@ -186,7 +206,7 @@ def main():
         try:
             if args.grounded:
                 prompt = (f"REFERENCE DOCS:\n{docs[:6000]}\n\nTASK:\n{snippet}\n\n"
-                          "Write the classical file, then the migration diff. Output JSON only.")
+                          "Write the classical file, then the full migrated file. Output JSON only.")
                 gen, classical, fname = extract_json(gen_fn(GROUNDED_TEACHER, prompt)), None, None
                 for attempt in range(3):  # self-repair: verifier feedback to the teacher
                     if not isinstance(gen, dict):
@@ -197,29 +217,33 @@ def main():
                         if not (isinstance(fname, str) and isinstance(classical, str)):
                             break
                         fname = fname.split("/")[-1].strip() or "app.py"
-                        if not classical.strip():
+                        classical = strip_fences(classical)
+                        if len(classical) < 40:
                             break
-                    diff = gen.get("diff", "")
-                    if not (isinstance(diff, str) and diff.startswith("---")):
+                    patched_file = gen.get("patched", gen.get("diff", ""))
+                    if not isinstance(patched_file, str) or len(patched_file) < 40:
                         break
-                    # MECHANICAL GATE: the diff must apply to the classical file and
-                    # the patched result must contain PQC and no classical residue.
-                    g = vp.grade({"id": snippet, "files": {fname: classical}}, diff)
+                    patched_file = strip_fences(patched_file)
+                    if patched_file == classical:
+                        break
+                    # MECHANICAL GATE on the migrated file, then a canonical diff
+                    g = vp.grade({"id": snippet, "files": {fname: classical}},
+                                 synth_diff(fname, classical, patched_file))
                     if g.get("pass") and g.get("has_pqc") and g.get("no_classical"):
+                        diff = synth_diff(fname, classical, patched_file)
                         user = ("Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768).\n"
                                 f"File: {fname}\n\n{classical}")
                         return {"messages": [{"role": "user", "content": user},
                                              {"role": "assistant", "content": diff}]}
-                    fb = json.dumps({k: v for k, v in g.items() if k != "pass"})
+                    residue = [m.group(0) for m in vp.CLASSICAL.finditer(patched_file)][:8]
+                    fb = "classical residue found: " + (", ".join(residue) if residue else "none") \
+                        + f"; has_pqc={g.get('has_pqc')}"
                     print(f"[repair {attempt + 1}/3] gate failed ({fb}) for: {snippet[:60]}", flush=True)
-                    prompt = (f"REFERENCE DOCS:\n{docs[:3000]}\n\n"
-                              f"Your migration diff was REJECTED by the mechanical grader: {fb}.\n"
-                              f"Original file ({fname}):\n{classical}\n\nYour diff:\n{diff}\n\n"
-                              "Fix the diff so the PATCHED file has no classical crypto at all "
-                              "(remove RSA/ECDSA/DH/X25519 imports, calls, variable names, comments; "
-                              "use ML-KEM-768 / ML-DSA-65 / X25519MLKEM768 only) and the diff still "
-                              "applies to the original. Output JSON: "
-                              '{"filename": "' + fname + '", "classical": <original unchanged>, "diff": "<corrected diff>"}')
+                    prompt = (f"Your migrated file was REJECTED. Grader: {fb}.\n"
+                              f"Original file ({fname}):\n{classical}\n\nYour migrated file:\n{patched_file}\n\n"
+                              "Write a corrected FULL migrated file with no classical crypto anywhere "
+                              "(imports, calls, names, comments) that still keeps the same public API. "
+                              'Output JSON: {"patched": "<full corrected file>"}')
                     gen = extract_json(gen_fn(GROUNDED_TEACHER, prompt))
                 return None
             prompt = f"REFERENCE DOCS:\n{docs[:6000]}\n\nCLASSICAL CODE:\n{snippet}\n\nOutput JSON: {{\"diff\": \"<unified diff>\"}}"
