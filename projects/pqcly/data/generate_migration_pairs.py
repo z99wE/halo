@@ -94,6 +94,25 @@ def _mistral_once(key, system, user, temp=0.4):
     return content
 
 
+FIREWORKS_BASE = "https://api.fireworks.ai/inference/v1/chat/completions"
+FIREWORKS_MODEL = os.environ.get("FIREWORKS_MODEL", "accounts/fireworks/models/glm-5p3")
+
+
+def _fireworks_once(key, system, user, temp=0.4, model=None):
+    import urllib.request
+    req = urllib.request.Request(FIREWORKS_BASE,
+        data=json.dumps({"model": model or FIREWORKS_MODEL,
+                         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                         "temperature": temp,
+                         "response_format": {"type": "json_object"}}).encode(),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        content = json.load(r)["choices"][0]["message"]["content"]
+    if isinstance(content, list):
+        return "\n".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+    return content
+
+
 def mistral(key, system, user, temp=0.4, retries=4):
     import time
     for attempt in range(retries):
@@ -153,8 +172,8 @@ def main():
     ap.add_argument("--count", type=int, default=600)
     ap.add_argument("--append", action="store_true", help="append to the dataset instead of overwriting")
     ap.add_argument("--out", default="data/processed/migration_pairs.jsonl")
-    ap.add_argument("--teacher", choices=["mistral", "nebius", "nvidia"], default="nvidia")
-    ap.add_argument("--judge", choices=["mistral", "nebius", "nvidia"], default="nvidia",
+    ap.add_argument("--teacher", choices=["mistral", "nebius", "nvidia", "fireworks"], default="nvidia")
+    ap.add_argument("--judge", choices=["mistral", "nebius", "nvidia", "fireworks"], default="nvidia",
                     help="judge teacher for bulk runs; mistral reserved for spot-checks")
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--grounded", action="store_true",
@@ -163,6 +182,7 @@ def main():
     key = os.environ.get("MISTRAL_API_KEY", "")
     nkey = os.environ.get("NEBIUS_API_KEY", "")
     vkey = os.environ.get("NVIDIA_API_KEY", "")
+    fwkey = os.environ.get("FIREWORKS_API_KEY", "")
     import time as _t
     def _retry(fn, *a, **kw):
         for attempt in range(5):
@@ -175,12 +195,16 @@ def main():
         gen_fn = lambda sys_, usr_: _retry(mistral, key, sys_, usr_, 0.4)
     elif args.teacher == "nebius":
         gen_fn = lambda sys_, usr_: _retry(_nebius_once, nkey, sys_, usr_, 0.4)
+    elif args.teacher == "fireworks":
+        gen_fn = lambda sys_, usr_: _retry(_fireworks_once, fwkey, sys_, usr_, 0.4)
     else:
         gen_fn = lambda sys_, usr_: _retry(_nvidia_once, vkey, sys_, usr_, 0.4)
     if args.judge == "mistral":
         judge_fn = lambda sys_, usr_: _retry(mistral, key, sys_, usr_, 0.0)
     elif args.judge == "nebius":
         judge_fn = lambda sys_, usr_: _retry(_nebius_once, nkey, sys_, usr_, 0.0)
+    elif args.judge == "fireworks":
+        judge_fn = lambda sys_, usr_: _retry(_fireworks_once, fwkey, sys_, usr_, 0.0)
     else:
         judge_fn = lambda sys_, usr_: _retry(_nvidia_once, vkey, sys_, usr_, 0.0, NVIDIA_JUDGE)
 
