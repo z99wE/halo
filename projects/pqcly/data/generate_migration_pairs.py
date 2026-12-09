@@ -113,6 +113,32 @@ def _fireworks_once(key, system, user, temp=0.4, model=None):
     return content
 
 
+OPENROUTER_BASE = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "google/gemini-3.0-flash")
+
+
+def _openrouter_once(key, system, user, temp=0.4, model=None, json_mode=True):
+    import urllib.request
+    payload = {"model": model or OPENROUTER_MODEL,
+               "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+               "temperature": temp}
+    if json_mode:
+        payload["response_format"] = {"type": "json_object"}
+    req = urllib.request.Request(OPENROUTER_BASE, data=json.dumps(payload).encode(),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                 "HTTP-Referer": "https://github.com/z99wE/halo-private", "X-Title": "pqcly"})
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            content = json.load(r)["choices"][0]["message"]["content"]
+    except urllib.error.HTTPError as e:
+        if e.code == 400 and json_mode:  # some models lack JSON mode
+            return _openrouter_once(key, system, user, temp, model, json_mode=False)
+        raise
+    if isinstance(content, list):
+        return "\n".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+    return content
+
+
 def mistral(key, system, user, temp=0.4, retries=4):
     import time
     for attempt in range(retries):
@@ -172,7 +198,7 @@ def main():
     ap.add_argument("--count", type=int, default=600)
     ap.add_argument("--append", action="store_true", help="append to the dataset instead of overwriting")
     ap.add_argument("--out", default="data/processed/migration_pairs.jsonl")
-    ap.add_argument("--teacher", choices=["mistral", "nebius", "nvidia", "fireworks"], default="nvidia")
+    ap.add_argument("--teacher", choices=["mistral", "nebius", "nvidia", "fireworks", "openrouter"], default="nvidia")
     ap.add_argument("--judge", choices=["mistral", "nebius", "nvidia", "fireworks"], default="nvidia",
                     help="judge teacher for bulk runs; mistral reserved for spot-checks")
     ap.add_argument("--workers", type=int, default=16)
@@ -183,6 +209,7 @@ def main():
     nkey = os.environ.get("NEBIUS_API_KEY", "")
     vkey = os.environ.get("NVIDIA_API_KEY", "")
     fwkey = os.environ.get("FIREWORKS_API_KEY", "")
+    orkey = os.environ.get("OPENROUTER_API_KEY", "")
     import time as _t
     def _retry(fn, *a, **kw):
         for attempt in range(5):
@@ -197,6 +224,8 @@ def main():
         gen_fn = lambda sys_, usr_: _retry(_nebius_once, nkey, sys_, usr_, 0.4)
     elif args.teacher == "fireworks":
         gen_fn = lambda sys_, usr_: _retry(_fireworks_once, fwkey, sys_, usr_, 0.4)
+    elif args.teacher == "openrouter":
+        gen_fn = lambda sys_, usr_: _retry(_openrouter_once, orkey, sys_, usr_, 0.4)
     else:
         gen_fn = lambda sys_, usr_: _retry(_nvidia_once, vkey, sys_, usr_, 0.4)
     if args.judge == "mistral":
