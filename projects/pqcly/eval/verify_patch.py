@@ -58,7 +58,7 @@ def apply_diff(files: dict, diff: str) -> dict | None:
                 if l.startswith("+"):
                     new_seq.append(l[1:])
                 elif l.startswith("-"):
-                    src_seq.append(l[1:]); new_seq.append(l[1:])
+                    src_seq.append(l[1:])  # removed: consumes a source line, adds nothing
                     pure_add = False
                 else:
                     body = l[1:] if l.startswith(" ") else l

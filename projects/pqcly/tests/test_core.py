@@ -25,6 +25,9 @@ patched = vp.apply_diff(files, diff)
 check("apply_diff returns dict", patched is not None)
 check("apply_diff replaces removed line", patched and "line2_pqc" in patched["a.py"] and "line1\nline3" not in patched["a.py"].replace("line2_pqc",""))
 check("apply_diff rejects unknown file", vp.apply_diff({"a.py": "x"}, "--- b/missing.py\n+++ b/missing.py\n@@\n-x\n") is None)
+canon = "--- a/a.py\n+++ b/a.py\n@@ -1,3 +1,4 @@\n line1\n-line2\n+import oqs\n+oqs.KeyEncapsulation('ML-KEM-768')\n line3\n"
+p2 = vp.apply_diff(files, canon)
+check("apply_diff removes deleted lines", p2 is not None and "line2" not in p2["a.py"] and "ML-KEM-768" in p2["a.py"])
 
 # --- grade ---
 task = {"id": "t", "files": files}
