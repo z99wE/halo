@@ -102,8 +102,7 @@ def main():
     args = ap.parse_args()
     key = os.environ["MISTRAL_API_KEY"]
     nkey = os.environ.get("NEBIUS_API_KEY", "")
-    gen_fn = (lambda sys_, usr_, t: mistral(key, sys_, usr_, t)) if args.teacher == "mistral" \
-        else (lambda sys_, usr_, t: mistral(nkey, sys_, usr_, t))  # mistral() is just retry-wrapped call; swap endpoint below
+    gen_fn = (lambda sys_, usr_: mistral(key, sys_, usr_, 0.4)) if args.teacher == "mistral" else None
     if args.teacher == "nebius":
         import time as _t
         def gen_fn(sys_, usr_, temp=0.4):
