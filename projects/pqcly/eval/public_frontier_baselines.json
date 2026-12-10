@@ -1,0 +1,212 @@
+{
+  "nebius": {
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "k": 1,
+    "pass@k": 0.0,
+    "n": 10,
+    "passes": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "details": [
+      {
+        "id": "public-sshnet-sshnt",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssl",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-asyncssh",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-age",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-minasshd",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rpgp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssh",
+        "sample": 0,
+        "error": "request_failed"
+      }
+    ]
+  },
+  "nvidia": {
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "k": 1,
+    "pass@k": 0.0,
+    "n": 10,
+    "passes": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "details": [
+      {
+        "id": "public-sshnet-sshnt",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-gocrypto",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-openssl",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-asyncssh",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-rustls",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-age",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-xray",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-minasshd",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-rpgp",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-openssh",
+        "sample": 0,
+        "pass": false
+      }
+    ]
+  },
+  "bynara": {
+    "model": "muse-ember-1.1-free",
+    "k": 1,
+    "pass@k": 0.0,
+    "n": 10,
+    "passes": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "details": [
+      {
+        "id": "public-sshnet-sshnt",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssl",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-asyncssh",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-age",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-minasshd",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-rpgp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssh",
+        "sample": 0,
+        "error": "request_failed"
+      }
+    ]
+  }
+}

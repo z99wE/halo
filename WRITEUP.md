@@ -65,6 +65,35 @@ full per-task results in `eval/results.json` and `eval/frontier_baselines.json`.
 
 Measured on RTX 6000 PRO (HuggingFace Jobs, Halo 1.3.0 image), 1 GPU.
 
+## Public benchmark (PQCMigrate-Bench source repos, citable)
+
+PQCMigrate-Bench (arXiv 2612.06106) and PQCImplement-Bench (arXiv 2612.03088) do not
+release their task data, so we built a public, reproducible proxy from the papers'
+named source repos: for 10 real PQC migration commits (SSH.NET #1563 mlkem768x25519,
+Go crypto ssh-mldsa44-ed25519, OpenSSL MLKEM1024X448 TLS, asyncssh ML-KEM,
+rustls ML-DSA, age hybrid keys, Xray VLESS ML-KEM-768, mina-sshd ML-KEM,
+rpgp ML-KEM/ML-DSA/SLH-DSA #316, OpenSSH ML-DSA44) we take the file contents at the
+parent commit as the task (repo + commit SHA recorded in
+`eval/public_repo_tasks.json`, harvested by `eval/harvest_public_bench.py`).
+Same prompt, same mechanical verifier, greedy k=1, max_new=16384
+(`eval/run_public_eval.sh`, results in `eval/public_results.json` +
+`eval/public_results_summary.json`).
+
+| Model | strict pass@1 (10 public repo tasks) | file coverage | introduces PQC |
+|---|---|---|---|
+| Qwen3.6-35B-A3B base | **0/10** | — | — |
+| DeepSeek-V4.1-Flash (zero-shot) | **0/10** (empty completions) | — | — |
+| Nemotron-3-ultra-550B (zero-shot) | **0/10** (empty completions) | — | — |
+| Muse-ember free (zero-shot) | **0/10** (empty completions) | — | — |
+| **Pqcly adapter** | **0/10 strict** | mean 59%, 100% on 5/10 | 8/10 |
+
+Honest read: real multi-file repo migrations defeat single-shot diffing for everyone —
+base, our adapter, and all frontier models score 0/10 under the strict
+patch-must-apply gate. The adapter is the only model that emits full PQC-introducing
+diffs on these repos (8/10 tasks, all 6 files covered on 5/10); its failure mode is
+3-4 context-drifted hunks per task out of 14-159, which a retry/fuzzy-apply loop fixes.
+This is exactly the gap the product's self-verifying retry loop targets.
+
 ## RLVR stage: online GRPO against the mechanical verifier (attempt, fully open)
 
 The second half of the pipeline is online GRPO with a **mechanical, judge-free
