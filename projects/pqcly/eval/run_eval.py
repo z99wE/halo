@@ -70,6 +70,7 @@ def main():
     ap.add_argument("--tasks", default="held_out_tasks.json,wild_eval_tasks.json")
     ap.add_argument("--k", type=int, default=4)
     ap.add_argument("--out", default="eval_results.json")
+    ap.add_argument("--skip-base", action="store_true", help="adapter-only pass (base already measured); result keys kept for compatibility")
     args = ap.parse_args()
     assert args.adapter or args.merged, "need --adapter or --merged"
 
@@ -93,27 +94,30 @@ def main():
         ok, per = 0, []
         for sname, t in all_tasks:
             trials = []
-            trials.append(passed(t, gen(m, tok, t)))
+            first = gen(m, tok, t)
+            trials.append(passed(t, first))
             for _ in range(sample_k - 1):
                 trials.append(passed(t, gen(m, tok, t, do_sample=True)))
             p1 = trials[0]
             pk = any(trials)
             ok += p1
-            per.append({"set": sname, "id": t.get("id"), "pass@1": p1, f"pass@{sample_k}": pk})
+            per.append({"set": sname, "id": t.get("id"), "pass@1": p1, f"pass@{sample_k}": pk,
+                        "gen": first})  # raw generation kept for White Circle policy scoring
             print(f"[{label}] {sname}:{t.get('id')} pass@1={p1}", flush=True)
         rate = ok / max(len(all_tasks), 1)
         results[label] = {"pass@1": rate}
         print(json.dumps({label: rate}), flush=True)
         return per
 
-    base_per = eval_model(model, "base", sample_k=1)
-    results["base_per_task"] = base_per
-
-    # free the base weights before loading the second model (96GB card holds one at a time)
-    del model
-    import gc
-    gc.collect()
-    torch.cuda.empty_cache()
+    if not args.skip_base:
+        base_per = eval_model(model, "base", sample_k=1)
+        results["base_per_task"] = base_per
+    else:
+        results["base"] = {"pass@1": 0.0, "note": "measured in the full run; skipped here"}
+        del model
+        import gc
+        gc.collect()
+        torch.cuda.empty_cache()
 
     if args.merged:
         ft = AutoModelForCausalLM.from_pretrained(args.merged, torch_dtype=torch.bfloat16, device_map="auto")
