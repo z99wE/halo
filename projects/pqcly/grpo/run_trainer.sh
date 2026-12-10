@@ -55,7 +55,7 @@ grader = RLVR_GRADERS[PQCVerifierTerm](terms[0])
 prompt = [{"role": "user", "content": "Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768).\nFile: code.py\n\nfrom cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n"}]
 good = '--- a/code.py\n+++ b/code.py\n@@ -1,2 +1,3 @@\n-from cryptography.hazmat.primitives.asymmetric import rsa\n-key = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n+from cryptography.hazmat.primitives.asymmetric import ml_kem\n+kem = ml_kem.MLKEM768.generate_key_pair()\n'
 bad = "Here is how I would migrate the code, first we..."
-print("smoke scores:", grader(prompts=prompt, completions=[good, bad]), flush=True)
+print("smoke scores:", grader(prompts=[prompt, prompt], completions=[good, bad]), flush=True)
 EOF
 
 # wait for the vLLM server to accept connections
