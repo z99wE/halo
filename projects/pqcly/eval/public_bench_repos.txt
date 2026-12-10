@@ -1,0 +1,12 @@
+sshnet-sshnt https://github.com/sshnet/SSH.NET.git
+gocrypto https://github.com/golang/crypto.git
+openssl https://github.com/openssl/openssl.git
+asyncssh https://github.com/ronf/asyncssh.git
+rustls https://github.com/rustls/rustls.git
+age https://github.com/FiloSottile/age.git
+xray https://github.com/XTLS/Xray-core.git
+minasshd https://github.com/apache/mina-sshd.git
+keycloak https://github.com/keycloak/keycloak.git
+rpgp https://github.com/ProtonMail/go-crypto.git
+skywire https://github.com/skycoin/skywire.git
+openssh https://github.com/openssh/openssh-portable.git
