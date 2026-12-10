@@ -1,3 +1,6 @@
+activeledger https://github.com/activeledger/activeledger.git
+pdfsign https://github.com/DJSNGroup/pdfsign.git
+mlspp https://github.com/cisco/mlspp.git
 sshnet-sshnt https://github.com/sshnet/SSH.NET.git
 gocrypto https://github.com/golang/crypto.git
 openssl https://github.com/openssl/openssl.git
