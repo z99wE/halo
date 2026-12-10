@@ -1,0 +1,70 @@
+# Online GRPO (RLVR) — Pqcly PQC migration, mechanical verifier reward.
+# Trainer: 1x RTX PRO 6000 (FSDP2 DP=1), vLLM rollout server on a second card
+# (halo:vllm-0.32.0-1.3.0 image, separate job in the same network group).
+# Adapted from examples/grpo/online/qwen3_5/online-grpo-qwen3.6-35b-a3b-smoke.yaml.
+#
+# The 'pqc_verifier' reward source is a Halo extension (verifier_reward_patch.py,
+# appended to halo/rewards/graders/verifiable.py by run_trainer.sh): the
+# completion is graded by eval/verify_patch.py + eval/kat_verify.py.
+
+# --- Model: the SFT-merged checkpoint (RL continues from the fine-tune) ---
+model_name_or_path: sf0Jmn/pqcly-merged
+attn_implementation: flash_attention_2
+model_init_kwargs:
+  output_router_logits: true
+moe_balancing: none  # explicit aux_loss is REJECTED on a GRPO trainer; router logits stay on for MoE metrics
+
+# --- Dataset: Pqcly migration prompts (messages column; no system prompt — matches SFT format) ---
+dataset: sf0Jmn/pqcly-sft@train
+test_size: 0.01
+prompt_field: messages
+
+# --- Rewards: mechanical RLVR, no judge ---
+rewards:
+  - source: pqc_verifier
+    weight: 1.0
+
+# --- GRPO hyperparameters ---
+beta: 0.0
+num_iterations: 1
+epsilon: 0.15
+scale_rewards: group
+num_generations: 8
+temperature: 1.0
+loss_type: grpo
+
+# --- MoE precision ---
+fp32_router: true
+
+# --- Training (64 completions per optimizer step) ---
+per_device_train_batch_size: 1
+use_chunked_grpo_logprobs: true
+packed_microbatch_tokens: 12288
+gradient_accumulation_steps: 8
+max_steps: 60
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+max_prompt_length: 4096
+max_completion_length: 3072
+
+# --- vLLM rollout server (separate job, network alias 'vllm') ---
+use_vllm: true
+vllm_mode: server
+vllm_server_base_url: http://vllm:8000
+
+# --- PEFT: fresh LoRA on the merged weights ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+
+# --- Output ---
+output_dir: /workspace/grpo-checkpoints
+save_strategy: "steps"
+save_steps: 30
+save_total_limit: 3
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
