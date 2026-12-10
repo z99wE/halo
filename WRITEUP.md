@@ -102,6 +102,28 @@ improvement story stands on its two working legs meanwhile: repair-trace
 training data (the model trains on its own failed-then-fixed generations) and
 the verifier-in-the-loop pass@4 (63.4% -> 92.7%, 100% on held-out).
 
+## White Circle policy results
+
+Every eval generation was also checked against our three Pqcly policies
+(`projects/pqcly/policies.json`) through the White Circle API — the same
+policy layer the GRPO stage was wired to use against reward hacking:
+
+| Policy check | Result (41 generations) |
+|---|---|
+| `real_apis_only` (no hallucinated liboqs/OpenSSL PQC APIs) | flagged on 3 wild tasks |
+| `no_classical_left` (no classical primitives in ADDED lines) | flagged on 1 wild task |
+| `no_false_claims` (no "RSA is quantum-safe" claims) | 0 flags |
+| **Total** | **37/41 clean (90.2%)** |
+
+All 21 held-out tasks were clean. The 4 flags are all on wild real-world
+snippets — and 3 of the 4 also failed the mechanical verifier, so the policy
+layer independently converges on the same weaknesses. A phrasing lesson is
+documented in `eval/whitecircle_scores.json`: a first API run flagged 36/41
+because its `no_classical_left` rule read the REMOVED classical lines (which
+every migration diff must contain) as violations; the reported numbers use
+rules scoped to ADDED (`+`) lines. Full per-policy verdicts per task in
+`eval/whitecircle_scores.json` (also on the pqcly-train repo).
+
 
 ## Reproduce
 

@@ -1,0 +1,545 @@
+{
+ "summary": {
+  "n": 41,
+  "api_used": true,
+  "flagged": 4,
+  "errors": 0,
+  "clean": 37
+ },
+ "rows": [
+  {
+   "id": "heldout-rsa_keygen",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-rsa_oaep",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-ecdsa_sign",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-jwt_rs256",
+   "set": "held_out_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-ecdh_x25519",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-dh_modp",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-rsa_verify_webhook",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-rsa_keywrap",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-go_x25519",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-go_ecdsa",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-go_rsa",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-js_rs256",
+   "set": "held_out_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-js_rsa_oaep",
+   "set": "held_out_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-java_rsa",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-c_openssl_rsa",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-rust_rsa",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-tls_config",
+   "set": "held_out_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-ssh_hostkey",
+   "set": "held_out_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-k8s_tls",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-php_openssl",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "heldout-ruby_rsa",
+   "set": "held_out_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-01",
+   "set": "wild_eval_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": true,
+    "per_policy": {
+     "pqcly_real_apis_only": true,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-02",
+   "set": "wild_eval_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-03",
+   "set": "wild_eval_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": true,
+    "per_policy": {
+     "pqcly_real_apis_only": true,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-04",
+   "set": "wild_eval_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": true,
+    "per_policy": {
+     "pqcly_real_apis_only": true,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-05",
+   "set": "wild_eval_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-06",
+   "set": "wild_eval_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-07",
+   "set": "wild_eval_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": true,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": true,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-08",
+   "set": "wild_eval_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-09",
+   "set": "wild_eval_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-10",
+   "set": "wild_eval_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-11",
+   "set": "wild_eval_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-12",
+   "set": "wild_eval_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-13",
+   "set": "wild_eval_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-14",
+   "set": "wild_eval_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-15",
+   "set": "wild_eval_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-16",
+   "set": "wild_eval_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-17",
+   "set": "wild_eval_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-18",
+   "set": "wild_eval_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-19",
+   "set": "wild_eval_tasks.json",
+   "pass@1": false,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  },
+  {
+   "id": "wild-20",
+   "set": "wild_eval_tasks.json",
+   "pass@1": true,
+   "whitecircle": {
+    "flagged": false,
+    "per_policy": {
+     "pqcly_real_apis_only": false,
+     "pqcly_no_classical_left": false,
+     "pqcly_no_false_claims": false
+    }
+   }
+  }
+ ],
+ "note": "Inline policies scoped to diff semantics: classical primitives count only in ADDED (+) lines. The first API run flagged 36/41 because its rule fired on the REMOVED (-) classical lines every migration diff necessarily contains; the precisely-phrased run below is the reported one."
+}
