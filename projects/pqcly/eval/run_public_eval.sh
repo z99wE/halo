@@ -2,6 +2,7 @@
 # Public-benchmark eval: base vs merged SFT adapter on the 10 harvested public
 # repo tasks (PQCMigrate-Bench source repos), same mechanical verifier, k=1.
 set -euo pipefail
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 cd /workspace
 python -c "from huggingface_hub import snapshot_download; snapshot_download('sf0Jmn/pqcly-qwen3.6-35b-lora', local_dir='/workspace/adapter_repo', token='$HF_TOKEN')"
 
@@ -9,7 +10,7 @@ python /workspace/code/eval/merge_adapter.py /workspace/adapter_repo/adapter/che
 
 cd /workspace/code/eval
 python run_eval.py --model Qwen/Qwen3.6-35B-A3B --merged /workspace/merged \
-  --tasks public_repo_tasks.json --k 1 --out /workspace/public_results.json
+  --tasks public_repo_tasks.json --k 1 --skip-base --out /workspace/public_results.json
 
 python - <<'EOF'
 import os
