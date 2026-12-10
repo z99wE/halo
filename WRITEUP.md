@@ -65,6 +65,44 @@ full per-task results in `eval/results.json` and `eval/frontier_baselines.json`.
 
 Measured on RTX 6000 PRO (HuggingFace Jobs, Halo 1.3.0 image), 1 GPU.
 
+## RLVR stage: online GRPO against the mechanical verifier (attempt, fully open)
+
+The second half of the pipeline is online GRPO with a **mechanical, judge-free
+reward**: we extended Halo itself with a new reward source, `pqc_verifier`
+(`projects/pqcly/grpo/verifier_reward_patch.py`), which registers a
+`PQCVerifierTerm` in Halo's `RLVR_GRADERS`/`RLVR_REWARD_SOURCES` and grades
+each rollout completion with the same verifier as the eval — patch applies
+(0.5) + PQC present (0.3) + CBOM complete (0.1) + no secret-dependent branches
+(0.1). No LLM judge anywhere in the loop: the reward is deterministic,
+rerunnable, and immune to reward-hacking-through-the-judge.
+
+The run architecture followed Halo's documented online-GRPO shape: the
+SFT-merged model served by a vLLM rollout server (Halo's `vllm-0.32.0` image,
+NCCL weight-transfer engine) on one RTX PRO 6000, the trainer on another, both
+on HuggingFace Jobs in one network group, configured from Halo's own
+qwen3.6-35b-a3b smoke recipe (fp32 router, chunked GRPO log-probs, packed
+microbatches, 8 generations per prompt).
+
+What worked, verified in job logs: the merged checkpoint served under vLLM with
+weight transfer; the halo patch registered the reward source and it passed the
+offline smoke test; the trainer reached NCCL group formation with the engine
+joining as rank 1 and the TCP bootstrap handshake completing.
+
+What stopped it, precisely diagnosed: across the two HF Jobs containers, NCCL's
+rank address exchange published the trainer's own pod address as the server's
+contact point, so rank 0 dialed itself and the formation timed out
+(`NCCL WARN socketPollConnect: connect ... returned Connection refused`,
+retried 34x). Pod-to-pod TCP was proven fine on arbitrary ports by a probe
+pair we ran; the issue is NCCL's cross-container address exchange on the HF
+Jobs overlay network, which our two budgeted relaunches (and
+`NCCL_SOCKET_IFNAME` pinning on both sides) did not clear. Everything needed
+to run it on a normal cluster — configs, patch, scripts, launch recipe — is in
+`projects/pqcly/grpo/`, and the diagnosis is in the commit history. The self-
+improvement story stands on its two working legs meanwhile: repair-trace
+training data (the model trains on its own failed-then-fixed generations) and
+the verifier-in-the-loop pass@4 (63.4% -> 92.7%, 100% on held-out).
+
+
 ## Reproduce
 
 ```bash

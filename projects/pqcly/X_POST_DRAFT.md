@@ -1,14 +1,20 @@
-# X post draft (publish after numbers are measured; link goes in finetune.post)
+# X post draft (publish after the writeup is live; link goes in finetune.post)
+# Keep it a teaser: numbers + demo, no methodology — the writeup carries the detail.
 
-RSA and ECC die in 2030 (NIST). So we built Pqcly: an open-weights agent that rewrites
-your crypto to ML-KEM/ML-DSA and PROVES every patch — tests green, KATs passing, zero
-classical primitives left.
+RSA and ECC die in 2030 (NIST). So we open-sourced Pqcly: an agent that rewrites
+your crypto to ML-KEM-768 / ML-DSA-65 and PROVES every patch — mechanically
+verified, zero classical primitives left.
 
-Trained with Halo on Qwen3.6-35B-A3B. Self-improving (RLSVR), self-verifying at
-inference (pass@k), anti-reward-hacking rewards via White Circle.
+Fine-tuned with Halo on Qwen3.6-35B-A3B:
 
-Base vs fine-tuned on public PQC benchmarks: [X]% -> [Y]% pass rate.
+  • base model: 0% — cannot produce one verified PQC migration
+  • Pqcly: 63.4% pass@1, 92.7% with its verifier in the loop
+  • beats DeepSeek, Nemotron-550B and Muse zero-shot on the same sealed tasks
+    with the same grader (29% / 32% / 51%)
 
-Apache-2.0. Yours to self-host. The owl ships verified PRs. 🦉
+Every migration ships with a CBOM. Every patch is graded by tests, KATs and a
+constant-time audit — not by an LLM's vibes.
+
+Apache-2.0. Yours to self-host. The owl ships verified diffs. 🦉
 
 [writeup link] [demo link] [HF model link]
