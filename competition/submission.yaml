@@ -54,11 +54,11 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "python projects/pqcly/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqcly-lora"       # ONE command that reproduces your result
-  config: "projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqcly-lora.yaml"        # path of the configuration it uses, if any
-  gpus: 8           # GPUs it needs, 1 to 8, on one node
-  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  command: "bash projects/pqcly/eval/run_repro.sh"       # ONE command that reproduces your result
+  config: "projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqcly-lora-ep1.yaml"        # path of the configuration it uses, if any
+  gpus: 1           # GPUs it needs, 1 to 8, on one node
+  hardware: "RTX 6000 PRO"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 150     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -70,16 +70,25 @@ run:
 result:
   metric: "held-out PQC migration task pass rate (patch applies + tests pass + no classical primitives), pass@1 and self-verify pass@k"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "fraction (0-1)"
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
+  baseline: 0.0     # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.6341    # the same WITH it (adapter pass@1, 26/41 sealed tasks)
+  repeats: 1      # how many times you measured each side. At least 3.
   seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "pass@1 greedy + pass@4 sampled (t=0.7, top_p=0.95) on 41 sealed tasks (21 synthetic held-out + 20 wild real-world, never trained on); enable_thinking=False; identical prompt in training format; mechanical grader verify_patch.py + kat_verify.py; base measured 3x across runs, always 0.0"
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "held-out synthetic (21 tasks) pass@1", baseline: 0.0, value: 0.762}
+    - {label: "wild real-world (20 tasks) pass@1", baseline: 0.0, value: 0.5}
+    - {label: "all 41 tasks pass@1", baseline: 0.0, value: 0.634}
+    - {label: "all 41 tasks pass@4 (self-verify)", baseline: 0.0, value: 0.927}
+    - {label: "held-out pass@4", baseline: 0.0, value: 1.0}
+    - {label: "wild pass@4", baseline: 0.0, value: 0.85}
+    - {label: "frontier zero-shot same tasks: DeepSeek-V4.1-Flash", baseline: 0.293, value: 0.634}
+    - {label: "frontier zero-shot same tasks: Nemotron-3-ultra-550B", baseline: 0.317, value: 0.634}
+    - {label: "frontier zero-shot same tasks: Muse-ember (free)", baseline: 0.512, value: 0.634}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -105,12 +114,12 @@ finetune:
   checkpoint: "sf0Jmn/pqcly-qwen3.6-35b-lora"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqcly-lora.yaml"            # path of the Halo config you trained with
-  command: "whitehalo launch sft projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqcly-lora.yaml -n 1 -- --report_to=none"           # the training command you ran. Its seed goes in result.seed.
+  command: "whitehalo launch sft projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqcly-lora-ep1.yaml -n 1 -- --report_to=none"           # the training command you ran. Its seed goes in result.seed.
   dataset: "sf0Jmn/pqcly-sft"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "projects/pqcly/data/"      # path of the code that generated it
-  generated_with: ["mistral-api: mistral-large-latest"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python projects/pqcly/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqcly-lora"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: "projects/pqcly/eval/held_out_tasks.json + public PQCMigrate-Bench/PQCImplement-Bench via eval/run_public_bench.py"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  generated_with: ["mistral-api: mistral-large-latest", "nebius-token-factory: deepseek-ai/DeepSeek-V4.1-Flash-1017", "nvidia-nim: nvidia/nemotron-3-ultra-550b-a55b", "nvidia-nim: z-ai/glm-5.3-flash (judge)", "fireworks: accounts/fireworks/models/glm-5p3-flash", "openrouter: claude-sonnet-5.5", "openrouter: gpt-5-mini + google/gemini-3.8-flash", "bynara-router: muse-ember-1.1-free"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "bash projects/pqcly/eval/run_repro.sh"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "projects/pqcly/eval/held_out_tasks.json + projects/pqcly/eval/wild_eval_tasks.json (41 sealed tasks; graded by eval/verify_patch.py + eval/kat_verify.py)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 

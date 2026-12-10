@@ -1,0 +1,470 @@
+{
+ "tasks": {
+  "held_out_tasks.json": 21,
+  "wild_eval_tasks.json": 20
+ },
+ "base": {
+  "pass@1": 0.0
+ },
+ "base_per_task": [
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-rsa_keygen",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-rsa_oaep",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-ecdsa_sign",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-jwt_rs256",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-ecdh_x25519",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-dh_modp",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-rsa_verify_webhook",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-rsa_keywrap",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-go_x25519",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-go_ecdsa",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-go_rsa",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-js_rs256",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-js_rsa_oaep",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-java_rsa",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-c_openssl_rsa",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-rust_rsa",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-tls_config",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-ssh_hostkey",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-k8s_tls",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-php_openssl",
+   "pass@1": false
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-ruby_rsa",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-01",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-02",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-03",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-04",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-05",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-06",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-07",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-08",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-09",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-10",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-11",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-12",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-13",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-14",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-15",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-16",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-17",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-18",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-19",
+   "pass@1": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-20",
+   "pass@1": false
+  }
+ ],
+ "adapter": {
+  "pass@1": 0.6341463414634146,
+  "merged_from": "/workspace/merged",
+  "pass@k": 0.926829268292683
+ },
+ "adapter_per_task": [
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-rsa_keygen",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-rsa_oaep",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-ecdsa_sign",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-jwt_rs256",
+   "pass@1": false,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-ecdh_x25519",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-dh_modp",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-rsa_verify_webhook",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-rsa_keywrap",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-go_x25519",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-go_ecdsa",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-go_rsa",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-js_rs256",
+   "pass@1": false,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-js_rsa_oaep",
+   "pass@1": false,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-java_rsa",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-c_openssl_rsa",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-rust_rsa",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-tls_config",
+   "pass@1": false,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-ssh_hostkey",
+   "pass@1": false,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-k8s_tls",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-php_openssl",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "held_out_tasks.json",
+   "id": "heldout-ruby_rsa",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-01",
+   "pass@1": false,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-02",
+   "pass@1": false,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-03",
+   "pass@1": false,
+   "pass@4": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-04",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-05",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-06",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-07",
+   "pass@1": false,
+   "pass@4": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-08",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-09",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-10",
+   "pass@1": false,
+   "pass@4": false
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-11",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-12",
+   "pass@1": false,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-13",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-14",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-15",
+   "pass@1": false,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-16",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-17",
+   "pass@1": false,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-18",
+   "pass@1": true,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-19",
+   "pass@1": false,
+   "pass@4": true
+  },
+  {
+   "set": "wild_eval_tasks.json",
+   "id": "wild-20",
+   "pass@1": false,
+   "pass@4": true
+  }
+ ],
+ "delta_pass@1": 0.6341463414634146
+}

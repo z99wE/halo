@@ -40,24 +40,30 @@ RFC 9370 X25519MLKEM768 hybrid requirement for TLS-era key exchange, constant-ti
 2030/2035 deprecation timeline. FIPS parameter sets (768/65) are enforced; HQC is the
 documented fallback KEM.
 
-## Results (public-benchmark comparison)
+## Results (measured, sealed eval)
 
-| Benchmark | Base (Qwen3.6-35B-A3B) | Pqcly adapter | Delta |
-|---|---|---|---|
-| PQCMigrate-Bench (arXiv 2612.06106) | [measure] | [measure] | — |
-| PQCImplement-Bench (arXiv 2612.03088) | [measure] | [measure] | — |
-| Held-out set (21 cross-language tasks, `eval/held_out_tasks.json`) | [measure] | [measure] | — |
-| Self-verify pass@k (k=8, `inference/self_verify.py`) | [measure] | [measure] | — |
+41 sealed tasks, never trained on: 21 synthetic held-out (cross-language) + 20 wild
+real-world snippets (harvested via Linkup/Firecrawl from SO/GitHub/arXiv/IACR, sealed
+before training). Every generation graded by the same mechanical verifier
+(`eval/verify_patch.py` + `eval/kat_verify.py`): patch applies, PQC present
+(ML-KEM-768/ML-DSA-65/X25519MLKEM768), CBOM complete, no secret-dependent branches,
+FIPS parameter sets. Identical prompts both sides; `enable_thinking=False`.
 
-Measured on H100 (8 GPUs, Halo 1.3.0); identical prompts both sides; all numbers from
-`eval/run_public_bench.py`. Table also published in the HF model card.
+| Model | pass@1 (41 tasks) | pass@4 | Held-out (21) | Wild (20) |
+|---|---|---|---|---|
+| Qwen3.6-35B-A3B base | **0.0%** | — | 0/21 | 0/20 |
+| DeepSeek-V4.1-Flash (zero-shot) | 29.3% | — | — | — |
+| Nemotron-3-ultra-550B (zero-shot) | 31.7% | — | — | — |
+| Muse-ember free (zero-shot) | 51.2% | — | — | — |
+| **Pqcly (SFT, this work)** | **63.4%** | **92.7%** | 76.2% / 100% @4 | 50.0% / 85.0% @4 |
 
-## Results
+The headline is the base→adapter jump (0.0% → 63.4% pass@1) and the pass@1 → pass@4
+gap (63.4% → 92.7%): with the verifier in the loop, every held-out task is solved
+within 4 samples — the S\* self-verification property the product ships.
+Frontier zero-shot teachers scored 29–51% on the same tasks with the same grader;
+full per-task results in `eval/results.json` and `eval/frontier_baselines.json`.
 
-Held-out migration task pass@1 vs **self-verify pass@k** (k=8), base vs adapter,
-mechanical grader (`eval/verify_patch.py` on `eval/held_out_tasks.json`;
-inference loop: `inference/self_verify.py`). Table: [fill after measuring on H100].
-The headline is the pass@1 → pass@k gap: verification at inference, proven by S\*.
+Measured on RTX 6000 PRO (HuggingFace Jobs, Halo 1.3.0 image), 1 GPU.
 
 ## Reproduce
 
@@ -70,7 +76,7 @@ whitehalo launch sft projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqc-lora.yaml -n
 
 - Base model: Qwen/Qwen3.6-35B-A3B (Apache-2.0)
 - Docs: NIST FIPS 203/204/205, NIST IR 8547, liboqs, OpenSSL (public)
-- Data generation: mistral-large-latest (Mistral API)
+- Data generation: 9 teacher lineages — mistral-large-latest (Mistral API), DeepSeek-V4.1-Flash (Nebius Token Factory), nemotron-3-ultra-550b + GLM-5.3-flash judge (NVIDIA NIM), GLM-5.3-Flash (Fireworks), claude-sonnet-5.5 + gpt-5-mini + gemini-3.8-flash (OpenRouter), muse-ember-1.1-free (bynara router)
 - Papers: arXiv 2607.23802, 2502.14382, 2501.19306, 2611.37159, 2612.03088, 2612.06106
 - Training framework: Halo (whitecircle/halo, competition branch)
 
@@ -78,10 +84,13 @@ whitehalo launch sft projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqc-lora.yaml -n
 
 | Platform | What we used it for |
 |---|---|
-| Firecrawl | Scraped NIST/libOQS/OpenSSL PQC docs |
-| Linkup | Found the docs |
-| Mistral API | Teacher for synthetic migration pairs |
-| White Circle | GRPO policy reward (anti hallucinated APIs) |
-| HuggingFace | Dataset sf0Jmn/pqcly-sft, model sf0Jmn/pqcly-qwen3.6-35b-a3b-lora, ZeroGPU demo Space |
-| Lovable | This writeup + red→green demo |
-| Modal/NVIDIA/HF (compute credits) | Training runs on H100 |
+| HuggingFace | SFT + eval on HF Jobs (RTX 6000 PRO, ~$30 total); dataset sf0Jmn/pqcly-sft; adapter sf0Jmn/pqcly-qwen3.6-35b-lora |
+| Token Factory by Nebius | DeepSeek-V4.1-Flash teacher: ~4k grounded migration pairs + frontier baseline |
+| NVIDIA | nemotron-3-ultra-550b teacher (~3k pairs) + GLM-5.3-flash judge for re-audit |
+| Fireworks | GLM-5.3-Flash teacher (Kim K3.1 Pro pairs too) |
+| OpenRouter | claude-sonnet-5.5, gpt-5-mini, gemini-3.8-flash teachers; frontier baselines |
+| Firecrawl | Scraped NIST/liboqs/OpenSSL PQC docs + real-world crypto snippets for training data |
+| Linkup | Searched/found the docs and real-world RSA/ECDSA code for the wild eval set |
+| Mistral API | Early teacher for synthetic migration pairs (credits exhausted mid-project) |
+| White Circle | Policy scoring of eval trajectories + reward-hacking guard in the planned GRPO stage |
+| Lovable | Public writeup + red→green demo (planned at publication) |
