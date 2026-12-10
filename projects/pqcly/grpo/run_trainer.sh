@@ -74,6 +74,7 @@ else:
 EOF
 
 # run GRPO: 1 train rank on this job's GPU, server is the separate job
+. /workspace/code/grpo/nccl_ifname.sh
 export VLLM_GROUP_HOST=trainer
 CUDA_VISIBLE_DEVICES=0 halo launch grpo/online /workspace/code/grpo/grpo-online-pqcly-rlvr.yaml --nproc 1 -- --report_to=none
 

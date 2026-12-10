@@ -25,6 +25,7 @@ snapshot_download("sf0Jmn/pqcly-merged", local_dir="/workspace/merged_dl", token
 print("merged model downloaded", flush=True)
 EOF
 
+. /workspace/code/grpo/nccl_ifname.sh
 exec python3 -m vllm.entrypoints.openai.api_server \
   --model /workspace/merged_dl \
   --served-model-name /workspace/merged_dl \
