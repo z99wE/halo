@@ -10,7 +10,7 @@ python /workspace/code/eval/merge_adapter.py /workspace/adapter_repo/adapter/che
 
 cd /workspace/code/eval
 python run_eval.py --model Qwen/Qwen3.6-35B-A3B --merged /workspace/merged \
-  --tasks public_repo_tasks.json --k 1 --skip-base --out /workspace/public_results.json
+  --tasks public_repo_tasks.json --k 1 --skip-base --max-new 16384 --out /workspace/public_results.json
 
 python - <<'EOF'
 import os

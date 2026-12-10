@@ -69,6 +69,7 @@ def main():
     ap.add_argument("--merged", default="", help="Merged model dir (from merge_peft_adapters --streaming); evaluated as 'adapter'")
     ap.add_argument("--tasks", default="held_out_tasks.json,wild_eval_tasks.json")
     ap.add_argument("--k", type=int, default=4)
+    ap.add_argument("--max-new", type=int, default=3072)
     ap.add_argument("--out", default="eval_results.json")
     ap.add_argument("--skip-base", action="store_true", help="adapter-only pass (base already measured); result keys kept for compatibility")
     args = ap.parse_args()
@@ -94,10 +95,10 @@ def main():
         ok, per = 0, []
         for sname, t in all_tasks:
             trials = []
-            first = gen(m, tok, t)
+            first = gen(m, tok, t, max_new=args.max_new)
             trials.append(passed(t, first))
             for _ in range(sample_k - 1):
-                trials.append(passed(t, gen(m, tok, t, do_sample=True)))
+                trials.append(passed(t, gen(m, tok, t, max_new=args.max_new, do_sample=True)))
             p1 = trials[0]
             pk = any(trials)
             ok += p1
