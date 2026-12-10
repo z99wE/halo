@@ -28,6 +28,10 @@ TEACHERS = {
     "nebius": ("https://api.studio.nebius.com/v1/chat/completions", "deepseek-ai/DeepSeek-V4.1-Flash-1017", "NEBIUS_API_KEY"),
     "nvidia": ("https://integrate.api.nvidia.com/v1/chat/completions", "nvidia/nemotron-3-ultra-550b-a55b", "NVIDIA_API_KEY"),
     "bynara": ("https://router.bynara.id/v1/chat/completions", "muse-ember-1.1-free", "OPENAI_API_KEY"),
+    # Plug a top-up key in .env and it runs with --only:
+    "openai": ("https://api.openai.com/v1/chat/completions", "gpt-5.2", "OPENAI_DIRECT_API_KEY"),
+    "claude": ("https://openrouter.ai/api/v1/chat/completions", "anthropic/claude-sonnet-4-5", "OPENROUTER_API_KEY"),
+    "gemini": ("https://openrouter.ai/api/v1/chat/completions", "google/gemini-3-pro-preview", "OPENROUTER_API_KEY"),
 }
 
 
