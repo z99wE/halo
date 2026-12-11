@@ -618,5 +618,749 @@
         "error": "request_failed"
       }
     ]
+  },
+  "glm": {
+    "model": "z-ai/glm-5.4",
+    "k": 1,
+    "pass@k": 0.0,
+    "n": 19,
+    "passes": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "details": [
+      {
+        "id": "public-activeledger",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-age",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-asyncssh",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-asyncssh-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-keycloak-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-minasshd",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-mlspp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-mlspp-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssh",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssl",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-pdfsign",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rpgp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-sshnet-sshnt",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray-2",
+        "sample": 0,
+        "error": "request_failed"
+      }
+    ]
+  },
+  "kimi": {
+    "model": "moonshotai/kimi-k3.1-pro",
+    "k": 1,
+    "pass@k": 0.0,
+    "n": 19,
+    "passes": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "details": [
+      {
+        "id": "public-activeledger",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-age",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-asyncssh",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-asyncssh-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-keycloak-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-minasshd",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-mlspp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-mlspp-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssh",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssl",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-pdfsign",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rpgp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-sshnet-sshnt",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray-2",
+        "sample": 0,
+        "error": "request_failed"
+      }
+    ]
+  },
+  "inkling": {
+    "model": "thinkingmachines/inkling",
+    "k": 1,
+    "pass@k": 0.0,
+    "n": 19,
+    "passes": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "details": [
+      {
+        "id": "public-activeledger",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-age",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-asyncssh",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-asyncssh-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-keycloak-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-minasshd",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-mlspp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-mlspp-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssh",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssl",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-pdfsign",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rpgp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-sshnet-sshnt",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray-2",
+        "sample": 0,
+        "error": "request_failed"
+      }
+    ]
+  },
+  "gpt": {
+    "model": "openai/gpt-5.6-luna",
+    "k": 1,
+    "pass@k": 0.0,
+    "n": 19,
+    "passes": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "details": [
+      {
+        "id": "public-activeledger",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-age",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-asyncssh",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-asyncssh-2",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-gocrypto",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-keycloak-2",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-minasshd",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-mlspp",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-mlspp-2",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-openssh",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-openssl",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-pdfsign",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rpgp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-sshnet-sshnt",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray",
+        "sample": 0,
+        "pass": false
+      },
+      {
+        "id": "public-xray-2",
+        "sample": 0,
+        "pass": false
+      }
+    ]
+  },
+  "claude-sonnet": {
+    "model": "anthropic/claude-sonnet-5.5",
+    "k": 1,
+    "pass@k": 0.0,
+    "n": 19,
+    "passes": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "details": [
+      {
+        "id": "public-activeledger",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-age",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-asyncssh",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-asyncssh-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-keycloak-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-minasshd",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-mlspp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-mlspp-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssh",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssl",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-pdfsign",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rpgp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-sshnet-sshnt",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray-2",
+        "sample": 0,
+        "error": "request_failed"
+      }
+    ]
+  },
+  "claude-opus": {
+    "model": "anthropic/claude-opus-5.5",
+    "k": 1,
+    "pass@k": 0.0,
+    "n": 19,
+    "passes": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "details": [
+      {
+        "id": "public-activeledger",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-age",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-asyncssh",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-asyncssh-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-gocrypto-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-keycloak-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-minasshd",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-mlspp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-mlspp-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssh",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-openssl",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-pdfsign",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rpgp",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-rustls-2",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-sshnet-sshnt",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray",
+        "sample": 0,
+        "error": "request_failed"
+      },
+      {
+        "id": "public-xray-2",
+        "sample": 0,
+        "error": "request_failed"
+      }
+    ]
   }
 }

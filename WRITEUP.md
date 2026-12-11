@@ -105,6 +105,26 @@ With
 an all-or-nothing gate this benchmark cannot rank models single-shot; the ranking claim
 rests on the sealed 41-task eval above (63.4% pass@1 vs frontier 29-51%).
 
+### Second public benchmark: PQCImplement-Bench proxy (arXiv 2612.03088)
+
+Same construction from the companion paper's named repos/PRs (OpenSSL#26715,
+OpenJDK#21364/#21478, CIRCL#470, liboqs#1919, V#26711, BC-Java): 8 tasks, files at
+the parent commit (`eval/impl_bench_tasks.json`, `eval/harvest_impl_bench.py`, run
+via `eval/run_impl_eval.sh`, results `eval/impl_results.json` +
+`eval/impl_results_summary.json`). Result: adapter strict pass@1 **0/8**, with
+PQC-introducing diffs on 5/8 and mean file coverage 66% — same regime as the migrate
+proxy: right content, hunk-exactness fails. The paper's own agentic baselines on its
+15 released tasks: GPT-6.1-Sol 93.7% PR-case pass, Kimi K3.1 Pro 52.4%, GLM-5.3-FlashX 0%
+(with a 150-step tool loop and hidden tests — again not single-shot comparable).
+
+### More frontier zero-shot rows on the 19-task public proxy
+
+Kimi K3.1 Pro, GLM-5.4, Inkling, GPT-5.6, Claude Sonnet/Opus 5.5 were all wired via
+OpenRouter and run (`--only ...` on `run_frontier_public.py`); all scored 0/19, but
+94 of those requests failed with HTTP 402 (insufficient OpenRouter credit for the
+~10-50k-token prompts), so those rows are API failures, not clean zeros. The one
+model with enough credit to actually answer, Claude Sonnet 4.5, scored 1/19.
+
 ## RLVR stage: online GRPO against the mechanical verifier (attempt, fully open)
 
 The second half of the pipeline is online GRPO with a **mechanical, judge-free
