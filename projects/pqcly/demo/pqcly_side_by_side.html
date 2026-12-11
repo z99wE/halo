@@ -5,13 +5,13 @@ body { background:#0a0a0a; font-family: Arial, Helvetica, sans-serif; height:100
 .container { width:1920px; height:1080px; position:relative; background:#0d1117; }
 .scene { display:none; position:absolute; inset:0; padding:44px 56px 110px; }
 .scene.active { display:block; }
-.caption { font-size:30px; font-weight:700; color:#fff; margin-bottom:6px; }
-.sub { font-size:19px; color:#9ca3af; margin-bottom:22px; }
+.caption { font-size:34px; font-weight:700; color:#fff; margin-bottom:6px; }
+.sub { font-size:22px; color:#9ca3af; margin-bottom:22px; }
 .cols { display:grid; grid-template-columns: 1fr 1.5fr; gap:24px; height:760px; }
 .cols2 { display:grid; grid-template-columns: 1fr 1fr; gap:24px; height:760px; }
 .pane { background:#010409; border:1px solid #21262d; border-radius:10px; padding:18px 22px; overflow:hidden; }
-.pane h3 { font-size:17px; color:#8b949e; font-weight:700; margin-bottom:12px; }
-.dl { font-size:23px; line-height:1.5; white-space:pre-wrap; word-break:break-all; visibility:hidden; }
+.pane h3 { font-size:20px; color:#8b949e; font-weight:700; margin-bottom:12px; }
+.dl { font-size:26px; line-height:1.45; white-space:pre-wrap; word-break:break-all; visibility:hidden; }
 .dl.show { visibility:visible; }
 .del { background:rgba(248,81,73,.15); color:#ffa198; }
 .add { background:rgba(46,160,67,.15); color:#7ee787; }
@@ -84,20 +84,20 @@ body { background:#0a0a0a; font-family: Arial, Helvetica, sans-serif; height:100
     <div class="sub">heldout-php_openssl, the same task as scene 1 · left: claude sonnet 4.5 (real output, graded by the same verifier) · right: pqcly</div>
     <div class="cols2">
       <div class="pane"><h3>claude sonnet 4.5 zero-shot — real output</h3>
-<div class="dl ctx show"># NIST PQC Migration for snippet_19.ext</div>
-<div class="dl ctx show">&nbsp;</div>
-<div class="dl ctx show">Here&#x27;s the migrated code with post-quantum cryptography support:</div>
-<div class="dl ctx show">&nbsp;</div>
-<div class="dl ctx show">```php</div>
-<div class="dl ctx show">&lt;?php</div>
-<div class="dl ctx show">// snippet_19.ext - Migrated to NIST PQC</div>
-<div class="dl ctx show">&nbsp;</div>
-<div class="dl ctx show">// Check OpenSSL version and PQC support</div>
-<div class="dl ctx show">if (!defined(&#x27;OPENSSL_KEYTYPE_ML_KEM&#x27;) || !defined(&#x27;OPENSSL_KEYTYPE_ML_DSA&#x27;)) {</div>
-<div class="dl ctx show">    die(&quot;Error: OpenSSL with PQC support required (OpenSSL 3.2+ with liboqs)\n&quot;);</div>
-<div class="dl ctx show">}</div>
-<div class="dl ctx show">&nbsp;</div>
-<div class="dl ctx show">// Option 1: ML-KEM-768 (Key Encapsulation - for encryption/key exchange)</div>
+<div class="dl ctx" id="u-0"># NIST PQC Migration for snippet_19.ext</div>
+<div class="dl ctx" id="u-1">&nbsp;</div>
+<div class="dl ctx" id="u-2">Here&#x27;s the migrated code with post-quantum cryptography support:</div>
+<div class="dl ctx" id="u-3">&nbsp;</div>
+<div class="dl ctx" id="u-4">```php</div>
+<div class="dl ctx" id="u-5">&lt;?php</div>
+<div class="dl ctx" id="u-6">// snippet_19.ext - Migrated to NIST PQC</div>
+<div class="dl ctx" id="u-7">&nbsp;</div>
+<div class="dl ctx" id="u-8">// Check OpenSSL version and PQC support</div>
+<div class="dl ctx" id="u-9">if (!defined(&#x27;OPENSSL_KEYTYPE_ML_KEM&#x27;) || !defined(&#x27;OPENSSL_KEYTYPE_ML_DSA&#x27;)) {</div>
+<div class="dl ctx" id="u-10">    die(&quot;Error: OpenSSL with PQC support required (OpenSSL 3.2+ with liboqs)\n&quot;);</div>
+<div class="dl ctx" id="u-11">}</div>
+<div class="dl ctx" id="u-12">&nbsp;</div>
+<div class="dl ctx" id="u-13">// Option 1: ML-KEM-768 (Key Encapsulation - for encryption/key exchange)</div>
 <div class="dl ctx show" style="color:#8b949e">… truncated by the api credit limit, still not a unified diff</div>
       </div>
       <div class="pane"><h3>pqcly adapter — output diff, graded pass</h3>
@@ -147,9 +147,12 @@ function setScene(idx, lt) {
   if (idx === 2) { n = CMP; prefix = 'c'; }
   const shown = Math.floor((lt / DUR[idx]) * n);
   document.querySelectorAll('.dl').forEach(d => d.classList.remove('show'));
+  const prefixes = idx === 2 ? ['u', 'c'] : [prefix];
   for (let i = 0; i < shown; i++) {
-    const el = document.getElementById(prefix + '-' + i);
-    if (el) el.classList.add('show');
+    for (const pf of prefixes) {
+      const el = document.getElementById(pf + '-' + i);
+      if (el) el.classList.add('show');
+    }
   }
   // original-file panes always fully visible
   document.querySelectorAll('.dl').forEach(d => { if (!d.id || d.id[0] === 'o' || d.id[0] === 'p') d.classList.add('show'); });
