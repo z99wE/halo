@@ -69,35 +69,34 @@ Measured on RTX 6000 PRO (HuggingFace Jobs, Halo 1.3.0 image), 1 GPU.
 
 PQCMigrate-Bench (arXiv 2612.06106) and PQCImplement-Bench (arXiv 2612.03088) do not
 release their task data, so we built a public, reproducible proxy from the papers'
-named source repos: for 10 real PQC migration commits (SSH.NET #1563 mlkem768x25519,
-Go crypto ssh-mldsa44-ed25519, OpenSSL MLKEM1024X448 TLS, asyncssh ML-KEM,
-rustls ML-DSA, age hybrid keys, Xray VLESS ML-KEM-768, mina-sshd ML-KEM,
-rpgp ML-KEM/ML-DSA/SLH-DSA #316, OpenSSH ML-DSA44) we take the file contents at the
-parent commit as the task (repo + commit SHA in `eval/public_repo_tasks.json`,
-harvested by `eval/harvest_public_bench.py`). Same prompt, same mechanical verifier,
-greedy k=1, max_new=16384 (`eval/run_public_eval.sh`; raw results
-`eval/public_results.json`, summary `eval/public_results_summary.json`).
+named source repos (Table 1 of the paper: 22 tasks / 17 repos): **19 real PQC migration
+commits across 14 repos** (Activeledger, age, asyncssh x2, Go crypto x2, Keycloak,
+mina-sshd, cisco/mlspp x2, OpenSSH, OpenSSL, pdfsign, rPGP, rustls x2, SSH.NET,
+Xray-core x2) — file contents at the parent commit as the task, repo + commit SHA in
+`eval/public_repo_tasks.json`, harvested by `eval/harvest_public_bench.py`. Same
+prompt, same mechanical verifier, greedy k=1, max_new=16384 (`eval/run_public_eval.sh`;
+raw `eval/public_results.json`, summary `eval/public_results_summary.json`).
 
-**Headline, stated plainly: under the strict patch-must-apply gate, pass@1 is 0/10 for
-every model tested — base, our adapter, and all three frontier zero-shot models.**
+**Headline, stated plainly: under the strict patch-must-apply gate, pass@1 is 0/19 for
+every model tested — base, our adapter, and all three frontier zero-shot models**
+(DeepSeek-V4.1-Flash, Nemotron-3-ultra-550B, Muse-ember: all 0/19, mostly empty
+completions). For context, the paper's own agentic baselines (ReAct tool loop + hidden
+tests, not single-shot) resolved 50% (GLM-5.3-Flash) and 55% (GPT-6.2-Sol).
 
-| Model | strict pass@1 (10 public repo tasks) |
+| Model | strict pass@1 (19 public repo tasks) |
 |---|---|
-| Qwen3.6-35B-A3B base | 0/10 |
-| DeepSeek-V4.1-Flash (zero-shot) | 0/10 (empty completions) |
-| Nemotron-3-ultra-550B (zero-shot) | 0/10 (empty completions) |
-| Muse-ember free (zero-shot) | 0/10 (empty completions) |
-| **Pqcly adapter** | **0/10** |
+| Qwen3.6-35B-A3B base | 0/19 |
+| DeepSeek-V4.1-Flash (zero-shot) | 0/19 |
+| Nemotron-3-ultra-550B (zero-shot) | 0/19 |
+| Muse-ember free (zero-shot) | 0/19 |
+| **Pqcly adapter** | **0/19** |
 
 Secondary, **non-scored** signals (what the adapter's output contains, ignoring
-apply-strictness): it emits PQC-introducing diffs on 8/10 tasks, covers all task files
-on 5/10 (mean file coverage 58%), while the frontier models returned empty/refusal
-completions on 10/10. Its failure mode is 3-4 context-drifted hunks per task out of
-14-159 — a retry/fuzzy-apply loop (the product's self-verify step) addresses exactly
-this. With an all-or-nothing gate on 10 tasks this benchmark cannot rank models; it
-shows that full-repo single-shot migration is hard for everyone, and that our model
-is the only one producing substantive PQC diffs there. The ranking claim rests on the
-sealed 41-task eval above (63.4% vs frontier 29-51%).
+apply-strictness): PQC-introducing diffs on 15/19 tasks, all task files covered on
+6/19 (mean file coverage 56%), CBOM-complete on 9/19. Its failure mode is context-drifted
+hunks, which a retry/fuzzy-apply loop (the product's self-verify step) addresses. With
+an all-or-nothing gate this benchmark cannot rank models single-shot; the ranking claim
+rests on the sealed 41-task eval above (63.4% pass@1 vs frontier 29-51%).
 
 ## RLVR stage: online GRPO against the mechanical verifier (attempt, fully open)
 

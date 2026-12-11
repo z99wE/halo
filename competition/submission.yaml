@@ -89,7 +89,7 @@ result:
     - {label: "frontier zero-shot same tasks: DeepSeek-V4.1-Flash", baseline: 0.293, value: 0.634}
     - {label: "frontier zero-shot same tasks: Nemotron-3-ultra-550B", baseline: 0.317, value: 0.634}
     - {label: "frontier zero-shot same tasks: Muse-ember (free)", baseline: 0.512, value: 0.634}
-    - {label: "public PQCMigrate-Bench source-repo tasks (10): adapter PQC-introducing full-coverage diffs", baseline: 0.0, value: 0.5}
+    - {label: "public PQCMigrate-Bench source-repo tasks (19/14 repos): adapter PQC-introducing diffs (non-scored secondary signal; strict pass@1 0/19 for all models)", baseline: 0.0, value: 0.79}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
