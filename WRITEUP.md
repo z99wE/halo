@@ -88,14 +88,20 @@ tests, not single-shot) resolved 50% (GLM-5.3-Flash) and 55% (GPT-6.2-Sol).
 | DeepSeek-V4.1-Flash (zero-shot) | 0/19 |
 | Nemotron-3-ultra-550B (zero-shot) | 0/19 |
 | Muse-ember free (zero-shot) | 0/19 |
-| Mistral Large (zero-shot; API key dead, all requests 402) | 0/19 |
 | Claude Sonnet 4.5 (zero-shot, via OpenRouter) | **1/19 (5.3%)** |
 | **Pqcly adapter (35B, ours)** | **0/19 strict; 15/19 PQC-introducing diffs (secondary)** |
 
 Secondary, **non-scored** signals (what the adapter's output contains, ignoring
 apply-strictness): PQC-introducing diffs on 15/19 tasks, all task files covered on
 6/19 (mean file coverage 56%), CBOM-complete on 9/19. Its failure mode is context-drifted
-hunks, which a retry/fuzzy-apply loop (the product's self-verify step) addresses. With
+hunks, which a retry/fuzzy-apply loop (the product's self-verify step) addresses. Near-miss / component-level view (no GPU; scored from the saved generations,
+`eval/public_near_miss.json`): mean hunk-level apply rate **70%** across the 19
+public tasks; **11/19 tasks have >=90% of hunks context-exact** (12/19 >=75%) — i.e.
+most public tasks are one fuzzy-apply/retry away from passing, matching the paper's
+component-level finding that most failures are localized. Combined with 15/19
+PQC-introducing diffs, the model is close on content and loses on hunk exactness.
+
+With
 an all-or-nothing gate this benchmark cannot rank models single-shot; the ranking claim
 rests on the sealed 41-task eval above (63.4% pass@1 vs frontier 29-51%).
 

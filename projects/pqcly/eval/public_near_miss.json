@@ -1,0 +1,164 @@
+{
+ "benchmark": "near-miss / component-level view of the public 19-task proxy (no GPU; scored from saved generations in public_results.json)",
+ "metric": "hunk-level apply rate (fraction of diff hunks whose context matches the original file exactly), plus PQC-introduced and CBOM-complete flags",
+ "n_tasks": 19,
+ "mean_hunk_apply_rate": 0.701,
+ "tasks_hunk_rate_ge_90": 11,
+ "tasks_hunk_rate_ge_75": 12,
+ "has_pqc": 15,
+ "cbom_complete": 9,
+ "per_task": [
+  {
+   "id": "public-activeledger",
+   "hunks": 128,
+   "hunks_applied": 122,
+   "hunk_rate": 0.953,
+   "has_pqc": true,
+   "cbom": true
+  },
+  {
+   "id": "public-age",
+   "hunks": 32,
+   "hunks_applied": 29,
+   "hunk_rate": 0.906,
+   "has_pqc": true,
+   "cbom": true
+  },
+  {
+   "id": "public-asyncssh",
+   "hunks": 116,
+   "hunks_applied": 18,
+   "hunk_rate": 0.155,
+   "has_pqc": true,
+   "cbom": false
+  },
+  {
+   "id": "public-asyncssh-2",
+   "hunks": 122,
+   "hunks_applied": 119,
+   "hunk_rate": 0.975,
+   "has_pqc": true,
+   "cbom": false
+  },
+  {
+   "id": "public-gocrypto",
+   "hunks": 14,
+   "hunks_applied": 10,
+   "hunk_rate": 0.714,
+   "has_pqc": true,
+   "cbom": true
+  },
+  {
+   "id": "public-gocrypto-2",
+   "hunks": 165,
+   "hunks_applied": 159,
+   "hunk_rate": 0.964,
+   "has_pqc": false,
+   "cbom": false
+  },
+  {
+   "id": "public-keycloak-2",
+   "hunks": 1,
+   "hunks_applied": 0,
+   "hunk_rate": 0.0,
+   "has_pqc": true,
+   "cbom": true
+  },
+  {
+   "id": "public-minasshd",
+   "hunks": 2,
+   "hunks_applied": 1,
+   "hunk_rate": 0.5,
+   "has_pqc": false,
+   "cbom": false
+  },
+  {
+   "id": "public-mlspp",
+   "hunks": 23,
+   "hunks_applied": 22,
+   "hunk_rate": 0.957,
+   "has_pqc": true,
+   "cbom": true
+  },
+  {
+   "id": "public-mlspp-2",
+   "hunks": 1,
+   "hunks_applied": 1,
+   "hunk_rate": 1.0,
+   "has_pqc": false,
+   "cbom": true
+  },
+  {
+   "id": "public-openssh",
+   "hunks": 107,
+   "hunks_applied": 98,
+   "hunk_rate": 0.916,
+   "has_pqc": true,
+   "cbom": false
+  },
+  {
+   "id": "public-openssl",
+   "hunks": 31,
+   "hunks_applied": 28,
+   "hunk_rate": 0.903,
+   "has_pqc": true,
+   "cbom": false
+  },
+  {
+   "id": "public-pdfsign",
+   "hunks": 30,
+   "hunks_applied": 18,
+   "hunk_rate": 0.6,
+   "has_pqc": true,
+   "cbom": true
+  },
+  {
+   "id": "public-rpgp",
+   "hunks": 163,
+   "hunks_applied": 158,
+   "hunk_rate": 0.969,
+   "has_pqc": true,
+   "cbom": false
+  },
+  {
+   "id": "public-rustls",
+   "hunks": 2,
+   "hunks_applied": 0,
+   "hunk_rate": 0.0,
+   "has_pqc": true,
+   "cbom": true
+  },
+  {
+   "id": "public-rustls-2",
+   "hunks": 134,
+   "hunks_applied": 0,
+   "hunk_rate": 0.0,
+   "has_pqc": false,
+   "cbom": true
+  },
+  {
+   "id": "public-sshnet-sshnt",
+   "hunks": 159,
+   "hunks_applied": 155,
+   "hunk_rate": 0.975,
+   "has_pqc": true,
+   "cbom": false
+  },
+  {
+   "id": "public-xray",
+   "hunks": 23,
+   "hunks_applied": 23,
+   "hunk_rate": 1.0,
+   "has_pqc": true,
+   "cbom": false
+  },
+  {
+   "id": "public-xray-2",
+   "hunks": 135,
+   "hunks_applied": 112,
+   "hunk_rate": 0.83,
+   "has_pqc": true,
+   "cbom": false
+  }
+ ]
+}
