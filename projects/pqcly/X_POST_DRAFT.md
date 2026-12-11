@@ -19,6 +19,7 @@ Apache-2.0. Yours to self-host. The owl ships verified diffs. 🦉
 
 [writeup link] [demo link] [HF model link]
 
-Attach: demo/pqcly_results_terminal.mp4 (16s terminal replay of the measured
-results: sealed eval, public PQCMigrate-Bench + PQCImplement-Bench proxies,
-White Circle policy scores).
+Attach: demo/pqcly_split_screen.gif (27s split-screen: Pqcly 63.4% pass@1 /
+92.7% pass@4 vs frontier 29-51% zero-shot; 89% hunk context-match on real
+repos; honest roadmap) or demo/pqcly_split_screen.mp4 (1080p) and
+demo/pqcly_results_terminal.mp4 (16s terminal replay of all measured results).

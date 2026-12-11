@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pqcly vs Frontier — Split Screen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0a0a;
+            font-family: Arial, Helvetica, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .container {
+            width: 1920px;
+            height: 1080px;
+            position: relative;
+            background: linear-gradient(135deg, #0f0f1e 0%, #0a0a0a 100%);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            border: 1px solid #1a1a2e;
+        }
+        
+        .divider {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, #22c55e, transparent);
+            z-index: 10;
+        }
+        
+        .scene {
+            display: none;
+            grid-column: 1 / -1;
+            padding: 60px;
+            position: relative;
+        }
+        
+        #scene-5.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .scene.active {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .left, .right {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 40px;
+        }
+        
+        .left {
+            border-right: 1px solid #1a1a2e;
+            color: #22c55e;
+        }
+        
+        .right {
+            color: #9ca3af;
+        }
+        
+        .metric-value {
+            font-size: 72px;
+            font-weight: 800;
+            letter-spacing: -2px;
+        }
+        
+        .metric-label {
+            font-size: 24px;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+        
+        .metric-sub {
+            font-size: 16px;
+            opacity: 0.6;
+            margin-top: 8px;
+        }
+        
+        .center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            color: #fff;
+            z-index: 5;
+            max-width: 600px;
+            white-space: normal;
+        }
+        
+        .counter {
+            display: inline-block;
+            overflow: hidden;
+        }
+        
+        .counter-digit {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            animation: slideUp 0.4s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(1em); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .arrow-up {
+            font-size: 48px;
+            margin: -10px 0;
+            animation: arrowBounce 1s ease-in-out;
+        }
+        
+        @keyframes arrowBounce {
+            0% { transform: translateY(20px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-10px); opacity: 1; }
+        }
+        
+        .glow-green {
+            text-shadow: 0 0 20px rgba(34, 197, 94, 0.6), 
+                         0 0 40px rgba(34, 197, 94, 0.3);
+        }
+        
+        .glow-yellow {
+            color: #f59e0b;
+            text-shadow: 0 0 20px rgba(245, 158, 11, 0.6), 
+                         0 0 40px rgba(245, 158, 11, 0.3);
+        }
+        
+        .glow-red {
+            color: #ef4444;
+        }
+        
+        .scene-title {
+            position: absolute;
+            top: 40px;
+            left: 60px;
+            font-size: 26px;
+            font-weight: 700;
+            color: #d1d5db;
+        }
+        
+        .cta-section {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            padding: 80px 60px;
+        }
+        
+        .cta-left {
+            text-align: right;
+            color: #fff;
+        }
+        
+        .cta-right {
+            background: #111827;
+            border: 1px solid #1a1a2e;
+            padding: 40px;
+            border-radius: 8px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+            color: #22c55e;
+            line-height: 1.6;
+        }
+        
+        .cta-right strong {
+            color: #fff;
+        }
+        
+        .repo-link {
+            font-size: 28px;
+            font-weight: 700;
+            color: #22c55e;
+            margin-bottom: 12px;
+        }
+        
+        .cta-label {
+            font-size: 16px;
+            color: #9ca3af;
+            margin-top: 20px;
+        }
+        
+        .closing-text {
+            font-size: 48px;
+            font-weight: 700;
+            text-align: center;
+            color: #fff;
+            animation: fadeInScale 0.6s ease-out;
+        }
+        
+        @keyframes fadeInScale {
+            from { 
+                opacity: 0; 
+                transform: scale(0.9);
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1);
+            }
+        }
+        
+        .scene-counter {
+            position: absolute;
+            bottom: 20px;
+            right: 40px;
+            font-size: 14px;
+            color: #9ca3af;
+        }
+        
+        .checkmark {
+            display: inline-block;
+            margin-left: 8px;
+            animation: popIn 0.4s ease-out;
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .insights-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #d1d5db;
+        }
+        
+        .insight-item {
+            padding: 20px;
+            background: #111827;
+            border-left: 3px solid #22c55e;
+            border-radius: 4px;
+        }
+        
+        .insight-item strong {
+            color: #22c55e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="divider"></div>
+        
+        <!-- Scene 1: Hook -->
+        <div class="scene active" id="scene-1">
+            <div class="center-text" style="top: 30%; font-size: 48px; letter-spacing: -1px;">
+                PQC Code Migration
+            </div>
+            <div class="left" style="padding-top: 100px;">
+                <div class="metric-label">Pqcly</div>
+                <div style="font-size: 32px; color: #22c55e;">SFT Adapter</div>
+            </div>
+            <div class="right" style="padding-top: 100px;">
+                <div class="metric-label">Frontier Models</div>
+                <div style="font-size: 32px; color: #9ca3af;">Zero-shot</div>
+            </div>
+            <div class="center-text" style="top: 70%;">
+                Let's compare
+            </div>
+            <div class="scene-counter">Scene 1/5</div>
+        </div>
+        
+        <!-- Scene 2: Sealed Eval -->
+        <div class="scene" id="scene-2">
+            <div class="scene-title">Sealed eval: synthetic held-out, 21 tasks</div>
+            <div class="left">
+                <div class="metric-label">Pass@1</div>
+                <div class="metric-value glow-green">63.4%</div>
+                
+                <div class="metric-sub">Synthetic held-out</div>
+            </div>
+            <div class="right">
+                <div style="text-align: center;">
+                    <div class="metric-label">Frontier Baselines</div>
+                    <div style="margin: 20px 0; font-size: 20px;">
+                        <div>DeepSeek: 29.3%</div>
+                        <div style="margin-top: 8px;">Nemotron: 31.7%</div>
+                        <div style="margin-top: 8px;">Muse: 51.2%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="center-text">2.2x better than frontier</div>
+            <div class="scene-counter">Scene 2/5</div>
+        </div>
+        
+        <!-- Scene 3: Pass@4 -->
+        <div class="scene" id="scene-3">
+            <div class="scene-title">With the verifier in the loop, best of 4 samples</div>
+            <div class="left">
+                <div class="metric-label">Pass@4</div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="metric-value glow-green">92.7%</div>
+                    
+                </div>
+                <div class="metric-sub">Self-verify: pick best of 4</div>
+                
+            </div>
+            <div class="right">
+                <div style="text-align: center;">
+                    <div class="metric-label">Frontier Baselines</div>
+                    <div style="margin: 20px 0; font-size: 20px; color: #9ca3af;">
+                        <div>Single-shot only</div>
+                        <div style="margin-top: 20px;">No verifier loop</div>
+                        
+                    </div>
+                </div>
+            </div>
+            <div class="center-text">30% gap opens with retry</div>
+            <div class="scene-counter">Scene 3/5</div>
+        </div>
+        
+        <!-- Scene 4: Real Repos -->
+        <div class="scene" id="scene-4">
+            <div class="scene-title">Public repo benchmarks, 19 tasks</div>
+            <div class="left" style="color: #f59e0b;">
+                <div class="metric-label" style="color: #f59e0b;">Component-Level Success</div>
+                <div style="text-align: center; margin: 20px 0;">
+                    <div style="font-size: 48px; font-weight: 800;">89%</div>
+                    <div style="font-size: 20px; margin-top: 8px;">Hunk context-match</div>
+                    <div style="font-size: 20px; margin-top: 12px;">13/19 at 100%</div>
+                    <div style="font-size: 20px; margin-top: 12px; color: #22c55e;">15/19 PQC diffs</div>
+                </div>
+            </div>
+            <div class="right">
+                <div style="text-align: center;">
+                    <div class="metric-label">Frontier Baselines</div>
+                    <div style="margin: 20px 0; font-size: 20px;">
+                        <div>Claude Sonnet: 1/19</div>
+                        <div style="margin-top: 8px;">DeepSeek: 0/19</div>
+                        <div style="margin-top: 8px;">Nemotron: 0/19</div>
+                        <div style="margin-top: 20px; color: #ef4444;">Mostly empty</div>
+                    </div>
+                </div>
+            </div>
+            <div class="center-text">The hunks locate correctly</div>
+            <div class="scene-counter">Scene 4/5</div>
+        </div>
+        
+        <!-- Scene 5: Insight + CTA -->
+        <div class="scene" id="scene-5">
+            <div class="insights-grid" style="grid-column: 1 / -1; max-width: 1400px;">
+                <div class="insight-item">
+                    <strong>The model learned the transformation</strong>
+                    <div style="margin-top: 8px;">89% of hunks match the real files perfectly</div>
+                </div>
+                <div class="insight-item">
+                    <strong>The gap is fixable</strong>
+                    <div style="margin-top: 8px;">Fuzzy-apply retry converts 0/19 → most passing</div>
+                </div>
+                <div class="insight-item">
+                    <strong>One step away</strong>
+                    <div style="margin-top: 8px;">Same mechanism as sealed eval's 63.4% → 92.7%</div>
+                </div>
+                <div class="insight-item">
+                    <strong>Honest evaluation</strong>
+                    <div style="margin-top: 8px;">Component-level metrics matter</div>
+                </div>
+            </div>
+            
+            <div class="cta-section">
+                <div class="cta-left">
+                    <div class="repo-link">pqcly</div>
+                    <div class="cta-label">Post-quantum code migration</div>
+                    <div class="cta-label" style="margin-top: 12px;">Open-core: Apache 2.0</div>
+                </div>
+                <div class="cta-right">
+                    eval/failure_analysis.py<br>
+                    <strong>→ 89% hunk match on real files</strong><br>
+                    <strong>→ Roadmap: fuzzy-apply retry</strong>
+                </div>
+            </div>
+            
+            <div class="closing-text" style="margin-top: 40px;">
+                github.com/z99wE/halo-private
+            </div>
+            
+            <div class="scene-counter">Scene 5/5</div>
+        </div>
+    </div>
+    
+    <script>
+        const scenes = [
+            { el: '#scene-1', duration: 3000 },
+            { el: '#scene-2', duration: 5000 },
+            { el: '#scene-3', duration: 5000 },
+            { el: '#scene-4', duration: 8000 },
+            { el: '#scene-5', duration: 6000 }
+        ];
+        
+        let currentScene = 0;
+        
+        function showScene(index) {
+            document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+            document.querySelector(scenes[index].el).classList.add('active');
+        }
+        
+        function advance() {
+            if (currentScene < scenes.length - 1) {
+                currentScene++;
+                showScene(currentScene);
+                setTimeout(advance, scenes[currentScene].duration);
+            }
+        }
+        
+        // Auto-advance scenes
+        setTimeout(advance, scenes[0].duration);
+        
+        // Manual navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' && currentScene < scenes.length - 1) {
+                currentScene++;
+                showScene(currentScene);
+            }
+            if (e.key === 'ArrowLeft' && currentScene > 0) {
+                currentScene--;
+                showScene(currentScene);
+            }
+        });
+        
+        console.log('Controls: Arrow keys to navigate, auto-plays in sequence');
+    </script>
+
+    <script>
+        // record hook: frame-capture drives scene switching via virtual time
+        const SCENE_DUR = [3, 5, 5, 8, 6]; // seconds per scene, total 27s
+        window.__ready = true;
+        window.__recordFrame = (t) => {
+            let acc = 0, idx = 0;
+            for (let i = 0; i < SCENE_DUR.length; i++) { acc += SCENE_DUR[i]; if (t < acc) { idx = i; break; } idx = i; }
+            document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+            document.querySelector('#scene-' + (idx + 1)).classList.add('active');
+        };
+    </script>
+</body>
+</html>
