@@ -3,146 +3,172 @@
     "total_tasks": 19,
     "passed": 0,
     "failed_breakdown": {
-      "wrong_location": 19
+      "incomplete_migration": 1,
+      "no_pqc_added": 1,
+      "wrong_location": 17
     },
+    "mean_hunk_match_rate_on_real_files": 0.889,
     "failure_percentages": {
-      "wrong_location": "100.0%"
+      "incomplete_migration": "5.3%",
+      "no_pqc_added": "5.3%",
+      "wrong_location": "89.5%"
     }
   },
   "insights": [
-    "\ud83d\udd34 wrong_location dominates \u2014 model struggles with file structure/context lines. Fix: better retrieval of patch location (what file, what line)."
+    "wrong_location: 17 tasks fail strict apply, but mean hunk context-match on real files is 89% \u2014 hunks mostly locate correctly; the all-or-nothing git-apply gate is what fails. Fix: fuzzy-apply / retry loop (verifier-in-the-loop), not relocation training.",
+    "incomplete_migration present \u2014 model leaves classical crypto in place. Fix: multi-task classification of all call sites.",
+    "no_pqc_added detected \u2014 syntactically valid diffs that don't migrate. Fix: stronger PQC-introduction signal in training data."
   ],
   "per_task_modes": [
     {
       "id": "public-activeledger",
       "mode": "wrong_location",
-      "details": "256 hunks, none matched during apply",
+      "details": "128/128 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 1374
     },
     {
       "id": "public-age",
       "mode": "wrong_location",
-      "details": "64 hunks, none matched during apply",
+      "details": "32/32 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 357
     },
     {
       "id": "public-asyncssh",
       "mode": "wrong_location",
-      "details": "232 hunks, none matched during apply",
+      "details": "45/116 hunks match real file context (39%); strict apply failed",
+      "hunk_match_rate": 0.388,
       "passed": false,
       "diff_length": 1571
     },
     {
       "id": "public-asyncssh-2",
       "mode": "wrong_location",
-      "details": "244 hunks, none matched during apply",
+      "details": "122/122 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 1124
     },
     {
       "id": "public-gocrypto",
       "mode": "wrong_location",
-      "details": "28 hunks, none matched during apply",
+      "details": "14/14 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 1606
     },
     {
       "id": "public-gocrypto-2",
       "mode": "wrong_location",
-      "details": "329 hunks, none matched during apply",
+      "details": "164/165 hunks match real file context (99%); strict apply failed",
+      "hunk_match_rate": 0.994,
       "passed": false,
       "diff_length": 1549
     },
     {
       "id": "public-keycloak-2",
       "mode": "wrong_location",
-      "details": "2 hunks, none matched during apply",
+      "details": "1/1 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 19
     },
     {
       "id": "public-minasshd",
       "mode": "wrong_location",
-      "details": "4 hunks, none matched during apply",
+      "details": "1/2 hunks match real file context (50%); strict apply failed",
+      "hunk_match_rate": 0.5,
       "passed": false,
       "diff_length": 1499
     },
     {
       "id": "public-mlspp",
       "mode": "wrong_location",
-      "details": "46 hunks, none matched during apply",
+      "details": "23/23 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 266
     },
     {
       "id": "public-mlspp-2",
-      "mode": "wrong_location",
-      "details": "2 hunks, none matched during apply",
+      "mode": "no_pqc_added",
+      "details": "diff applies but no ML-KEM/ML-DSA detected",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 69
     },
     {
       "id": "public-openssh",
       "mode": "wrong_location",
-      "details": "214 hunks, none matched during apply",
+      "details": "107/107 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 1343
     },
     {
       "id": "public-openssl",
       "mode": "wrong_location",
-      "details": "62 hunks, none matched during apply",
+      "details": "31/31 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 638
     },
     {
       "id": "public-pdfsign",
       "mode": "wrong_location",
-      "details": "60 hunks, none matched during apply",
+      "details": "30/30 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 1597
     },
     {
       "id": "public-rpgp",
       "mode": "wrong_location",
-      "details": "326 hunks, none matched during apply",
+      "details": "163/163 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 1595
     },
     {
       "id": "public-rustls",
       "mode": "wrong_location",
-      "details": "4 hunks, none matched during apply",
+      "details": "2/2 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 126
     },
     {
       "id": "public-rustls-2",
       "mode": "wrong_location",
-      "details": "268 hunks, none matched during apply",
+      "details": "0/134 hunks match real file context (0%); strict apply failed",
+      "hunk_match_rate": 0.0,
       "passed": false,
       "diff_length": 1601
     },
     {
       "id": "public-sshnet-sshnt",
       "mode": "wrong_location",
-      "details": "318 hunks, none matched during apply",
+      "details": "159/159 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 1537
     },
     {
       "id": "public-xray",
-      "mode": "wrong_location",
-      "details": "46 hunks, none matched during apply",
+      "mode": "incomplete_migration",
+      "details": "1 classical crypto refs remain in added lines",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 603
     },
     {
       "id": "public-xray-2",
       "mode": "wrong_location",
-      "details": "270 hunks, none matched during apply",
+      "details": "135/135 hunks match real file context (100%); strict apply failed",
+      "hunk_match_rate": 1.0,
       "passed": false,
       "diff_length": 1277
     }

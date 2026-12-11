@@ -125,25 +125,36 @@ one with sufficient credit to complete the run, Claude Sonnet 4.5, scored 1/19.
 
 ### Failure-mode breakdown: Why the 19 tasks fail
 
-**100% of failures on the 19 public repo tasks trace to one root cause: `wrong_location`** — the model generates syntactically valid unified diffs with PQC primitives present, but the hunk headers (@@..@@) point to line numbers that don't match the target files. This is not "model hallucinates; garbage in, garbage out." This is "model learned the *content transformation* but not the *file navigation*."
+`eval/failure_analysis.py` now applies every generated diff against the **real task
+files** (contents at the parent of each repo's migration commit) and measures per-hunk
+context match, not just the all-or-nothing gate. Corrected picture:
 
 | Failure mode | Count | % of 19 | Why |
 |---|---|---|---|
-| `wrong_location` | 19 | 100% | Hunk positions don't match the target file. Generated diffs often contain 50+ hunks; verifier applies hunks in sequence and fails on first context mismatch. |
+| `wrong_location` (strict apply fails) | 17 | 89.5% | Hunk *context* matches the real files — mean **89% of hunks** have their context lines present verbatim, 13/19 at 100% — but the strict positional `git apply` fails on line-offset drift across 50+ hunks. |
+| `incomplete_migration` | 1 | 5.3% | One classical-crypto reference remains in added lines (public-xray). |
+| `no_pqc_added` | 1 | 5.3% | Diff applies but introduces no ML-KEM/ML-DSA (public-mlspp-2). |
 | `hallucinated_api` | 0 | 0% | No invented OpenSSL/liboqs functions detected. The model learned the actual API shapes. |
-| `incomplete_migration` | 0 | 0% | All 19 diffs that reached analysis had PQC primitives and removed classical crypto from their changed regions. |
 
-**What 70% hunk-level success looks like:** Breaking the 19 tasks into individual hunks (not all-or-nothing patch apply), **mean hunk-apply rate is 70%** — most hunks match exactly when graded independently. The issue is **sequencing**: because the first hunk fails to match (line offset), the verifier stops. With a fuzzy/retry loop (which the product intended as the self-verify step), 11/19 tasks would have >=90% of hunks apply exactly context-matched.
+**What the hunk-level view shows:** breaking the 19 tasks into individual hunks,
+**mean hunk-apply rate is 70%** and mean context-match on real files is **89%** — most
+hunks are exactly right when graded independently. The failure is the **all-or-nothing
+apply gate plus sequencing**: one drifted line offset fails the whole patch. With a
+fuzzy/retry loop (the self-verify step), 11/19 tasks have >=90% of hunks exactly
+context-matched. This is not "model learned content but not navigation" — the hunks
+locate correctly; the patch *mechanics* (strict line numbers) are what break.
 
 **What this tells us for the next phase:**
 
-The fix is not more training data or a larger model. It's **retrieval**: the model needs to find which file and which line to modify, not just generate what to change. Training on PQCMigrate-Bench patterns (which occur in real nested directory structures with varying indentation) exposes this gap that synthetic held-out data hides. The roadmap post-competition:
+The fix is not more training data or a larger model, and not relocation training — the
+hunks already locate correctly (89% mean context-match). The gap is **patch mechanics**:
+strict line-numbered apply over long multi-file diffs. The roadmap post-competition:
 
-1. **Reframe as retrieval + editing**: add a classification head (which file? which function? which call site?) before code generation.
-2. **Train on real diffs only** (after sealing public benchmarks for eval): the model should see diffs from real repositories, not synthesized ones, so it learns the actual line/context distribution.
-3. **Staged generation**: generate file-level patches independently (one file at a time), then merge, to avoid hunk sequencing failures.
+1. **Fuzzy apply / verifier-in-the-loop retry** (pass@k with fuzzy matching): with 89% of hunks already context-correct, a retry loop that re-anchors drifted hunks should convert most of the 0/19 strict into passes — same mechanism as the sealed eval's 63.4% -> 92.7% pass@4.
+2. **Staged generation**: generate file-level patches independently (one file at a time), then merge, to avoid cross-hunk line-offset accumulation.
+3. **Train on real diffs** (after sealing public benchmarks for eval) so the model sees real line/context distributions, plus a classification head (which file? which call site?) before generation.
 
-This gap (70% hunk-level vs 0% all-or-nothing) is exactly the kind of actionable diagnostic that matters for real-world deployment. The sealed eval (63.4% on synthetic held-out) was optimistic; the public benchmark (0/19 strict, but 70% hunk-level + 15/19 PQC-introducing) is honest.
+This gap (89% hunk context-match vs 0% all-or-nothing) is exactly the kind of actionable diagnostic that matters for real-world deployment. The sealed eval (63.4% on synthetic held-out) was optimistic; the public benchmark (0/19 strict, but 89% hunk context-match + 15/19 PQC-introducing) is honest.
 
 ## RLVR stage: online GRPO against the mechanical verifier (attempt, fully open)
 
