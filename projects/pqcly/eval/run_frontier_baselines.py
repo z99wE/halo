@@ -32,6 +32,12 @@ TEACHERS = {
     "openai": ("https://api.openai.com/v1/chat/completions", "gpt-5.2", "OPENAI_DIRECT_API_KEY"),
     "claude": ("https://openrouter.ai/api/v1/chat/completions", "anthropic/claude-sonnet-4-5", "OPENROUTER_API_KEY"),
     "gemini": ("https://openrouter.ai/api/v1/chat/completions", "google/gemini-3-pro-preview", "OPENROUTER_API_KEY"),
+    "kimi": ("https://openrouter.ai/api/v1/chat/completions", "moonshotai/kimi-k3.1-pro", "OPENROUTER_API_KEY"),
+    "claude-opus": ("https://openrouter.ai/api/v1/chat/completions", "anthropic/claude-opus-5.5", "OPENROUTER_API_KEY"),
+    "claude-sonnet": ("https://openrouter.ai/api/v1/chat/completions", "anthropic/claude-sonnet-5.5", "OPENROUTER_API_KEY"),
+    "gpt": ("https://openrouter.ai/api/v1/chat/completions", "openai/gpt-5.6-luna", "OPENROUTER_API_KEY"),
+    "inkling": ("https://openrouter.ai/api/v1/chat/completions", "thinkingmachines/inkling", "OPENROUTER_API_KEY"),
+    "glm": ("https://openrouter.ai/api/v1/chat/completions", "z-ai/glm-5.4", "OPENROUTER_API_KEY"),
 }
 
 
