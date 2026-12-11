@@ -1,0 +1,150 @@
+{
+  "summary": {
+    "total_tasks": 19,
+    "passed": 0,
+    "failed_breakdown": {
+      "wrong_location": 19
+    },
+    "failure_percentages": {
+      "wrong_location": "100.0%"
+    }
+  },
+  "insights": [
+    "\ud83d\udd34 wrong_location dominates \u2014 model struggles with file structure/context lines. Fix: better retrieval of patch location (what file, what line)."
+  ],
+  "per_task_modes": [
+    {
+      "id": "public-activeledger",
+      "mode": "wrong_location",
+      "details": "256 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 1374
+    },
+    {
+      "id": "public-age",
+      "mode": "wrong_location",
+      "details": "64 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 357
+    },
+    {
+      "id": "public-asyncssh",
+      "mode": "wrong_location",
+      "details": "232 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 1571
+    },
+    {
+      "id": "public-asyncssh-2",
+      "mode": "wrong_location",
+      "details": "244 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 1124
+    },
+    {
+      "id": "public-gocrypto",
+      "mode": "wrong_location",
+      "details": "28 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 1606
+    },
+    {
+      "id": "public-gocrypto-2",
+      "mode": "wrong_location",
+      "details": "329 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 1549
+    },
+    {
+      "id": "public-keycloak-2",
+      "mode": "wrong_location",
+      "details": "2 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 19
+    },
+    {
+      "id": "public-minasshd",
+      "mode": "wrong_location",
+      "details": "4 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 1499
+    },
+    {
+      "id": "public-mlspp",
+      "mode": "wrong_location",
+      "details": "46 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 266
+    },
+    {
+      "id": "public-mlspp-2",
+      "mode": "wrong_location",
+      "details": "2 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 69
+    },
+    {
+      "id": "public-openssh",
+      "mode": "wrong_location",
+      "details": "214 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 1343
+    },
+    {
+      "id": "public-openssl",
+      "mode": "wrong_location",
+      "details": "62 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 638
+    },
+    {
+      "id": "public-pdfsign",
+      "mode": "wrong_location",
+      "details": "60 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 1597
+    },
+    {
+      "id": "public-rpgp",
+      "mode": "wrong_location",
+      "details": "326 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 1595
+    },
+    {
+      "id": "public-rustls",
+      "mode": "wrong_location",
+      "details": "4 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 126
+    },
+    {
+      "id": "public-rustls-2",
+      "mode": "wrong_location",
+      "details": "268 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 1601
+    },
+    {
+      "id": "public-sshnet-sshnt",
+      "mode": "wrong_location",
+      "details": "318 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 1537
+    },
+    {
+      "id": "public-xray",
+      "mode": "wrong_location",
+      "details": "46 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 603
+    },
+    {
+      "id": "public-xray-2",
+      "mode": "wrong_location",
+      "details": "270 hunks, none matched during apply",
+      "passed": false,
+      "diff_length": 1277
+    }
+  ]
+}

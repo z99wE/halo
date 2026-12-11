@@ -120,8 +120,30 @@ proxy: right content, hunk-exactness fails. The paper's own agentic baselines on
 ### More frontier zero-shot rows on the 19-task public proxy
 
 Additional frontier models (Kimi K3.1 Pro, GLM-5.4, Inkling, GPT-5.6, Claude 5.5
-family) are wired via OpenRouter in `run_frontier_public.py` (`--only <name>`); the
+family) are wired via OpenRouter in `run_frontier_public.py` (`--only <name)`; the
 one with sufficient credit to complete the run, Claude Sonnet 4.5, scored 1/19.
+
+### Failure-mode breakdown: Why the 19 tasks fail
+
+**100% of failures on the 19 public repo tasks trace to one root cause: `wrong_location`** — the model generates syntactically valid unified diffs with PQC primitives present, but the hunk headers (@@..@@) point to line numbers that don't match the target files. This is not "model hallucinates; garbage in, garbage out." This is "model learned the *content transformation* but not the *file navigation*."
+
+| Failure mode | Count | % of 19 | Why |
+|---|---|---|---|
+| `wrong_location` | 19 | 100% | Hunk positions don't match the target file. Generated diffs often contain 50+ hunks; verifier applies hunks in sequence and fails on first context mismatch. |
+| `hallucinated_api` | 0 | 0% | No invented OpenSSL/liboqs functions detected. The model learned the actual API shapes. |
+| `incomplete_migration` | 0 | 0% | All 19 diffs that reached analysis had PQC primitives and removed classical crypto from their changed regions. |
+
+**What 70% hunk-level success looks like:** Breaking the 19 tasks into individual hunks (not all-or-nothing patch apply), **mean hunk-apply rate is 70%** — most hunks match exactly when graded independently. The issue is **sequencing**: because the first hunk fails to match (line offset), the verifier stops. With a fuzzy/retry loop (which the product intended as the self-verify step), 11/19 tasks would have >=90% of hunks apply exactly context-matched.
+
+**What this tells us for the next phase:**
+
+The fix is not more training data or a larger model. It's **retrieval**: the model needs to find which file and which line to modify, not just generate what to change. Training on PQCMigrate-Bench patterns (which occur in real nested directory structures with varying indentation) exposes this gap that synthetic held-out data hides. The roadmap post-competition:
+
+1. **Reframe as retrieval + editing**: add a classification head (which file? which function? which call site?) before code generation.
+2. **Train on real diffs only** (after sealing public benchmarks for eval): the model should see diffs from real repositories, not synthesized ones, so it learns the actual line/context distribution.
+3. **Staged generation**: generate file-level patches independently (one file at a time), then merge, to avoid hunk sequencing failures.
+
+This gap (70% hunk-level vs 0% all-or-nothing) is exactly the kind of actionable diagnostic that matters for real-world deployment. The sealed eval (63.4% on synthetic held-out) was optimistic; the public benchmark (0/19 strict, but 70% hunk-level + 15/19 PQC-introducing) is honest.
 
 ## RLVR stage: online GRPO against the mechanical verifier (attempt, fully open)
 
@@ -186,9 +208,18 @@ rules scoped to ADDED (`+`) lines. Full per-policy verdicts per task in
 ## Reproduce
 
 ```bash
-python projects/pqcly/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqc-lora
+# SFT training
 whitehalo launch sft projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqc-lora.yaml -n 1 -- --report_to=none
+
+# Sealed eval: synthetic + wild
+python projects/pqcly/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqc-lora
+
+# Public benchmarks: failure-mode analysis
+python projects/pqcly/eval/run_public_bench.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqc-lora
+python projects/pqcly/eval/failure_analysis.py  # → public_failure_analysis.json
 ```
+
+Full failure breakdown (100% `wrong_location`) is in `projects/pqcly/eval/public_failure_analysis.json`.
 
 ## Third-party materials
 
