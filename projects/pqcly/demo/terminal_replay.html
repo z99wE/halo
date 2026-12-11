@@ -4,11 +4,11 @@
     font-family:"SF Mono",Menlo,Consolas,monospace;}
   #term{box-sizing:border-box;width:1280px;height:720px;padding:28px 34px;
     background:#0d1117;border:1px solid #21262d;border-radius:12px;
-    box-shadow:0 0 60px rgba(88,166,255,.08);color:#c9d1d9;font-size:14.5px;line-height:1.5;}
+    box-shadow:0 0 60px rgba(88,166,255,.08);color:#c9d1d9;font-size:17.5px;line-height:1.5;}
   .bar{color:#8b949e;font-size:14px;margin-bottom:14px;}
   .bar b{color:#58a6ff;} .ok{color:#3fb950;} .warn{color:#d29922;} .acc{color:#e8710a;font-weight:bold;}
   .dim{color:#8b949e;} .h{color:#58a6ff;font-weight:bold;}
-  #out{white-space:pre-wrap;}
+  #out{white-space:pre-wrap;height:560px;overflow-y:auto;scrollbar-width:none;}#out::-webkit-scrollbar{display:none;}
   .cursor{display:inline-block;width:10px;height:18px;background:#58a6ff;vertical-align:-3px;animation:blink 1s steps(1) infinite;}
   @keyframes blink{50%{opacity:0}}
 </style></head><body>
@@ -48,7 +48,7 @@ const out = document.getElementById("out");
 let rendered = 0; // chars rendered so far
 window.__ready = true;
 function renderUpTo(totalChars){
-  out.innerHTML = "";
+  out.innerHTML = ""; out.scrollTop = 0;
   let remaining = totalChars;
   for (const l of LINES){ const cls = l[0]; const text = l[1] || "";
     if (remaining <= 0) break;
@@ -59,6 +59,7 @@ function renderUpTo(totalChars){
     out.appendChild(span);
     remaining -= n;
   }
+  out.scrollTop = out.scrollHeight;
 }
 const TOTAL = LINES.reduce((a, l) => a + (l[1] || "").length, 0);
 window.__recordFrame = (t) => { renderUpTo(Math.floor(t * 95)); };

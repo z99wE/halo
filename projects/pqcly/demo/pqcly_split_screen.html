@@ -237,7 +237,7 @@
             background: #010409;
             border-top: 2px solid #22c55e;
             padding: 26px 60px;
-            font-size: 32px;
+            font-size: 38px;
             font-weight: 700;
             color: #fff;
             min-height: 110px;
@@ -306,7 +306,7 @@
             <div class="center-text" style="top: 70%;">
                 Let's compare
             </div>
-            <div class="super">pqcly, post-trained on qwen3.6-35b-a3b, migrates rsa code to ml-kem / ml-dsa and proves every patch with a mechanical verifier</div>
+            <div class="super">pqcly, post-trained on qwen3.6-35b-a3b, migrates rsa code to ml-kem-768 / ml-dsa-65 (fips 203/204) and proves every patch with a mechanical verifier</div>
             <div class="scene-counter">Scene 1/5</div>
         </div>
         
@@ -330,7 +330,7 @@
                 </div>
             </div>
             <div class="center-text">2.2x better than frontier</div>
-            <div class="super">sealed 41-task eval, same grader for everyone: base model scores 0%, frontier zero-shot 29-51%, pqcly 63.4% pass@1</div>
+            <div class="super">sealed 41-task eval, same grader for everyone: base model 0%, frontier zero-shot 29-51%, pqcly 63.4% pass@1</div>
             <div class="scene-counter">Scene 2/5</div>
         </div>
         
@@ -357,7 +357,7 @@
                 </div>
             </div>
             <div class="center-text">30% gap opens with retry</div>
-            <div class="super">with the verifier in the loop pqcly picks the best of 4 samples: 92.7% pass@4, 100% on held-out tasks</div>
+            <div class="super">with the verifier in the loop pqcly picks the best of 4 samples: 92.7% pass@4, 100% on held-out, kat-verified ml-kem / ml-dsa</div>
             <div class="scene-counter">Scene 3/5</div>
         </div>
         
