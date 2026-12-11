@@ -31,5 +31,6 @@
       "max_tokens": 250,
       "result": "finish=length, content empty"
     }
-  ]
+  ],
+  "model_id_check": "anthropic/claude-sonnet-5.5 verified valid on OpenRouter (GET /api/v1/models, 429 models, id present; also claude-opus-5.5, claude-haiku-5.5). Blocker is key credit = $0, not the model id."
 }
