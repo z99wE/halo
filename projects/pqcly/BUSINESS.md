@@ -1,7 +1,7 @@
 # Pqcly — post-hackathon business model (free to monetize, B2B)
 
 ## Product
-Autonomous PQC migration agent on open weights (Qwen3-8B, Apache-2.0 — ours forever, no Halo
+Autonomous PQC migration agent on open weights (Qwen3.6-35B-A3B (Apache-2.0) — ours forever, no Halo
 dependency at runtime). Given a GitHub issue + repo, it emits a **test-verified** PR.
 Self-improving via RLSVR loop; self-verifying at inference (S* pass@k). Not a chatbot.
 

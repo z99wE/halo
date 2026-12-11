@@ -1,4 +1,4 @@
-# Patchwright — DESIGN.md (brand system, modeled on the MetaMask design-spec format)
+# Pqcly — DESIGN.md (brand system, modeled on the MetaMask design-spec format)
 
 version: alpha
 name: "Pqcly"

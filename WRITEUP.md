@@ -32,6 +32,17 @@ PQCImplement-Bench (2612.03088) / PQCMigrate-Bench (2612.06106).
    applies + grep finds zero classical primitives + tests pass, plus a **White Circle**
    policy term flagging hallucinated APIs / false "quantum-safe" claims.
 
+```mermaid
+flowchart LR
+    A[Classical code<br/>RSA / ECC / X25519] --> B[Multi-teacher generation<br/>NVIDIA NIM · Nebius · Mistral · OpenRouter<br/>12×12×12 lang×primitive×context pool]
+    B --> C[Mechanical gate + LLM judge + dedup]
+    C --> D[Contamination audit<br/>vs sealed eval sets]
+    D --> E[Halo SFT LoRA<br/>Qwen3.6-35B-A3B]
+    E --> F[Mechanical verifier<br/>apply · KATs · CBOM · constant-time]
+    F --> G[Self-verify pass@k<br/>63.4% → 92.7%]
+    E -. attempted, stopped: NCCL cross-container on HF Jobs .-> H[Online GRPO<br/>reward = verifier + White Circle policy]
+```
+
 ## Deep verification
 Every graded patch must pass `eval/verify_patch.py` (patch applies; tests pass; zero classical
 primitives) and `eval/kat_verify.py`: KAT round-trips on ML-KEM-768/ML-DSA-65 (liboqs), the
@@ -64,6 +75,16 @@ Frontier zero-shot teachers scored 29–51% on the same tasks with the same grad
 full per-task results in `eval/results.json` and `eval/frontier_baselines.json`.
 
 Measured on RTX 6000 PRO (HuggingFace Jobs, Halo 1.3.0 image), 1 GPU.
+
+```mermaid
+flowchart TB
+    subgraph EVAL[Eval tiers — all three reported, none hidden]
+        T1[Tier 1 · sealed synthetic held-out · 21 tasks<br/>76.2% pass@1 · 100% pass@4]
+        T2[Tier 2 · wild real snippets · 20 tasks<br/>50.0% pass@1 · 85.0% pass@4]
+        T3[Tier 3 · public repo migrations · 19 + 8 tasks<br/>0 strict · 89% hunk context-match · 15/19 PQC diffs]
+    end
+    V[Same mechanical grader, identical prompts:<br/>base · adapter · frontier zero-shot] --> EVAL
+```
 
 ## Public benchmark (PQCMigrate-Bench source repos, citable)
 
@@ -230,7 +251,9 @@ python projects/pqcly/eval/run_public_bench.py --model Qwen/Qwen3.6-35B-A3B --ad
 python projects/pqcly/eval/failure_analysis.py  # → public_failure_analysis.json
 ```
 
-Full failure breakdown (100% `wrong_location`) is in `projects/pqcly/eval/public_failure_analysis.json`.
+Full corrected failure breakdown (89.5% strict-apply `wrong_location` with 89% mean
+hunk context-match on real files, 1 `incomplete_migration`, 1 `no_pqc_added`, 0
+`hallucinated_api`) is in `projects/pqcly/eval/public_failure_analysis.json`.
 
 ## Third-party materials
 

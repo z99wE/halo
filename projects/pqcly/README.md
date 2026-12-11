@@ -1,43 +1,76 @@
-# Pqcly — the quantum-proof migration agent (mascot: Pqcly the owl)
+# Pqcly — the quantum-proof migration agent 🦉
 
-Deep-tech PQC in the truest sense: an autonomous agent (Halo-trained Qwen3.6-35B-A3B) that migrates
-RSA/ECC code to ML-KEM/ML-DSA (FIPS 203/204) and **proves every patch with executable tests**.
-Mascot: Pqcly, a cute fluffy intelligent owl (assets/mascot.svg).
+Post-trained with **Halo** on **Qwen/Qwen3.6-35B-A3B** (track `ft-hf`), Pqcly takes
+classical RSA/ECC code and emits a **unified-diff patch to NIST PQC
+(ML-KEM-768 / ML-DSA-65, FIPS 203/204)** — and every patch is **proven by an
+executable mechanical verifier**, not by an LLM's vibes. Not a chatbot: a worker
+whose output is graded mechanically.
 
-Autonomous PQC migration agent post-trained with **Halo** on **Qwen/Qwen3.6-35B-A3B** (track `ft-hf`).
-Given a repo, it emits a unified-diff **PR to NIST PQC** — every PR already test-verified.
+Mascot: Pqcly, a fluffy intelligent owl (`assets/pqcly-mascot.svg`).
 
-## Philosophy (proven arXiv backbone)
+## Results at a glance (measured, sealed 41-task eval, RTX 6000 PRO)
 
-1. **RLSVR — arXiv 2607.23802**: self-generated, mechanically-verified training tasks
-   (`train/self_improve.py`)
-2. **S\* test-time scaling for code — arXiv 2502.14382** + **self-verification
-   (2501.19306)**: k candidate patches at inference, executable verifier picks the passing
-   one (`inference/self_verify.py`)
-3. **Anti-reward-hacking in recursive self-improvement — arXiv 2611.37159**: White Circle
-   policy term in GRPO (no fake "fixed" claims, no test-gaming)
-Task format: SWE-bench-style issue→patch, graded by the repo's own tests.
+| Model | pass@1 | pass@4 (verifier in loop) |
+|---|---|---|
+| Qwen3.6-35B-A3B base | **0.0%** | — |
+| DeepSeek-V4.1-Flash zero-shot | 29.3% | — |
+| Nemotron-3-ultra-550B zero-shot | 31.7% | — |
+| Muse-ember free zero-shot | 51.2% | — |
+| **Pqcly (this work)** | **63.4%** | **92.7%** (100% on the 21 held-out) |
+
+Public real-repo proxies (PQCMigrate-Bench / PQCImplement-Bench source repos):
+0/19 and 0/8 strict for *every* model single-shot — but Pqcly's diffs are
+PQC-introducing on 15/19 with **89% mean hunk context-match**; the gap is the
+all-or-nothing apply gate, which the self-verify retry loop closes. Full honest
+breakdown in [WRITEUP.md](../../WRITEUP.md).
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    A[Classical code<br/>RSA / ECC / X25519] --> B[Prompt pool<br/>12×12×12 lang×primitive×context]
+    B --> C[Multi-teacher generation<br/>NVIDIA NIM · Nebius · Mistral · OpenRouter]
+    C --> D[Mechanical gate<br/>valid diff · no classical in + lines · FIPS params]
+    D --> E[Contamination audit<br/>vs sealed eval sets]
+    E --> F[Halo SFT LoRA<br/>Qwen3.6-35B-A3B]
+    F --> G[Mechanical verifier<br/>apply · KATs · CBOM · constant-time]
+    G --> H[Self-verify pass@k<br/>63.4% → 92.7%]
+    F -. attempted, stopped: NCCL on HF Jobs .-> I[Online GRPO + White Circle policies<br/>reward = verifier, judge-free]
+```
+
+```mermaid
+flowchart TB
+    subgraph EVAL[Eval tiers — all reported, none hidden]
+        T1[Tier 1 · sealed synthetic held-out · 21 tasks<br/>76.2% pass@1 / 100% pass@4]
+        T2[Tier 2 · wild real snippets · 20 tasks<br/>50.0% pass@1 / 85.0% pass@4]
+        T3[Tier 3 · public repo migrations · 19+8 tasks<br/>0 strict — 89% hunk context-match]
+    end
+    EVAL --> V[Same mechanical grader + identical prompts for base, adapter, frontier]
+```
 
 ## Layout
 
-- `configs/` — Halo SFT + online GRPO (RLVR reward: tests pass) configs
-- `data/` — SWE pair generation (Mistral teacher, seeded from public issue/PR data via Linkup/Firecrawl)
-- `train/self_improve.py` — RLSVR self-improvement loop
-- `inference/self_verify.py` — S* self-verifying inference (pass@1 → pass@k)
-- `eval/` — mechanical grader (apply patch + run tests) + held-out tasks
-- `demo/` — clickable web demo (`index.html`) + Gradio app for HF ZeroGPU Space
-- `export/export_gguf.sh` — on-device GGUF (Jetson/cyberdeck)
-- `DESIGN.md` + `assets/` — brand system (blush/plum, 70px cards) and logo/hero SVG
-- `BUSINESS.md` — B2B open-core monetization, comps, moat, costs
+- `configs/` — Halo SFT (LoRA) + online GRPO configs
+- `data/` — teacher pair generation + contamination audit + dataset push
+- `train/self_improve.py` — RLSVR self-improvement loop (arXiv 2607.23802)
+- `inference/self_verify.py` — S\* self-verifying inference, pass@1 → pass@k
+- `eval/` — mechanical grader, sealed tasks, public-bench harvesters, failure analysis, White Circle scoring
+- `grpo/` — online GRPO attempt: verifier reward patch + launch scripts + diagnosis
+- `demo/` — terminal replay video of the measured results + web demo
+- `assets/`, `DESIGN.md` — brand system and mascot
+- `BUSINESS.md` — open-core B2B model
 
 ## Run
 
 ```bash
 cp .env.example .env && bash run_pipeline.sh
-whitehalo launch sft projects/pqcly/configs/sft-qwen3.6-35b-a3b-swefix-lora.yaml -n 1 -- --report_to=none
-python projects/pqcly/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-swefix-lora
+whitehalo launch sft projects/pqcly/configs/sft-qwen3.6-35b-a3b-pqcly-lora.yaml -n 1 -- --report_to=none
+python projects/pqcly/eval/run_eval.py --model Qwen/Qwen3.6-35B-A3B --adapter checkpoints/sft-qwen3.6-35b-a3b-pqcly-lora
+python projects/pqcly/eval/failure_analysis.py   # public-bench failure breakdown
 ```
 
 ## IP / cost
-Apache-2.0 base, published methods, NIST-free task — fully yours, commercially usable.
-Post-hackathon: $0 demo (ZeroGPU), cloud bot on Baseten usage-based, data gen on Nebius.
+
+Apache-2.0 base model, published methods, NIST-free task — commercially usable.
+Post-hackathon: $0 demo (HF ZeroGPU Space), cloud bot on Baseten usage-based,
+data generation on Nebius. See `BUSINESS.md`.
