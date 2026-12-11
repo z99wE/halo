@@ -1,0 +1,29 @@
+{
+  "model": "anthropic/claude-sonnet-4-5",
+  "task": "heldout-php_openssl",
+  "prompt": "Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768).\nFile: snippet_19.ext\n\n$k = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);\n",
+  "completion": "# NIST PQC Migration for snippet_19.ext\n\nHere's the migrated code with post-quantum cryptography support:\n\n```php\n<?php\n// snippet_19.ext - Migrated to NIST PQC\n\n// Check OpenSSL version and PQC support\nif (!defined('OPENSSL_KEYTYPE_ML_KEM') || !defined('OPENSSL_KEYTYPE_ML_DSA')) {\n    die(\"Error: OpenSSL with PQC support required (OpenSSL 3.2+ with liboqs)\\n\");\n}\n\n// Option 1: ML-KEM-768 (Key Encapsulation - for encryption/key exchange)\n$kem_key = openssl_pkey_new([\n    'private_key_type' => OPENSSL_KEYTYPE_ML_KEM,\n    'ml_kem_paramset' => 'ML-KEM-768'  // NIST Level 3 security\n]);\n\n// Option 2: ML-DSA-65 (Digital Signatures - replaces RSA signing)\n$dsa_key = openssl_pkey_new([\n    'private_key_type' => OPENSSL_KEYTYPE_ML_DSA,\n    'ml_dsa",
+  "usage": {
+    "prompt_tokens": 93,
+    "completion_tokens": 300,
+    "total_tokens": 393,
+    "cost": 0.004779,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.004779,
+      "upstream_inference_prompt_cost": 0.000279,
+      "upstream_inference_completions_cost": 0.0045
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}
