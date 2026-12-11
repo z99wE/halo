@@ -21,5 +21,5 @@ Apache-2.0. Yours to self-host. The owl ships verified diffs. 🦉
 
 Attach: demo/pqcly_split_screen.gif (27s split-screen: Pqcly 63.4% pass@1 /
 92.7% pass@4 vs frontier 29-51% zero-shot; 89% hunk context-match on real
-repos; honest roadmap) or demo/pqcly_split_screen.mp4 (1080p), demo/pqcly_side_by_side.gif (16s real hit-vs-miss diffs from the sealed eval: a pass@1 hit and a pass@1 miss that pass@4 rescued), demo/pqcly_side_by_side.mp4, and
+repos; honest roadmap) or demo/pqcly_split_screen.mp4 (1080p), demo/pqcly_side_by_side.gif (22s line-by-line hit/miss diffs + frontier split-screen from the sealed eval: a pass@1 hit and a pass@1 miss that pass@4 rescued), demo/pqcly_side_by_side.mp4, and
 demo/pqcly_results_terminal.mp4 (16s terminal replay of all measured results).
