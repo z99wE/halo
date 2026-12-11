@@ -77,10 +77,9 @@ Xray-core x2) — file contents at the parent commit as the task, repo + commit 
 prompt, same mechanical verifier, greedy k=1, max_new=16384 (`eval/run_public_eval.sh`;
 raw `eval/public_results.json`, summary `eval/public_results_summary.json`).
 
-**Headline, stated plainly: under the strict patch-must-apply gate, pass@1 is 0/19 for
-every model tested — base, our adapter, and all three frontier zero-shot models**
-(DeepSeek-V4.1-Flash, Nemotron-3-ultra-550B, Muse-ember: all 0/19, mostly empty
-completions). For context, the paper's own agentic baselines (ReAct tool loop + hidden
+**Headline, stated plainly: under the strict patch-must-apply gate on 19 public repo
+tasks, Claude Sonnet 4.5 is the only model to pass any (1/19); base, our adapter, and
+the other frontier zero-shot models score 0/19** (mostly empty completions). For context, the paper's own agentic baselines (ReAct tool loop + hidden
 tests, not single-shot) resolved 50% (GLM-5.3-Flash) and 55% (GPT-6.2-Sol).
 
 | Model | strict pass@1 (19 public repo tasks) |
@@ -89,7 +88,9 @@ tests, not single-shot) resolved 50% (GLM-5.3-Flash) and 55% (GPT-6.2-Sol).
 | DeepSeek-V4.1-Flash (zero-shot) | 0/19 |
 | Nemotron-3-ultra-550B (zero-shot) | 0/19 |
 | Muse-ember free (zero-shot) | 0/19 |
-| **Pqcly adapter** | **0/19** |
+| Mistral Large (zero-shot; API key dead, all requests 402) | 0/19 |
+| Claude Sonnet 4.5 (zero-shot, via OpenRouter) | **1/19 (5.3%)** |
+| **Pqcly adapter (35B, ours)** | **0/19 strict; 15/19 PQC-introducing diffs (secondary)** |
 
 Secondary, **non-scored** signals (what the adapter's output contains, ignoring
 apply-strictness): PQC-introducing diffs on 15/19 tasks, all task files covered on
