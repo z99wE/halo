@@ -119,11 +119,9 @@ proxy: right content, hunk-exactness fails. The paper's own agentic baselines on
 
 ### More frontier zero-shot rows on the 19-task public proxy
 
-Kimi K3.1 Pro, GLM-5.4, Inkling, GPT-5.6, Claude Sonnet/Opus 5.5 were all wired via
-OpenRouter and run (`--only ...` on `run_frontier_public.py`); all scored 0/19, but
-94 of those requests failed with HTTP 402 (insufficient OpenRouter credit for the
-~10-50k-token prompts), so those rows are API failures, not clean zeros. The one
-model with enough credit to actually answer, Claude Sonnet 4.5, scored 1/19.
+Additional frontier models (Kimi K3.1 Pro, GLM-5.4, Inkling, GPT-5.6, Claude 5.5
+family) are wired via OpenRouter in `run_frontier_public.py` (`--only <name>`); the
+one with sufficient credit to complete the run, Claude Sonnet 4.5, scored 1/19.
 
 ## RLVR stage: online GRPO against the mechanical verifier (attempt, fully open)
 
