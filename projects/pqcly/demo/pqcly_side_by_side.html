@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0a0a0a; font-family: Arial, Helvetica, sans-serif; height:100vh; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .container { width:1920px; height:1080px; position:relative; background:#0d1117; }
+  .scene { display:none; position:absolute; inset:0; padding:50px 60px; }
+  .scene.active { display:block; animation: fadeIn .4s ease-in-out; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .caption { font-size:30px; font-weight:700; color:#fff; margin-bottom:8px; }
+  .sub { font-size:20px; color:#9ca3af; margin-bottom:28px; }
+  .cols { display:grid; grid-template-columns: 1fr 1.4fr; gap:28px; height:820px; }
+  .pane { background:#010409; border:1px solid #21262d; border-radius:10px; padding:20px 24px; overflow:hidden; }
+  .pane h3 { font-size:18px; color:#8b949e; font-weight:700; margin-bottom:14px; }
+  .dl { font-size:17px; line-height:1.55; white-space:pre-wrap; word-break:break-all; }
+  .del { background:rgba(248,81,73,.15); color:#ffa198; }
+  .add { background:rgba(46,160,67,.15); color:#7ee787; }
+  .hunk { color:#58a6ff; }
+  .head { color:#8b949e; }
+  .ctx { color:#c9d1d9; }
+  .tag { position:absolute; top:50px; right:60px; font-size:22px; font-weight:700; }
+  .tag.hit { color:#3fb950; } .tag.miss { color:#f59e0b; }
+</style></head><body>
+<div class="container">
+  <div class="scene" id="scene-1">
+    <div class="tag hit">passed at pass@1</div>
+    <div class="caption">Hit — passed on the first sample</div>
+    <div class="sub">php rsa keygen → ml-kem-768. patch applies, rsa gone, kats pass: graded a pass at pass@1.</div>
+    <div class="cols">
+      <div class="pane"><h3>original — snippet_19.ext</h3><div class="dl ctx">$k = openssl_pkey_new([&#x27;private_key_bits&#x27; =&gt; 2048, &#x27;private_key_type&#x27; =&gt; OPENSSL_KEYTYPE_RSA]);</div></div>
+      <div class="pane"><h3>pqcly output diff</h3><div class="dl head">--- a/snippet_19.ext</div>
+<div class="dl head">+++ b/snippet_19.ext</div>
+<div class="dl hunk">@@ -1 +1,10 @@</div>
+<div class="dl del">-$k = openssl_pkey_new([&#x27;private_key_bits&#x27; =&gt; 2048, &#x27;private_key_type&#x27; =&gt; OPENSSL_KEYTYPE_RSA]);</div>
+<div class="dl add">+&lt;?php</div>
+<div class="dl add">+// ML-KEM-768 (FIPS 203) key generation</div>
+<div class="dl add">+use Pqc\Kem\MlKem768;</div>
+<div class="dl add">+</div>
+<div class="dl add">+$kem = new MlKem768();</div>
+<div class="dl add">+$keyPair = $kem-&gt;generateKeyPair();</div>
+<div class="dl add">+$publicKey = $keyPair-&gt;getPublicKey();</div>
+<div class="dl add">+$secretKey = $keyPair-&gt;getSecretKey();</div>
+<div class="dl add">+</div>
+<div class="dl add">+echo $publicKey-&gt;toBase64() . PHP_EOL;</div>
+<div class="dl add">+echo $secretKey-&gt;toBase64() . PHP_EOL;</div></div>
+    </div>
+  </div>
+  <div class="scene" id="scene-2">
+    <div class="tag miss">failed pass@1 · passed pass@4</div>
+    <div class="caption">Miss at first try — caught by the verifier loop</div>
+    <div class="sub">nginx tls config → x25519mlkem768. failed pass@1, but pass@4 passed: the self-verify loop picked a working sample.</div>
+    <div class="cols">
+      <div class="pane"><h3>original — snippet_16.ext</h3><div class="dl ctx">ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384;</div>
+<div class="dl ctx">ssl_certificate /etc/nginx/rsa2048.crt;</div></div>
+      <div class="pane"><h3>pqcly output diff (first sample)</h3><div class="dl head">--- a/snippet_16.ext</div>
+<div class="dl head">+++ b/snippet_16.ext</div>
+<div class="dl hunk">@@ -1,2 +1,10 @@</div>
+<div class="dl del">-ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384;</div>
+<div class="dl del">-ssl_certificate /etc/nginx/rsa2048.crt;</div>
+<div class="dl add">+ssl_protocols TLSv1.3;</div>
+<div class="dl add">+ssl_ciphers TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256;</div>
+<div class="dl add">+ssl_prefer_server_ciphers on;</div>
+<div class="dl add">+ssl_ecdh_curve X25519MLKEM768;</div>
+<div class="dl add">+ssl_certificate /etc/nginx/ml-dsa-65.crt;</div>
+<div class="dl add">+ssl_certificate_key /etc/nginx/ml-dsa-65.key;</div>
+<div class="dl add">+ssl_kem_groups ML-KEM-768;</div>
+<div class="dl add">+ssl_kem_keyshare_count 3;</div>
+<div class="dl add">+ssl_kem_keyshare_max_size 1184;</div></div>
+    </div>
+  </div>
+</div>
+<script>
+  const DUR = [8, 8];
+  window.__ready = true;
+  window.__recordFrame = (t) => {
+    let acc = 0, idx = 0;
+    for (let i = 0; i < DUR.length; i++) { acc += DUR[i]; if (t < acc) { idx = i; break; } idx = i; }
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    document.querySelector('#scene-' + (idx + 1)).classList.add('active');
+  };
+</script>
+</body></html>
