@@ -24,6 +24,14 @@ PQC-introducing on 15/19 with **89% mean hunk context-match**; the gap is the
 all-or-nothing apply gate, which the self-verify retry loop closes. Full honest
 breakdown in [WRITEUP.md](../../WRITEUP.md).
 
+## Demo videos (real eval output, no mockups)
+
+![Pqcly vs frontier, side by side](demo/pqcly_side_by_side.gif)
+
+- `demo/pqcly_side_by_side.mp4` — 22s, 1080p: line-by-line hit/miss diffs from the sealed eval + a real frontier split-screen
+- `demo/pqcly_split_screen.gif` / `.mp4` — 27s metrics split-screen (63.4% vs frontier 29–51%, 92.7% pass@4, 89% hunk-match honesty)
+- `demo/pqcly_results_terminal.mp4` — 16s terminal replay of all measured results
+
 ## Pipeline
 
 ```mermaid
