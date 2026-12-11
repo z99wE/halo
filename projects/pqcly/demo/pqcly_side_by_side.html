@@ -11,20 +11,19 @@ body { background:#0a0a0a; font-family: Arial, Helvetica, sans-serif; height:100
 .cols2 { display:grid; grid-template-columns: 1fr 1fr; gap:24px; height:760px; }
 .pane { background:#010409; border:1px solid #21262d; border-radius:10px; padding:18px 22px; overflow:hidden; }
 .pane h3 { font-size:17px; color:#8b949e; font-weight:700; margin-bottom:12px; }
-.dl { font-size:16px; line-height:1.5; white-space:pre-wrap; word-break:break-all; visibility:hidden; }
+.dl { font-size:19px; line-height:1.55; white-space:pre-wrap; word-break:break-all; visibility:hidden; }
 .dl.show { visibility:visible; }
 .del { background:rgba(248,81,73,.15); color:#ffa198; }
 .add { background:rgba(46,160,67,.15); color:#7ee787; }
 .hunk { color:#58a6ff; } .head { color:#8b949e; } .ctx { color:#c9d1d9; }
 .tag { position:absolute; top:44px; right:56px; font-size:21px; font-weight:700; }
 .tag.hit { color:#3fb950; } .tag.miss { color:#f59e0b; } .tag.cmp { color:#58a6ff; }
-.super { position:absolute; left:0; right:0; bottom:0; background:rgba(1,4,9,.92); border-top:1px solid #21262d; padding:22px 56px; font-size:24px; color:#fff; min-height:92px; }
+.super { position:absolute; left:0; right:0; bottom:0; background:#010409; border-top:2px solid #58a6ff; padding:30px 56px; font-size:34px; font-weight:700; color:#fff; min-height:120px; line-height:1.3; }
 .empty-note { color:#8b949e; font-size:18px; font-style:italic; padding:20px 4px; }
 </style></head><body>
 <div class="container">
 
   <div class="scene" id="scene-1">
-    <div class="tag hit">graded pass at pass@1</div>
     <div class="caption">A hit: php rsa keygen migrated on the first sample</div>
     <div class="sub">sealed held-out task heldout-php_openssl · original file on the left, pqcly's diff on the right</div>
     <div class="cols">
@@ -53,7 +52,6 @@ body { background:#0a0a0a; font-family: Arial, Helvetica, sans-serif; height:100
   </div>
 
   <div class="scene" id="scene-2">
-    <div class="tag miss">failed pass@1 · passed pass@4</div>
     <div class="caption">A miss at first try — rescued by the verifier loop</div>
     <div class="sub">sealed held-out task heldout-tls_config · nginx tls config → x25519mlkem768</div>
     <div class="cols">
@@ -82,7 +80,6 @@ body { background:#0a0a0a; font-family: Arial, Helvetica, sans-serif; height:100
   </div>
 
   <div class="scene" id="scene-3">
-    <div class="tag cmp">same prompt · same grader</div>
     <div class="caption">Frontier zero-shot vs pqcly on the same sealed task</div>
     <div class="sub">heldout-rsa_keygen · left: muse-ember 1.1 free (51.2% overall) · right: pqcly adapter</div>
     <div class="cols2">
@@ -124,14 +121,14 @@ const DUR = [7, 7, 8];            // seconds per scene
 const HIT = 15, MISS = 14, CMP = 23;   // diff line counts
 const SUPERS = [
   ["pqcly reads the rsa keygen call in the original file",
-   "it removes the rsa line and adds ml-kem-768 keygen",
-   "verifier: patch applies, no rsa left, kats pass — graded a pass at pass@1"],
-  ["first sample swaps the rsa ciphers for x25519mlkem768",
-   "but it failed the mechanical gate at pass@1",
-   "pass@4: the self-verify loop picked a passing sample — 63.4% becomes 92.7%"],
-  ["muse-ember returned an empty response on this task — graded fail",
-   "pqcly returned a unified diff that applies and passes the verifier",
-   "across all 41 sealed tasks: frontier 29–51%, pqcly 63.4% pass@1, 92.7% pass@4"]
+   "it removes the rsa line, adds ml-kem-768 keygen",
+   "the verifier applies the patch and runs the kats: pass. 63.4% of sealed tasks pass first try, 92.7% within 4 tries"],
+  ["first sample swaps rsa ciphers for x25519mlkem768",
+   "this sample failed the mechanical gate at pass@1",
+   "the self-verify loop re-samples and picks a passing patch: pass@4. that is how 63.4% becomes 92.7%"],
+  ["muse-ember returned an empty response here: graded fail",
+   "pqcly returned a diff that applies and passes the verifier",
+   "same prompt, same grader, 41 sealed tasks: frontier models score 29-51%, pqcly scores 63.4% pass@1 and 92.7% pass@4"]
 ];
 window.__ready = true;
 function setScene(idx, lt) {
