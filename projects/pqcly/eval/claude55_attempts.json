@@ -1,0 +1,35 @@
+{
+  "note": "claude 5.5 attempts via OpenRouter, 2026-12-11. Batch runs (public 19 tasks): claude-sonnet-5.5 and claude-opus-5.5 all 19/19 request_failed (402, key credit exhausted) - see public_frontier_baselines.json. Live attempts on sealed tasks with remaining ~$0.01 credit: claude-sonnet-5.5 at max_tokens 150/250/350/500/900 all returned finish_reason=length with empty content (entire budget consumed by hidden reasoning), 900 hit 402. No visible 5.5 completion obtainable without a credit top-up. The video therefore uses a real claude-sonnet-4.5 completion (claude_sealed_sample2.json), graded fail by verify_patch.",
+  "attempts": [
+    {
+      "model": "anthropic/claude-sonnet-5.5",
+      "task": "heldout-ssh_hostkey",
+      "max_tokens": 150,
+      "result": "finish=length, content=null, cost=$0.001662"
+    },
+    {
+      "model": "anthropic/claude-sonnet-5.5",
+      "task": "heldout-php_openssl",
+      "max_tokens": 900,
+      "result": "HTTP 402"
+    },
+    {
+      "model": "anthropic/claude-sonnet-5.5",
+      "task": "heldout-php_openssl",
+      "max_tokens": 500,
+      "result": "finish=length, content empty, cost=$0.005236"
+    },
+    {
+      "model": "anthropic/claude-sonnet-5.5",
+      "task": "heldout-php_openssl",
+      "max_tokens": 350,
+      "result": "finish=length, content empty"
+    },
+    {
+      "model": "anthropic/claude-sonnet-5.5",
+      "task": "heldout-php_openssl",
+      "max_tokens": 250,
+      "result": "finish=length, content empty"
+    }
+  ]
+}
