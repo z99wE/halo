@@ -18,3 +18,7 @@ constant-time audit — not by an LLM's vibes.
 Apache-2.0. Yours to self-host. The owl ships verified diffs. 🦉
 
 [writeup link] [demo link] [HF model link]
+
+Attach: demo/pqcly_results_terminal.mp4 (13s terminal replay of the measured
+results: sealed eval, public PQCMigrate-Bench + PQCImplement-Bench proxies,
+White Circle policy scores).

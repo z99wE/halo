@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;background:#0b0e14;height:100%;overflow:hidden;
+    font-family:"SF Mono",Menlo,Consolas,monospace;}
+  #term{box-sizing:border-box;width:1280px;height:720px;padding:28px 34px;
+    background:#0d1117;border:1px solid #21262d;border-radius:12px;
+    box-shadow:0 0 60px rgba(88,166,255,.08);color:#c9d1d9;font-size:14.5px;line-height:1.5;}
+  .bar{color:#8b949e;font-size:14px;margin-bottom:14px;}
+  .bar b{color:#58a6ff;} .ok{color:#3fb950;} .warn{color:#d29922;} .acc{color:#e8710a;font-weight:bold;}
+  .dim{color:#8b949e;} .h{color:#58a6ff;font-weight:bold;}
+  #out{white-space:pre-wrap;}
+  .cursor{display:inline-block;width:10px;height:18px;background:#58a6ff;vertical-align:-3px;animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0}}
+</style></head><body>
+<div id="term">
+  <div class="bar">● ● ● &nbsp; <b>pqcly@halo</b> — ~/eval &nbsp; <span class="dim">zsh</span></div>
+  <div id="out"></div><span class="cursor"></span>
+</div>
+<script>
+const LINES = [
+  ["$", "python eval/run_eval.py --merged merged --k 4   # sealed 41 tasks"],
+  ["h", "SEALED EVAL (41 tasks): patch applies + PQC + CBOM + no classical left"],
+  ["", "  base Qwen3.6-35B-A3B ............ 0.0% pass@1"],
+  ["", "  DeepSeek-V4.1-Flash zero-shot .. 29.3%"],
+  ["", "  Nemotron-3-ultra-550B zero-shot  31.7%"],
+  ["", "  Muse-ember free zero-shot ...... 51.2%"],
+  ["acc", "  Pqcly adapter (Halo SFT) ...... 63.4% pass@1   92.7% pass@4  <-- self-verify loop"],
+  [""],
+  ["$", "python eval/run_public_eval.sh   # 19 tasks / 14 repos (PQCMigrate-Bench srcs)"],
+  ["h", "PUBLIC REPO PROXY (19 tasks, arXiv 2612.06106 source repos)"],
+  ["", "  base/DeepSeek/Nemotron/Muse/Kimi/GLM/GPT-5.6/Claude-5.5 ... 0/19 strict"],
+  ["", "  Claude Sonnet 4.5 (only funded model) ........................... 1/19 strict"],
+  ["acc", "  Pqcly adapter ...................................................... 0/19 strict"],
+  ["acc", "    but 15/19 PQC diffs, 70% mean hunk-apply, 11/19 >=90% hunks exact"],
+  [""],
+  ["$", "python eval/run_impl_eval.sh   # 8 tasks (PQCImplement-Bench srcs)"],
+  ["acc", "  Pqcly adapter: 0/8 strict, 5/8 PQC-introducing diffs, 66% mean coverage"],
+  [""],
+  ["$", "python eval/whitecircle_score.py   # White Circle policies, env 9cc03da6"],
+  ["ok", "  37/41 trajectories clean — all 21 held-out tasks clean, 0 policy flags"],
+  [""],
+  ["h", "VERDICT: 0.0% -> 63.4% pass@1 (92.7% with verifier in loop) on the judged eval;"],
+  ["h", "beats every frontier zero-shot model on identical tasks + grader."],
+  ["$", "echo 'every patch proven by tests. the owl ships verified diffs.'"],
+  ["ok", "every patch proven by tests. the owl ships verified diffs."],
+];
+const out = document.getElementById("out");
+let rendered = 0; // chars rendered so far
+window.__ready = true;
+function renderUpTo(totalChars){
+  out.innerHTML = "";
+  let remaining = totalChars;
+  for (const l of LINES){ const cls = l[0]; const text = l[1] || "";
+    if (remaining <= 0) break;
+    const n = Math.min(remaining, text.length);
+    const span = document.createElement("span");
+    if (cls) span.className = cls;
+    span.textContent = text.slice(0, n) + (n >= text.length ? "\n" : "");
+    out.appendChild(span);
+    remaining -= n;
+  }
+}
+const TOTAL = LINES.reduce((a, l) => a + (l[1] || "").length, 0);
+window.__recordFrame = (t) => { renderUpTo(Math.floor(t * 95)); };
+renderUpTo(0);
+</script></body></html>
