@@ -19,7 +19,10 @@ Apache-2.0. Yours to self-host. The owl ships verified diffs. 🦉
 
 [writeup link] [demo link] [HF model link]
 
-Attach: demo/pqcly_split_screen.gif (27s split-screen: Pqcly 63.4% pass@1 /
-92.7% pass@4 vs frontier 29-51% zero-shot; 89% hunk context-match on real
-repos; honest roadmap) or demo/pqcly_split_screen.mp4 (1080p), demo/pqcly_side_by_side.gif (22s line-by-line hit/miss diffs + frontier split-screen from the sealed eval: a pass@1 hit and a pass@1 miss that pass@4 rescued), demo/pqcly_side_by_side.mp4, and
+Attach: demo/pqcly_side_by_side_v5.mp4 (the astra run — side-by-side of the
+base Qwen3.6-35B-A3B vs Pqcly on a sealed PQC migration task, gpt-6.3-astra
+as the comparison model; line-by-line diff, verifier in the loop).
+
+Alternates if you want more: demo/pqcly_split_screen.mp4 (27s score reel),
+demo/pqcly_side_by_side.mp4 / _v2 / _v3 / _v4 (other frontier comparisons),
 demo/pqcly_results_terminal.mp4 (16s terminal replay of all measured results).
