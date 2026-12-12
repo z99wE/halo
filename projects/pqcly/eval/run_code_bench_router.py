@@ -17,7 +17,7 @@ TOKEN = os.environ["HF_TOKEN"]
 def gen_router(prompts, max_new=384):
     outs = []
     for i, p in enumerate(prompts):
-        body = json.dumps({"model": MODEL, "messages": [{"role": "user", "content": p}],
+        body = json.dumps({"model": MODEL, "messages": [{"role": "user", "content": p + "\n/no_think"}],
                            "max_tokens": max_new, "temperature": 0.0}).encode()
         req = urllib.request.Request("https://router.huggingface.co/v1/chat/completions", data=body,
             headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json"})

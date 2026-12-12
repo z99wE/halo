@@ -16,7 +16,7 @@ TOKEN = os.environ["HF_TOKEN"]
 def gen_router(prompts, max_new=512):
     outs = []
     for i, p in enumerate(prompts):
-        body = json.dumps({"model": MODEL, "messages": [{"role": "user", "content": p}],
+        body = json.dumps({"model": MODEL, "messages": [{"role": "user", "content": p + "\n/no_think"}],
                            "max_tokens": max_new, "temperature": 0.0}).encode()
         req = urllib.request.Request("https://router.huggingface.co/v1/chat/completions", data=body,
             headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json"})
@@ -71,18 +71,22 @@ def do_crux(n=400):
     probs = load_parquet("https://huggingface.co/api/datasets/cruxeval-org/cruxeval/parquet/default/test/0.parquet")[:n]
     prompts = [f"{pr['code']}\n\nPredict the exact output (return value) of calling f with this input: {pr['input']}\nOutput:" for pr in probs]
     print(f"[crux] {len(prompts)} problems via router", flush=True)
-    comps = gen_router(prompts, max_new=256)
+    comps = gen_router(prompts, max_new=512)
     import ast
     passed = 0
     for pr, c in zip(probs, comps):
-        got = extract_code(c).splitlines()[-1].strip() if extract_code(c) else ""
+        ec = extract_code(c)
+        cands = [ec.splitlines()[-1].strip() if ec else "", ec.strip()]
         exp = str(pr["output"]).strip()
-        ok = got == exp
+        ok = any(g == exp for g in cands)
         if not ok:
-            try:
-                ok = ast.literal_eval(got) == ast.literal_eval(exp)
-            except Exception:
-                ok = False
+            for g in cands:
+                try:
+                    if ast.literal_eval(g) == ast.literal_eval(exp):
+                        ok = True
+                        break
+                except Exception:
+                    pass
         passed += int(ok)
     r = {"model": MODEL, "tag": "base", "bench": "crux", "n": len(probs), "pass@1": passed / len(probs), "passed": passed}
     print(f"[crux] base pass@1 = {r['pass@1']:.4f}", flush=True)

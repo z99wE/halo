@@ -69,7 +69,13 @@ if __name__ == "__main__":
         print("[backend] transformers (batched)", flush=True)
 
     def chat(p):
-        return tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True)
+        try:
+            return tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False,
+                                          add_generation_prompt=True,
+                                          chat_template_kwargs={"enable_thinking": False})
+        except TypeError:
+            return tok.apply_chat_template([{"role": "user", "content": p + "\n/no_think"}],
+                                          tokenize=False, add_generation_prompt=True)
 
     out = args.out or f"/workspace/more_bench_{args.tag}.json"
     results = {"model": args.model, "tag": args.tag, "bench": args.bench}
@@ -108,15 +114,20 @@ if __name__ == "__main__":
         print(f"[crux] {len(prompts)} problems", flush=True)
         comps = gen(prompts)
         passed = 0; per = []
+        import ast
         for pr, c in zip(probs, comps):
-            got = extract_code(c).splitlines()[-1].strip() if extract_code(c) else ""
+            ec = extract_code(c)
+            cands = [ec.splitlines()[-1].strip() if ec else "", ec.strip()]
             exp = str(pr["output"]).strip()
-            ok = got == exp
+            ok = any(g == exp for g in cands)
             if not ok:
-                try:
-                    ok = __import__("ast").literal_eval(got) == __import__("ast").literal_eval(exp)
-                except Exception:
-                    ok = False
+                for g in cands:
+                    try:
+                        if ast.literal_eval(g) == ast.literal_eval(exp):
+                            ok = True
+                            break
+                    except Exception:
+                        pass
             passed += int(ok)
             per.append({"id": pr["id"], "pass": ok})
         results["crux"] = {"n": len(probs), "pass@1": passed / len(probs), "passed": passed, "per_task": per}

@@ -22,7 +22,13 @@ args = ap.parse_args()
 
 def maybe_chat(p):
     if args.chat_template and "tok" in globals():
-        return tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True)
+        try:
+            return tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False,
+                                          add_generation_prompt=True,
+                                          chat_template_kwargs={"enable_thinking": False})
+        except TypeError:
+            return tok.apply_chat_template([{"role": "user", "content": p + "\n/no_think"}],
+                                          tokenize=False, add_generation_prompt=True)
     return p
 
 def load_parquet(url):
