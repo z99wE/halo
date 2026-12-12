@@ -71,7 +71,7 @@ def do_crux(n=400):
     probs = load_parquet("https://huggingface.co/api/datasets/cruxeval-org/cruxeval/parquet/default/test/0.parquet")[:n]
     prompts = [f"{pr['code']}\n\nPredict the exact output (return value) of calling f with this input: {pr['input']}\nOutput:" for pr in probs]
     print(f"[crux] {len(prompts)} problems via router", flush=True)
-    comps = gen_router(prompts, max_new=512)
+    comps = gen_router(prompts, max_new=2048)
     import ast
     passed = 0
     for pr, c in zip(probs, comps):
@@ -96,14 +96,21 @@ def do_bcb():
     CRYPTO = {'hashlib', 'hmac', 'secrets', 'Crypto', 'cryptography', 'ssl', 'base64', 'zlib'}
     allb = load_parquet("https://huggingface.co/datasets/bigcode/bigcodebench/resolve/main/data/v0.1.4-00000-of-00001.parquet")
     probs = []
+    import ast as _ast
     for r in allb:
-        libs = set(r["libs"])
+        libs = r["libs"]
+        if isinstance(libs, str):
+            try:
+                libs = _ast.literal_eval(libs)
+            except Exception:
+                libs = []
+        libs = set(libs)
         txt = (str(r["instruct_prompt"]) + " " + str(r["code_prompt"])).lower()
         if libs & CRYPTO or re.search(r'crypt|hash|hmac|sha|aes|rsa|encrypt|decrypt|cipher|md5|sha256|base64', txt):
             probs.append(r)
     print(f"[bcb] {len(probs)} crypto-ish tasks via router", flush=True)
     prompts = [str(pr["complete_prompt"]) + f"\n# Task: {pr['instruct_prompt']}\n" for pr in probs]
-    comps = gen_router(prompts)
+    comps = gen_router(prompts, max_new=2048)
     passed = 0
     for pr, c in zip(probs, comps):
         full = str(pr["code_prompt"]) + extract_code(c) + "\n\n" + str(pr["test"])

@@ -6,4 +6,4 @@ if [ ! -d /workspace/merged ]; then
 fi
 python3 -m pip install -q pandas pyarrow 2>&1 | tail -1 || true
 cd /workspace/code/eval
-CODE_BENCH_CH=8 python3 -u run_more_bench.py --bench "$BENCH" --model /workspace/merged --tag "$TAG" --out "/workspace/more_bench_$TAG.json"
+CODE_BENCH_CH=8 python3 -u run_more_bench.py --bench "$BENCH" --model /workspace/merged --tag "$TAG" --max-new "${MAXNEW:-512}" --out "/workspace/more_bench_$TAG.json"

@@ -135,10 +135,17 @@ if __name__ == "__main__":
 
     elif args.bench == "bcb":
         CRYPTO = {'hashlib', 'hmac', 'secrets', 'Crypto', 'cryptography', 'ssl', 'base64', 'zlib'}
+        import ast as _ast
         allb = load_parquet("https://huggingface.co/datasets/bigcode/bigcodebench/resolve/main/data/v0.1.4-00000-of-00001.parquet")
         probs = []
         for r in allb:
-            libs = set(r["libs"])
+            libs = r["libs"]
+            if isinstance(libs, str):
+                try:
+                    libs = _ast.literal_eval(libs)
+                except Exception:
+                    libs = []
+            libs = set(libs)
             txt = (str(r["instruct_prompt"]) + " " + str(r["code_prompt"])).lower()
             if libs & CRYPTO or re.search(r'crypt|hash|hmac|sha|aes|rsa|encrypt|decrypt|cipher|md5|sha256|base64', txt):
                 probs.append(r)
