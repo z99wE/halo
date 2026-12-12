@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Public code-benchmark eval (HumanEval + MBPP-sanitized) for base vs merged Pqcly.
+
+Uses vLLM for fast generation. Grades by real code execution in a subprocess
+with timeout. Usage:
+  python run_code_bench.py --model /workspace/merged --tag adapter
+  python run_code_bench.py --model Qwen/Qwen3.6-35B-A3B --tag base
+"""
+import argparse, json, os, re, subprocess, sys, tempfile, textwrap
+from pathlib import Path
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--model", required=True)
+ap.add_argument("--tag", required=True)
+ap.add_argument("--mbpp-n", type=int, default=100)
+ap.add_argument("--max-new", type=int, default=512)
+ap.add_argument("--out", default="")
+args = ap.parse_args()
+
+from vllm import LLM, SamplingParams
+from datasets import load_dataset
+
+llm = LLM(model=args.model, dtype="bfloat16", max_model_len=4096, gpu_memory_utilization=0.92)
+sp = SamplingParams(temperature=0.0, max_tokens=args.max_new, stop=["\n\n\ndef ", "\n\n\nclass ", "</code>"])
+
+def gen(prompts):
+    outs = llm.generate(prompts, sp)
+    return [o.outputs[0].text for o in outs]
+
+def extract_code(text):
+    m = re.search(r"```(?:python)?\n(.*?)```", text, re.S)
+    if m:
+        text = m.group(1)
+    return text.strip()
+
+def run_code(code, test_code, timeout=10):
+    """Execute candidate code + tests in a subprocess; return True if all pass."""
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "sol.py"
+        p.write_text(code + "\n\n" + test_code)
+        try:
+            r = subprocess.run([sys.executable, str(p)], capture_output=True, timeout=timeout)
+            return r.returncode == 0
+        except subprocess.TimeoutExpired:
+            return False
+
+def humaneval():
+    ds = load_dataset("openai_humaneval", split="test")
+    problems = list(ds)
+    prompts = []
+    for pr in problems:
+        prompt = ("Read the following function signature and docstring, and fully implement "
+                  "the function described. Your response should only contain the code for the function.\n\n"
+                  + pr["prompt"])
+        prompts.append(prompt)
+    print(f"[humaneval] {len(prompts)} problems, generating...", flush=True)
+    comps = gen(prompts)
+    passed = 0
+    per = []
+    for pr, c in zip(problems, comps):
+        code = pr["prompt"] + extract_code(c)
+        ok = run_code(code, pr["test"])
+        passed += int(ok)
+        per.append({"task_id": pr["task_id"], "pass": ok})
+    return {"n": len(problems), "pass@1": passed / len(problems), "passed": passed, "per_task": per}
+
+def mbpp(n):
+    ds = load_dataset("mbpp", "sanitized", split="test")
+    problems = list(ds)[:n]
+    prompts = []
+    for pr in problems:
+        tests = "\n".join(pr["test_list"])
+        prompt = (f"{pr['text']}\n\nComplete the following Python function:\n\n{pr['code']}"
+                  f"\n\n# Tests:\n{tests}\n\n# Your implementation (only the function body, no tests):")
+        prompts.append(prompt)
+    print(f"[mbpp] {len(prompts)} problems, generating...", flush=True)
+    comps = gen(prompts)
+    passed = 0
+    per = []
+    for i, (pr, c) in enumerate(zip(problems, comps)):
+        code = pr["code"] + extract_code(c) if not extract_code(c).startswith("def") else extract_code(c)
+        test_code = "\n".join(pr["test_list"])
+        ok = run_code(code, test_code)
+        passed += int(ok)
+        per.append({"task_id": pr["task_id"], "pass": ok})
+    return {"n": len(problems), "pass@1": passed / len(problems), "passed": passed, "per_task": per}
+
+results = {"model": args.model, "tag": args.tag, "max_new": args.max_new}
+results["humaneval"] = humaneval()
+print(f"[humaneval] pass@1 = {results['humaneval']['pass@1']:.4f}", flush=True)
+results["mbpp"] = mbpp(args.mbpp_n)
+print(f"[mbpp] pass@1 = {results['mbpp']['pass@1']:.4f}", flush=True)
+
+out = args.out or f"/workspace/code_bench_{args.tag}.json"
+Path(out).write_text(json.dumps(results, indent=2))
+print("saved", out, flush=True)
+
+try:
+    from huggingface_hub import upload_file
+    upload_file(path_or_fileobj=out, path_in_repo=f"eval/code_bench_{args.tag}.json",
+                repo_id="sf0Jmn/pqcly-train", repo_type="dataset", token=os.environ["HF_TOKEN"])
+    print("uploaded to sf0Jmn/pqcly-train", flush=True)
+except Exception as e:
+    print("upload failed:", e, flush=True)
