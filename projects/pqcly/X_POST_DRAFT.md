@@ -12,6 +12,9 @@ Fine-tuned with Halo on Qwen3.6-35B-A3B:
   • beats DeepSeek, Nemotron-550B and Muse zero-shot on the same sealed tasks
     with the same grader (29% / 32% / 51%)
 
+Attached video: Pqcly vs gpt-6.3-astra head-to-head on a sealed task — watch
+astra emit RSA, Pqcly emit ML-DSA-65, and the mechanical gate decide.
+
 Every migration ships with a CBOM. Every patch is graded by tests, KATs and a
 constant-time audit — not by an LLM's vibes.
 
