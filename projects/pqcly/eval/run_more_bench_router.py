@@ -110,7 +110,7 @@ def do_bcb():
             probs.append(r)
     print(f"[bcb] {len(probs)} crypto-ish tasks via router", flush=True)
     prompts = [str(pr["complete_prompt"]) + f"\n# Task: {pr['instruct_prompt']}\n" for pr in probs]
-    comps = gen_router(prompts, max_new=2048)
+    comps = gen_router(prompts, max_new=8192)
     passed = 0
     for pr, c in zip(probs, comps):
         full = str(pr["code_prompt"]) + extract_code(c) + "\n\n" + str(pr["test"])
