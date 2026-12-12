@@ -17,15 +17,30 @@ ap.add_argument("--max-new", type=int, default=512)
 ap.add_argument("--out", default="")
 args = ap.parse_args()
 
-from vllm import LLM, SamplingParams
 from datasets import load_dataset
 
-llm = LLM(model=args.model, dtype="bfloat16", max_model_len=4096, gpu_memory_utilization=0.92)
-sp = SamplingParams(temperature=0.0, max_tokens=args.max_new, stop=["\n\n\ndef ", "\n\n\nclass ", "</code>"])
-
-def gen(prompts):
-    outs = llm.generate(prompts, sp)
-    return [o.outputs[0].text for o in outs]
+try:
+    from vllm import LLM, SamplingParams
+    llm = LLM(model=args.model, dtype="bfloat16", max_model_len=4096, gpu_memory_utilization=0.92)
+    sp = SamplingParams(temperature=0.0, max_tokens=args.max_new, stop=["\n\n\ndef ", "\n\n\nclass ", "</code>"])
+    def gen(prompts):
+        return [o.outputs[0].text for o in llm.generate(prompts, sp)]
+    print("[backend] vllm", flush=True)
+except ImportError:
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(args.model)
+    mdl = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="auto")
+    def gen(prompts):
+        outs = []
+        for p in prompts:
+            ids = tok(p, return_tensors="pt").input_ids.cuda()
+            with torch.no_grad():
+                g = mdl.generate(ids, max_new_tokens=args.max_new, do_sample=False,
+                                   pad_token_id=tok.eos_token_id)
+            outs.append(tok.decode(g[0][ids.shape[1]:], skip_special_tokens=True))
+        return outs
+    print("[backend] transformers", flush=True)
 
 def extract_code(text):
     m = re.search(r"```(?:python)?\n(.*?)```", text, re.S)
