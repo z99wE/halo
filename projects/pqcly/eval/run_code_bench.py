@@ -17,7 +17,25 @@ ap.add_argument("--max-new", type=int, default=512)
 ap.add_argument("--out", default="")
 args = ap.parse_args()
 
-from datasets import load_dataset
+def load_parquet(url):
+    import pandas as pd
+    return pd.read_parquet(url).to_dict("records")
+
+def load_humaneval():
+    url = "https://huggingface.co/api/datasets/openai/openai_humaneval/parquet/openai_humaneval/test/0.parquet"
+    try:
+        from datasets import load_dataset
+        return list(load_dataset("openai/openai_humaneval", split="test"))
+    except Exception:
+        return load_parquet(url)
+
+def load_mbpp(n):
+    base = "https://huggingface.co/api/datasets/google-research-datasets/mbpp/parquet/sanitized/test/0.parquet"
+    try:
+        from datasets import load_dataset
+        return list(load_dataset("google-research-datasets/mbpp", "sanitized", split="test"))[:n]
+    except Exception:
+        return load_parquet(base)[:n]
 
 try:
     from vllm import LLM, SamplingParams
@@ -60,8 +78,7 @@ def run_code(code, test_code, timeout=10):
             return False
 
 def humaneval():
-    ds = load_dataset("openai_humaneval", split="test")
-    problems = list(ds)
+    problems = load_humaneval()
     prompts = []
     for pr in problems:
         prompt = ("Read the following function signature and docstring, and fully implement "
@@ -80,8 +97,7 @@ def humaneval():
     return {"n": len(problems), "pass@1": passed / len(problems), "passed": passed, "per_task": per}
 
 def mbpp(n):
-    ds = load_dataset("mbpp", "sanitized", split="test")
-    problems = list(ds)[:n]
+    problems = load_mbpp(n)
     prompts = []
     for pr in problems:
         tests = "\n".join(pr["test_list"])
