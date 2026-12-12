@@ -63,7 +63,7 @@ results["humaneval"] = bench("humaneval", he,
     lambda pr: pr["test"])
 print("humaneval base pass@1 =", results["humaneval"]["pass@1"], flush=True)
 results["mbpp"] = bench("mbpp", mb,
-    lambda pr: (f"{pr['text']}\n\nComplete the following Python function:\n\n{pr['code']}"
+    lambda pr: (f"{pr.get('text') or pr.get('prompt', '')}\n\nComplete the following Python function:\n\n{pr['code']}"
                 f"\n\n# Tests:\n" + "\n".join(pr["test_list"]) + "\n\n# Your implementation (only the function body, no tests):"),
     lambda pr, c: pr["code"] + extract_code(c) if not extract_code(c).startswith("def") else extract_code(c),
     lambda pr: "\n".join(pr["test_list"]))

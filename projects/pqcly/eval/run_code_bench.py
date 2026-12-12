@@ -106,7 +106,7 @@ def mbpp(n):
     prompts = []
     for pr in problems:
         tests = "\n".join(pr["test_list"])
-        prompt = (f"{pr['text']}\n\nComplete the following Python function:\n\n{pr['code']}"
+        prompt = (f"{pr.get('text') or pr.get('prompt', '')}\n\nComplete the following Python function:\n\n{pr['code']}"
                   f"\n\n# Tests:\n{tests}\n\n# Your implementation (only the function body, no tests):")
         prompts.append(prompt)
     print(f"[mbpp] {len(prompts)} problems, generating...", flush=True)
