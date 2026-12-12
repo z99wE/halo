@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.argv = ["run_code_bench.py", "--model", "unused", "--tag", "router"]  # satisfy its argparse on import
 from run_code_bench import load_humaneval, load_mbpp, extract_code, run_code
 import urllib.request
+import time
 
 MODEL = "Qwen/Qwen3.6-35B-A3B"
 TOKEN = os.environ["HF_TOKEN"]
@@ -20,8 +21,18 @@ def gen_router(prompts, max_new=384):
                            "max_tokens": max_new, "temperature": 0.0}).encode()
         req = urllib.request.Request("https://router.huggingface.co/v1/chat/completions", data=body,
             headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=180) as r:
-            resp = json.load(r)
+        resp = None
+        for attempt in range(4):
+            try:
+                with urllib.request.urlopen(req, timeout=300) as r:
+                    resp = json.load(r)
+                break
+            except Exception as e:
+                print(f"[retry {attempt+1}] {type(e).__name__}", flush=True)
+                time.sleep(5)
+        if resp is None:
+            outs.append("")
+            continue
         c = resp["choices"][0]["message"].get("content") or ""
         if isinstance(c, list):
             c = "".join(x.get("text", "") for x in c)
