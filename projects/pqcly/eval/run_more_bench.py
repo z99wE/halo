@@ -15,6 +15,7 @@ ap.add_argument("--model", required=True)
 ap.add_argument("--tag", required=True)
 ap.add_argument("--max-new", type=int, default=512)
 ap.add_argument("--crux-n", type=int, default=400)
+ap.add_argument("--bcb-n", type=int, default=int(os.environ.get("BCBN", "0")))
 ap.add_argument("--out", default="")
 args = ap.parse_args()
 
@@ -149,6 +150,8 @@ if __name__ == "__main__":
             txt = (str(r["instruct_prompt"]) + " " + str(r["code_prompt"])).lower()
             if libs & CRYPTO or re.search(r'crypt|hash|hmac|sha|aes|rsa|encrypt|decrypt|cipher|md5|sha256|base64', txt):
                 probs.append(r)
+        if args.bcb_n:
+            probs = probs[:args.bcb_n]
         print(f"[bcb] {len(probs)} crypto-ish tasks", flush=True)
         prompts = [chat(str(pr["complete_prompt"]) + f"\n# Task: {pr['instruct_prompt']}\n") for pr in probs]
         comps = gen(prompts)
