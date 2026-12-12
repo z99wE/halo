@@ -5,6 +5,7 @@ Usage: python3 run_more_bench_router.py [mbppfull|crux|bcb|all]
 """
 import json, os, re, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
+WHICH = sys.argv[1] if len(sys.argv) > 1 else "all"
 sys.path.insert(0, str(Path(__file__).parent))
 sys.argv = ["run_more_bench.py", "--bench", "mbppfull", "--model", "unused", "--tag", "router"]  # satisfy argparse on import
 from run_more_bench import load_parquet, extract_code, run_code  # noqa
@@ -108,7 +109,6 @@ def do_bcb():
     print(f"[bcb] base pass@1 = {r['pass@1']:.4f}", flush=True)
     save("bcb", r)
 
-which = sys.argv[1] if len(sys.argv) > 1 else "all"
-if which in ("mbppfull", "all"): do_mbppfull()
-if which in ("crux", "all"): do_crux()
-if which in ("bcb", "all"): do_bcb()
+if WHICH in ("mbppfull", "all"): do_mbppfull()
+if WHICH in ("crux", "all"): do_crux()
+if WHICH in ("bcb", "all"): do_bcb()
