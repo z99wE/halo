@@ -37,32 +37,33 @@ def load_mbpp(n):
     except Exception:
         return load_parquet(base)[:n]
 
-try:
-    from vllm import LLM, SamplingParams
-    llm = LLM(model=args.model, dtype="bfloat16", max_model_len=4096, gpu_memory_utilization=0.92)
-    sp = SamplingParams(temperature=0.0, max_tokens=args.max_new, stop=["\n\n\ndef ", "\n\n\nclass ", "</code>"])
-    def gen(prompts):
-        return [o.outputs[0].text for o in llm.generate(prompts, sp)]
-    print("[backend] vllm", flush=True)
-except ImportError:
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-    tok = AutoTokenizer.from_pretrained(args.model)
-    mdl = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="auto")
-    def gen(prompts):
-        outs = []
-        CH = 16
-        for i in range(0, len(prompts), CH):
-            chunk = prompts[i:i+CH]
-            enc = tok(chunk, return_tensors="pt", padding=True).to("cuda")
-            with torch.no_grad():
-                g = mdl.generate(**enc, max_new_tokens=args.max_new, do_sample=False,
-                                   pad_token_id=tok.eos_token_id)
-            for j in range(g.shape[0]):
-                outs.append(tok.decode(g[j][enc["input_ids"].shape[1]:], skip_special_tokens=True))
-            print(f"[gen] {min(i+CH, len(prompts))}/{len(prompts)}", flush=True)
-        return outs
-    print("[backend] transformers (batched)", flush=True)
+if __name__ == "__main__":
+    try:
+        from vllm import LLM, SamplingParams
+        llm = LLM(model=args.model, dtype="bfloat16", max_model_len=4096, gpu_memory_utilization=0.92)
+        sp = SamplingParams(temperature=0.0, max_tokens=args.max_new, stop=["\n\n\ndef ", "\n\n\nclass ", "</code>"])
+        def gen(prompts):
+            return [o.outputs[0].text for o in llm.generate(prompts, sp)]
+        print("[backend] vllm", flush=True)
+    except ImportError:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        tok = AutoTokenizer.from_pretrained(args.model)
+        mdl = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="auto")
+        def gen(prompts):
+            outs = []
+            CH = 16
+            for i in range(0, len(prompts), CH):
+                chunk = prompts[i:i+CH]
+                enc = tok(chunk, return_tensors="pt", padding=True).to("cuda")
+                with torch.no_grad():
+                    g = mdl.generate(**enc, max_new_tokens=args.max_new, do_sample=False,
+                                       pad_token_id=tok.eos_token_id)
+                for j in range(g.shape[0]):
+                    outs.append(tok.decode(g[j][enc["input_ids"].shape[1]:], skip_special_tokens=True))
+                print(f"[gen] {min(i+CH, len(prompts))}/{len(prompts)}", flush=True)
+            return outs
+        print("[backend] transformers (batched)", flush=True)
 
 def extract_code(text):
     m = re.search(r"```(?:python)?\n(.*?)```", text, re.S)
@@ -120,7 +121,6 @@ def mbpp(n):
         per.append({"task_id": pr["task_id"], "pass": ok})
     return {"n": len(problems), "pass@1": passed / len(problems), "passed": passed, "per_task": per}
 
-if __name__ == "__main__":
     results = {"model": args.model, "tag": args.tag, "max_new": args.max_new}
     results["humaneval"] = humaneval()
     print(f"[humaneval] pass@1 = {results['humaneval']['pass@1']:.4f}", flush=True)
