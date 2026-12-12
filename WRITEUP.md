@@ -298,6 +298,13 @@ hunk context-match on real files, 1 `incomplete_migration`, 1 `no_pqc_added`, 0
 - Papers: arXiv 2607.23802, 2502.14382, 2501.19306, 2611.37159, 2612.03088, 2612.06106
 - Training framework: Halo (whitecircle/halo, competition branch)
 
+## Live app (bring your own token, $0 to us)
+
+- Frontend: https://getpqcly.pages.dev (Cloudflare Pages, free tier; app source: github.com/z99wE/getpqcly)
+- Playground Space: https://huggingface.co/spaces/sf0Jmn/getpqcly (static Space, free; visitors paste their own HF token and call HF from their browser)
+- Public adapter: `sf0Jmn/pqcly-qwen3.6-35b-lora` — load with PEFT on `Qwen/Qwen3.6-35B-A3B`
+- Public GGUF: `sf0Jmn/pqcly-gguf` (`pqcly-qwen3.6-35b-q4_k_m.gguf`, 21.7 GB) — run locally via Ollama
+
 ## Platforms used
 
 | Platform | What we used it for |

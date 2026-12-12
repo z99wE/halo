@@ -35,5 +35,13 @@ Options discussed:
 4. `final_review: true` in `competition/submission.yaml`
 5. Push `work` → `z99wE/halo`; push nothing after cutoff.
 
+## Live app (BYOT — zero cost to owner, all deployed)
+- Frontend (getpqcly React app): **https://getpqcly.pages.dev** (Cloudflare Pages, free tier)
+- HF static Space (BYOT playground: visitor pastes own hf_ token; browser calls HF router directly; verify + local-run instructions): **https://huggingface.co/spaces/sf0Jmn/getpqcly** (static sdk = free, no PRO needed; Gradio/Docker Spaces now require PRO/402)
+- Public LoRA adapter: **sf0Jmn/pqcly-qwen3.6-35b-lora** (made public per user request; datasets pqcly-train/pqcly-trajectories and pqcly-merged stay private)
+- Public GGUF repo: **sf0Jmn/pqcly-gguf** — files: pqcly-qwen3.6-35b-f16.gguf, -q8_0.gguf, -q4_k_m.gguf (21.7 GB; ollama: `ollama run hf.co/sf0Jmn/pqcly-gguf:pqcly-qwen3.6-35b-q4_k_m.gguf`)
+- getpqcly app interfaces (repo z99wE/getpqcly): React frontend expects REST backend at VITE_API_URL (/auth/login, /experiments, /experiments/:id/migrate|status|report|verify); CLI has --hf-token BYOT flag. Backend is placeholder — the Space + GGUF + public LoRA are the real BYOT path.
+- Note: custom LoRA cannot be served via HF router (public models only), so true zero-owner-cost inference of the adapter = visitor runs it locally (PEFT or Ollama GGUF). Anything server-side with GPU is billed to the owner — avoided.
+
 ## Current runtime state
 - No GPU jobs running. Caffeinate active (Mac stays awake). No cron loops.
