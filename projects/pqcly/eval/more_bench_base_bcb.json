@@ -2,7 +2,7 @@
   "model": "Qwen/Qwen3.6-35B-A3B",
   "tag": "base",
   "bench": "bcb",
-  "n": 80,
+  "n": 82,
   "pass@1": 0.0,
   "passed": 0
 }

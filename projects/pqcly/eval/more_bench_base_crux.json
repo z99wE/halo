@@ -3,6 +3,6 @@
   "tag": "base",
   "bench": "crux",
   "n": 400,
-  "pass@1": 0.08,
-  "passed": 32
+  "pass@1": 0.65,
+  "passed": 260
 }

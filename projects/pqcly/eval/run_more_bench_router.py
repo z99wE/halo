@@ -109,11 +109,13 @@ def do_bcb():
         if libs & CRYPTO or re.search(r'crypt|hash|hmac|sha|aes|rsa|encrypt|decrypt|cipher|md5|sha256|base64', txt):
             probs.append(r)
     print(f"[bcb] {len(probs)} crypto-ish tasks via router", flush=True)
-    prompts = [str(pr["complete_prompt"]) + f"\n# Task: {pr['instruct_prompt']}\n" for pr in probs]
+    prompts = [str(pr["complete_prompt"]) for pr in probs]
     comps = gen_router(prompts, max_new=8192)
     passed = 0
     for pr, c in zip(probs, comps):
-        full = str(pr["code_prompt"]) + extract_code(c) + "\n\n" + str(pr["test"])
+        ec = extract_code(c)
+        body = ec if "def task_func" in ec else str(pr["code_prompt"]) + ec
+        full = body + "\n\n" + str(pr["test"])
         ok, _ = run_code(full, timeout=20)
         passed += int(ok)
     r = {"model": MODEL, "tag": "base", "bench": "bcb", "n": len(probs), "pass@1": passed / len(probs), "passed": passed}

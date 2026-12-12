@@ -153,11 +153,13 @@ if __name__ == "__main__":
         if args.bcb_n:
             probs = probs[:args.bcb_n]
         print(f"[bcb] {len(probs)} crypto-ish tasks", flush=True)
-        prompts = [chat(str(pr["complete_prompt"]) + f"\n# Task: {pr['instruct_prompt']}\n") for pr in probs]
+        prompts = [chat(str(pr["complete_prompt"])) for pr in probs]
         comps = gen(prompts)
         passed = 0; per = []
         for pr, c in zip(probs, comps):
-            full = str(pr["code_prompt"]) + extract_code(c) + "\n\n" + str(pr["test"])
+            ec = extract_code(c)
+            body = ec if "def task_func" in ec else str(pr["code_prompt"]) + ec
+            full = body + "\n\n" + str(pr["test"])
             ok, err = run_code(full, timeout=20)
             passed += int(ok)
             per.append({"task_id": pr["task_id"], "pass": ok, **({"err": err} if not ok else {})})
