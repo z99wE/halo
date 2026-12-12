@@ -52,7 +52,7 @@ if __name__ == "__main__":
         mdl = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="auto")
         def gen(prompts):
             outs = []
-            CH = 16
+            CH = 8
             for i in range(0, len(prompts), CH):
                 chunk = prompts[i:i+CH]
                 enc = tok(chunk, return_tensors="pt", padding=True).to("cuda")
