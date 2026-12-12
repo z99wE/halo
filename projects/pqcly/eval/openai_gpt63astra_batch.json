@@ -1,0 +1,185 @@
+{
+  "model": "gpt-6.3-astra",
+  "provider": "openai-platform",
+  "n": 8,
+  "passed": 0,
+  "pass_rate": 0.0,
+  "results": [
+    {
+      "id": "heldout-rsa_keygen",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 2413,
+      "usage": {
+        "prompt_tokens": 73,
+        "completion_tokens": 814,
+        "total_tokens": 887,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 145,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "heldout-rsa_oaep",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 6296,
+      "usage": {
+        "prompt_tokens": 91,
+        "completion_tokens": 1692,
+        "total_tokens": 1783,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 146,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "heldout-ecdsa_sign",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 7386,
+      "usage": {
+        "prompt_tokens": 83,
+        "completion_tokens": 1926,
+        "total_tokens": 2009,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 136,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "heldout-jwt_rs256",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 5498,
+      "usage": {
+        "prompt_tokens": 60,
+        "completion_tokens": 1561,
+        "total_tokens": 1621,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 210,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "heldout-ecdh_x25519",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 9397,
+      "usage": {
+        "prompt_tokens": 76,
+        "completion_tokens": 2489,
+        "total_tokens": 2565,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 139,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "heldout-dh_modp",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 4455,
+      "usage": {
+        "prompt_tokens": 63,
+        "completion_tokens": 1287,
+        "total_tokens": 1350,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 162,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "heldout-rsa_verify_webhook",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 3975,
+      "usage": {
+        "prompt_tokens": 57,
+        "completion_tokens": 1052,
+        "total_tokens": 1109,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 58,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "heldout-rsa_keywrap",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 5852,
+      "usage": {
+        "prompt_tokens": 58,
+        "completion_tokens": 1694,
+        "total_tokens": 1752,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 94,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      }
+    }
+  ]
+}
