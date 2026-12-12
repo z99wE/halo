@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0a0a0a; font-family: Arial, Helvetica, sans-serif; height:100vh; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.container { width:1920px; height:1080px; position:relative; background:#0d1117; }
+.scene { display:none; position:absolute; inset:0; padding:44px 56px 110px; }
+.scene.active { display:block; }
+.caption { font-size:40px; font-weight:700; color:#fff; margin-bottom:6px; }
+.sub { font-size:26px; color:#9ca3af; margin-bottom:22px; }
+.cols { display:grid; grid-template-columns: 1fr 1.5fr; gap:24px; height:760px; }
+.cols2 { display:grid; grid-template-columns: 1fr 1fr; gap:24px; height:760px; }
+.pane { background:#010409; border:1px solid #21262d; border-radius:10px; padding:18px 22px; overflow:hidden; }
+.pane h3 { font-size:24px; color:#8b949e; font-weight:700; margin-bottom:12px; }
+.dl { font-size:30px; line-height:1.4; white-space:pre-wrap; word-break:break-all; visibility:hidden; }
+.dl.show { visibility:visible; }
+.del { background:rgba(248,81,73,.15); color:#ffa198; }
+.add { background:rgba(46,160,67,.15); color:#7ee787; }
+.hunk { color:#58a6ff; } .head { color:#8b949e; } .ctx { color:#c9d1d9; }
+.tag { position:absolute; top:44px; right:56px; font-size:21px; font-weight:700; }
+.tag.hit { color:#3fb950; } .tag.miss { color:#f59e0b; } .tag.cmp { color:#58a6ff; }
+.super { position:absolute; left:0; right:0; bottom:0; background:#010409; border-top:2px solid #58a6ff; padding:30px 56px; font-size:48px; font-weight:700; color:#fff; min-height:160px; line-height:1.3; }
+.empty-note { color:#8b949e; font-size:18px; font-style:italic; padding:20px 4px; }
+</style></head><body>
+<div class="container">
+
+  <div class="scene" id="scene-1">
+    <div class="caption">A hit: php rsa keygen migrated on the first sample</div>
+    <div class="sub">sealed held-out task heldout-php_openssl · original file on the left, pqcly's diff on the right</div>
+    <div class="cols">
+      <div class="pane"><h3>original — snippet_19.ext</h3>
+<div class="dl ctx show" id="o-0">$k = openssl_pkey_new([&#x27;private_key_bits&#x27; =&gt; 2048, &#x27;private_key_type&#x27; =&gt; OPENSSL_KEYTYPE_RSA]);</div>
+      </div>
+      <div class="pane"><h3>pqcly output diff</h3>
+<div class="dl head" id="h-0">--- a/snippet_19.ext</div>
+<div class="dl head" id="h-1">+++ b/snippet_19.ext</div>
+<div class="dl hunk" id="h-2">@@ -1 +1,10 @@</div>
+<div class="dl del" id="h-3">-$k = openssl_pkey_new([&#x27;private_key_bits&#x27; =&gt; 2048, &#x27;private_key_type&#x27; =&gt; OPENSSL_KEYTYPE_RSA]);</div>
+<div class="dl add" id="h-4">+&lt;?php</div>
+<div class="dl add" id="h-5">+// ML-KEM-768 (FIPS 203) key generation</div>
+<div class="dl add" id="h-6">+use Pqc\Kem\MlKem768;</div>
+<div class="dl add" id="h-7">+</div>
+<div class="dl add" id="h-8">+$kem = new MlKem768();</div>
+<div class="dl add" id="h-9">+$keyPair = $kem-&gt;generateKeyPair();</div>
+<div class="dl add" id="h-10">+$publicKey = $keyPair-&gt;getPublicKey();</div>
+<div class="dl add" id="h-11">+$secretKey = $keyPair-&gt;getSecretKey();</div>
+<div class="dl add" id="h-12">+</div>
+<div class="dl add" id="h-13">+echo $publicKey-&gt;toBase64() . PHP_EOL;</div>
+<div class="dl add" id="h-14">+echo $secretKey-&gt;toBase64() . PHP_EOL;</div>
+      </div>
+    </div>
+    <div class="super" id="super-1"></div>
+  </div>
+
+  <div class="scene" id="scene-2">
+    <div class="caption">A miss at first try — rescued by the verifier loop</div>
+    <div class="sub">sealed held-out task heldout-tls_config · nginx tls config → x25519mlkem768</div>
+    <div class="cols">
+      <div class="pane"><h3>original — snippet_16.ext</h3>
+<div class="dl ctx show" id="p-0">ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384;</div>
+<div class="dl ctx show" id="p-1">ssl_certificate /etc/nginx/rsa2048.crt;</div>
+      </div>
+      <div class="pane"><h3>pqcly output diff, first sample</h3>
+<div class="dl head" id="m-0">--- a/snippet_16.ext</div>
+<div class="dl head" id="m-1">+++ b/snippet_16.ext</div>
+<div class="dl hunk" id="m-2">@@ -1,2 +1,10 @@</div>
+<div class="dl del" id="m-3">-ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384;</div>
+<div class="dl del" id="m-4">-ssl_certificate /etc/nginx/rsa2048.crt;</div>
+<div class="dl add" id="m-5">+ssl_protocols TLSv1.3;</div>
+<div class="dl add" id="m-6">+ssl_ciphers TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256;</div>
+<div class="dl add" id="m-7">+ssl_prefer_server_ciphers on;</div>
+<div class="dl add" id="m-8">+ssl_ecdh_curve X25519MLKEM768;</div>
+<div class="dl add" id="m-9">+ssl_certificate /etc/nginx/ml-dsa-65.crt;</div>
+<div class="dl add" id="m-10">+ssl_certificate_key /etc/nginx/ml-dsa-65.key;</div>
+<div class="dl add" id="m-11">+ssl_kem_groups ML-KEM-768;</div>
+<div class="dl add" id="m-12">+ssl_kem_keyshare_count 3;</div>
+<div class="dl add" id="m-13">+ssl_kem_keyshare_max_size 1184;</div>
+      </div>
+    </div>
+    <div class="super" id="super-2"></div>
+  </div>
+
+  <div class="scene" id="scene-3">
+    <div class="caption">gpt-6.3-astra vs pqcly on the same sealed task</div>
+    <div class="sub">heldout-php_openssl, the same task as scene 1 · left: gpt-6.3-astra, real output graded by the same verifier · right: pqcly</div>
+    <div class="cols2">
+      <div class="pane"><h3><span style="font-size:34px">gpt-6.3-astra</span> — real output, graded fail</h3>
+<div class="dl ctx" id="u-0">### Migrated `snippet_19.ext` (PHP)</div>
+<div class="dl ctx" id="u-1">&nbsp;</div>
+<div class="dl ctx" id="u-2">Use **OpenSSL 3.5+** for native support of NIST-standardized post-quantum cryptography.</div>
+<div class="dl ctx" id="u-3">&nbsp;</div>
+<div class="dl ctx" id="u-4">```php</div>
+<div class="dl ctx" id="u-5">&lt;?php</div>
+<div class="dl ctx" id="u-6">&nbsp;</div>
+<div class="dl ctx" id="u-7">function generatePQCKey(string $algorithm): string</div>
+<div class="dl ctx" id="u-8">{</div>
+<div class="dl ctx" id="u-9">    $allowed = [&#x27;ML-KEM-768&#x27;, &#x27;ML-DSA-65&#x27;];</div>
+<div class="dl ctx" id="u-10">&nbsp;</div>
+<div class="dl ctx" id="u-11">    if (!in_array($algorithm, $allowed, true)) {</div>
+<div class="dl ctx" id="u-12" style="color:#8b949e">… prose, no unified diff — graded fail: patch did not apply</div>
+      </div>
+      <div class="pane"><h3><span style="font-size:34px">pqcly</span> — output diff, graded pass</h3>
+<div class="dl head" id="c-0">--- a/snippet_19.ext</div>
+<div class="dl head" id="c-1">+++ b/snippet_19.ext</div>
+<div class="dl hunk" id="c-2">@@ -1 +1,10 @@</div>
+<div class="dl del" id="c-3">-$k = openssl_pkey_new([&#x27;private_key_bits&#x27; =&gt; 2048, &#x27;private_key_type&#x27; =&gt; OPENSSL_KEYTYPE_RSA]);</div>
+<div class="dl add" id="c-4">+&lt;?php</div>
+<div class="dl add" id="c-5">+// ML-KEM-768 (FIPS 203) key generation</div>
+<div class="dl add" id="c-6">+use Pqc\Kem\MlKem768;</div>
+<div class="dl add" id="c-7">+</div>
+<div class="dl add" id="c-8">+$kem = new MlKem768();</div>
+<div class="dl add" id="c-9">+$keyPair = $kem-&gt;generateKeyPair();</div>
+<div class="dl add" id="c-10">+$publicKey = $keyPair-&gt;getPublicKey();</div>
+<div class="dl add" id="c-11">+$secretKey = $keyPair-&gt;getSecretKey();</div>
+<div class="dl add" id="c-12">+</div>
+<div class="dl add" id="c-13">+echo $publicKey-&gt;toBase64() . PHP_EOL;</div>
+<div class="dl add" id="c-14">+echo $secretKey-&gt;toBase64() . PHP_EOL;</div>
+      </div>
+    </div>
+    <div class="super" id="super-3"></div>
+  </div>
+
+</div>
+<script>
+const DUR = [7, 7, 8];            // seconds per scene
+const HIT = 15, MISS = 14, CMP = 15;   // diff line counts
+const SUPERS = [
+  ["pqcly reads the rsa keygen call in the original file",
+   "it swaps in ml-kem-768 keygen, fips 203",
+   "the verifier applies the patch and runs the kat round-trips: pass. 63.4% of sealed tasks pass first try, 92.7% within 4 tries"],
+  ["first sample moves nginx to tls 1.3 with x25519mlkem768, rfc 9370",
+   "this sample failed the mechanical gate at pass@1",
+   "the self-verify loop re-samples and picks a passing patch: pass@4. that is how 63.4% becomes 92.7%"],
+  ["gpt-6.3-astra answers in prose, not a unified diff: graded fail",
+   "pqcly emits the diff directly, with ml-kem-768, and the verifier passes it",
+   "same prompt, same grader on 41 sealed tasks: frontier 29-51%, pqcly 63.4% pass@1, 92.7% pass@4"]
+];
+window.__ready = true;
+function setScene(idx, lt) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+  const sc = document.querySelector('#scene-' + (idx+1));
+  sc.classList.add('active');
+  let n = 0, prefix = 'h';
+  if (idx === 0) { n = HIT; prefix = 'h'; }
+  if (idx === 1) { n = MISS; prefix = 'm'; }
+  if (idx === 2) { n = CMP; prefix = 'c'; }
+  const shown = Math.floor((lt / DUR[idx]) * n);
+  document.querySelectorAll('.dl').forEach(d => d.classList.remove('show'));
+  const prefixes = idx === 2 ? ['u', 'c'] : [prefix];
+  for (let i = 0; i < shown; i++) {
+    for (const pf of prefixes) {
+      const el = document.getElementById(pf + '-' + i);
+      if (el) el.classList.add('show');
+    }
+  }
+  // original-file panes always fully visible
+  document.querySelectorAll('.dl').forEach(d => { if (!d.id || d.id[0] === 'o' || d.id[0] === 'p') d.classList.add('show'); });
+  const sup = SUPERS[idx];
+  const ph = Math.min(sup.length - 1, Math.floor((lt / DUR[idx]) * sup.length));
+  document.getElementById('super-' + (idx+1)).textContent = sup[ph];
+}
+window.__recordFrame = (t) => {
+  let acc = 0, idx = 0;
+  for (let i = 0; i < DUR.length; i++) { acc += DUR[i]; if (t < acc) { idx = i; break; } idx = i; }
+  setScene(idx, idx === 0 ? t : t - (acc - DUR[idx]));
+};
+// mark original-file lines always visible
+window.__recordFrame(0);
+</script>
+</body></html>

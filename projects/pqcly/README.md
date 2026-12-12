@@ -32,6 +32,7 @@ breakdown in [WRITEUP.md](../../WRITEUP.md).
 - `demo/pqcly_side_by_side_v3.mp4` / `.gif` — frontier comparison with a **real gpt-oss-120b output via the HF router** (graded fail: prose, no diff) vs pqcly's passing diff on the same sealed task; raw evidence in `eval/hf_frontier_sample.json`
 - `demo/pqcly_side_by_side_v2.mp4` — same with the real claude-sonnet-4.5 sample (`eval/claude_sealed_sample*.json`)
 - `demo/pqcly_side_by_side_v4.mp4` / `.gif` — **latest gpt-5.6-sol via the OpenAI API** (real output, graded fail) vs pqcly's passing diff; evidence in `eval/openai_gpt-5_6-sol_sample.json` + `openai_gpt56sol_batch.json`
+- `demo/pqcly_side_by_side_v5.mp4` / `.gif` — **gpt-6.3-astra (latest OpenAI, on your platform key) vs pqcly**, model names in big type on both panes; evidence in `eval/openai_gpt63astra_sample.json` + `openai_gpt63astra_batch.json`
 - `demo/pqcly_split_screen.gif` / `.mp4` — 27s metrics split-screen (63.4% vs frontier 29–51%, 92.7% pass@4, 89% hunk-match honesty)
 - `demo/pqcly_results_terminal.mp4` — 16s terminal replay of all measured results
 
