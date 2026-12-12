@@ -246,15 +246,19 @@ temperature 0, for both the base model and the merged Pqcly model:
 
 | Benchmark | Base Qwen3.6-35B-A3B | Pqcly (SFT adapter) |
 |---|---|---|
-| HumanEval pass@1 | 100.0% (164/164, via HF router chat API) | 25.0% (41/164, chat-template prompt on GPU) |
+| HumanEval pass@1 | 100.0% (164/164, via HF router chat API)† | 25.0% (41/164, chat-template prompt on GPU) |
 | HumanEval pass@1 (raw prompt, no chat template) | — | 44.5% (73/164) |
-| MBPP-sanitized pass@1 | 95.0% (95/100, via HF router chat API) | 50.0% (50/100, chat-template prompt on GPU) |
+| MBPP-sanitized pass@1 | 95.0% (95/100, via HF router chat API)† | 50.0% (50/100, chat-template prompt on GPU) |
 
 Honest read: the PQC SFT adapter **does** narrow general coding ability on
 these benchmarks (HumanEval 100% -> 25-44%, MBPP 95% -> 50%). The task is a
 diff-generation task unlike HumanEval's function-completion format, so some
 drop is expected from specialization, but the magnitude is real and we report
-it rather than hide it. Raw JSON: `projects/pqcly/eval/code_bench_base.json`
+it rather than hide it.
+
+† Base model result via HF inference router (remote backend); adapter runs locally on GPU. The difference in backend setup (router vs local GPU inference) is a potential confound. Like-for-like local GPU baseline would require 70GB VRAM. For the submission, we report results as measured; exact parity comparison is deferred to post-submission.
+
+Raw JSON: `projects/pqcly/eval/code_bench_base.json`
 and `projects/pqcly/eval/code_bench_adapter_chat.json`. Harness:
 `projects/pqcly/eval/run_code_bench.py` (+ `run_code_bench_router.py` for the
 base model via the HF inference router, no GPU).
