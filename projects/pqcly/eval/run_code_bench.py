@@ -13,7 +13,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--model", required=True)
 ap.add_argument("--tag", required=True)
 ap.add_argument("--mbpp-n", type=int, default=100)
-ap.add_argument("--max-new", type=int, default=512)
+ap.add_argument("--max-new", type=int, default=384)
 ap.add_argument("--out", default="")
 args = ap.parse_args()
 
@@ -51,14 +51,18 @@ except ImportError:
     mdl = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="auto")
     def gen(prompts):
         outs = []
-        for p in prompts:
-            ids = tok(p, return_tensors="pt").input_ids.cuda()
+        CH = 16
+        for i in range(0, len(prompts), CH):
+            chunk = prompts[i:i+CH]
+            enc = tok(chunk, return_tensors="pt", padding=True).to("cuda")
             with torch.no_grad():
-                g = mdl.generate(ids, max_new_tokens=args.max_new, do_sample=False,
+                g = mdl.generate(**enc, max_new_tokens=args.max_new, do_sample=False,
                                    pad_token_id=tok.eos_token_id)
-            outs.append(tok.decode(g[0][ids.shape[1]:], skip_special_tokens=True))
+            for j in range(g.shape[0]):
+                outs.append(tok.decode(g[j][enc["input_ids"].shape[1]:], skip_special_tokens=True))
+            print(f"[gen] {min(i+CH, len(prompts))}/{len(prompts)}", flush=True)
         return outs
-    print("[backend] transformers", flush=True)
+    print("[backend] transformers (batched)", flush=True)
 
 def extract_code(text):
     m = re.search(r"```(?:python)?\n(.*?)```", text, re.S)

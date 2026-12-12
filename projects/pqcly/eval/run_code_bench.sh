@@ -6,4 +6,4 @@ python3 /workspace/code/eval/merge_adapter.py /workspace/adapter_repo/adapter/ch
 python3 -m pip install -q datasets 2>&1 | tail -1 || true
 cd /workspace/code/eval
 python3 run_code_bench.py --model /workspace/merged --tag adapter --out /workspace/code_bench_adapter.json
-python3 run_code_bench.py --model Qwen/Qwen3.6-35B-A3B --tag base --out /workspace/code_bench_base.json
+# base model is evaluated via the HF router API (eval/run_code_bench_router.py), not on GPU
