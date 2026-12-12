@@ -16,6 +16,11 @@ The sealed 41-task eval, same prompt + same grader for everyone:
   • Pqcly: 63.4% pass@1 → 92.7% pass@4 with its verifier in the loop
   • frontier zero-shot on the same tasks: 29–51% (DeepSeek, Nemotron, Muse)
 
+Self-verifying, not self-praising: every generation is re-graded mechanically
+and repair traces go back into training — the verifier loop is what lifts
+pass@1 63.4% → pass@4 92.7%. (RL/GRPO was attempted; writeup has the honest
+NCCL-failure diagnosis.)
+
 But here's the part we love 👇
 
 In the attached video, gpt-6.3-astra goes head-to-head with Pqcly on a sealed
