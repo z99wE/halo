@@ -1,0 +1,1075 @@
+{
+  "model": "/workspace/merged",
+  "tag": "adapter_chat",
+  "max_new": 384,
+  "humaneval": {
+    "n": 164,
+    "pass@1": 0.25,
+    "passed": 41,
+    "per_task": [
+      {
+        "task_id": "HumanEval/0",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/1",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/2",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/3",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/4",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/5",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/6",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/7",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/8",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/9",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/10",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/11",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/12",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/13",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/14",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/15",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/16",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/17",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/18",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/19",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/20",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/21",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/22",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/23",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/24",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/25",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/26",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/27",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/28",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/29",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/30",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/31",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/32",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/33",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/34",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/35",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/36",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/37",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/38",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/39",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/40",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/41",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/42",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/43",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/44",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/45",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/46",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/47",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/48",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/49",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/50",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/51",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/52",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/53",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/54",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/55",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/56",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/57",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/58",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/59",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/60",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/61",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/62",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/63",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/64",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/65",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/66",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/67",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/68",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/69",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/70",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/71",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/72",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/73",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/74",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/75",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/76",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/77",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/78",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/79",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/80",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/81",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/82",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/83",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/84",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/85",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/86",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/87",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/88",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/89",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/90",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/91",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/92",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/93",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/94",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/95",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/96",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/97",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/98",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/99",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/100",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/101",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/102",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/103",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/104",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/105",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/106",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/107",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/108",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/109",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/110",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/111",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/112",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/113",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/114",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/115",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/116",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/117",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/118",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/119",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/120",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/121",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/122",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/123",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/124",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/125",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/126",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/127",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/128",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/129",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/130",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/131",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/132",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/133",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/134",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/135",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/136",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/137",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/138",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/139",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/140",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/141",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/142",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/143",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/144",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/145",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/146",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/147",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/148",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/149",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/150",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/151",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/152",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/153",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/154",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/155",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/156",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/157",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/158",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/159",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/160",
+        "pass": true
+      },
+      {
+        "task_id": "HumanEval/161",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/162",
+        "pass": false
+      },
+      {
+        "task_id": "HumanEval/163",
+        "pass": false
+      }
+    ]
+  },
+  "mbpp": {
+    "n": 100,
+    "pass@1": 0.5,
+    "passed": 50,
+    "per_task": [
+      {
+        "task_id": 11,
+        "pass": true
+      },
+      {
+        "task_id": 12,
+        "pass": true
+      },
+      {
+        "task_id": 14,
+        "pass": true
+      },
+      {
+        "task_id": 16,
+        "pass": true
+      },
+      {
+        "task_id": 17,
+        "pass": true
+      },
+      {
+        "task_id": 18,
+        "pass": false
+      },
+      {
+        "task_id": 19,
+        "pass": false
+      },
+      {
+        "task_id": 20,
+        "pass": true
+      },
+      {
+        "task_id": 56,
+        "pass": false
+      },
+      {
+        "task_id": 57,
+        "pass": true
+      },
+      {
+        "task_id": 58,
+        "pass": false
+      },
+      {
+        "task_id": 59,
+        "pass": false
+      },
+      {
+        "task_id": 61,
+        "pass": false
+      },
+      {
+        "task_id": 62,
+        "pass": true
+      },
+      {
+        "task_id": 63,
+        "pass": false
+      },
+      {
+        "task_id": 64,
+        "pass": true
+      },
+      {
+        "task_id": 65,
+        "pass": false
+      },
+      {
+        "task_id": 66,
+        "pass": true
+      },
+      {
+        "task_id": 67,
+        "pass": false
+      },
+      {
+        "task_id": 68,
+        "pass": true
+      },
+      {
+        "task_id": 69,
+        "pass": false
+      },
+      {
+        "task_id": 70,
+        "pass": true
+      },
+      {
+        "task_id": 71,
+        "pass": true
+      },
+      {
+        "task_id": 72,
+        "pass": true
+      },
+      {
+        "task_id": 74,
+        "pass": true
+      },
+      {
+        "task_id": 75,
+        "pass": true
+      },
+      {
+        "task_id": 77,
+        "pass": false
+      },
+      {
+        "task_id": 79,
+        "pass": true
+      },
+      {
+        "task_id": 80,
+        "pass": true
+      },
+      {
+        "task_id": 82,
+        "pass": true
+      },
+      {
+        "task_id": 83,
+        "pass": false
+      },
+      {
+        "task_id": 84,
+        "pass": false
+      },
+      {
+        "task_id": 85,
+        "pass": true
+      },
+      {
+        "task_id": 86,
+        "pass": true
+      },
+      {
+        "task_id": 87,
+        "pass": false
+      },
+      {
+        "task_id": 88,
+        "pass": true
+      },
+      {
+        "task_id": 89,
+        "pass": true
+      },
+      {
+        "task_id": 90,
+        "pass": false
+      },
+      {
+        "task_id": 91,
+        "pass": false
+      },
+      {
+        "task_id": 92,
+        "pass": false
+      },
+      {
+        "task_id": 93,
+        "pass": true
+      },
+      {
+        "task_id": 94,
+        "pass": false
+      },
+      {
+        "task_id": 95,
+        "pass": true
+      },
+      {
+        "task_id": 96,
+        "pass": false
+      },
+      {
+        "task_id": 97,
+        "pass": true
+      },
+      {
+        "task_id": 98,
+        "pass": false
+      },
+      {
+        "task_id": 99,
+        "pass": false
+      },
+      {
+        "task_id": 100,
+        "pass": true
+      },
+      {
+        "task_id": 101,
+        "pass": true
+      },
+      {
+        "task_id": 102,
+        "pass": true
+      },
+      {
+        "task_id": 103,
+        "pass": false
+      },
+      {
+        "task_id": 104,
+        "pass": true
+      },
+      {
+        "task_id": 105,
+        "pass": false
+      },
+      {
+        "task_id": 106,
+        "pass": true
+      },
+      {
+        "task_id": 108,
+        "pass": false
+      },
+      {
+        "task_id": 109,
+        "pass": false
+      },
+      {
+        "task_id": 111,
+        "pass": false
+      },
+      {
+        "task_id": 113,
+        "pass": false
+      },
+      {
+        "task_id": 115,
+        "pass": false
+      },
+      {
+        "task_id": 116,
+        "pass": false
+      },
+      {
+        "task_id": 117,
+        "pass": false
+      },
+      {
+        "task_id": 118,
+        "pass": false
+      },
+      {
+        "task_id": 119,
+        "pass": true
+      },
+      {
+        "task_id": 120,
+        "pass": true
+      },
+      {
+        "task_id": 123,
+        "pass": false
+      },
+      {
+        "task_id": 124,
+        "pass": false
+      },
+      {
+        "task_id": 125,
+        "pass": true
+      },
+      {
+        "task_id": 126,
+        "pass": false
+      },
+      {
+        "task_id": 127,
+        "pass": false
+      },
+      {
+        "task_id": 128,
+        "pass": true
+      },
+      {
+        "task_id": 129,
+        "pass": true
+      },
+      {
+        "task_id": 130,
+        "pass": true
+      },
+      {
+        "task_id": 131,
+        "pass": false
+      },
+      {
+        "task_id": 132,
+        "pass": true
+      },
+      {
+        "task_id": 133,
+        "pass": true
+      },
+      {
+        "task_id": 135,
+        "pass": true
+      },
+      {
+        "task_id": 137,
+        "pass": false
+      },
+      {
+        "task_id": 138,
+        "pass": false
+      },
+      {
+        "task_id": 139,
+        "pass": true
+      },
+      {
+        "task_id": 140,
+        "pass": true
+      },
+      {
+        "task_id": 141,
+        "pass": false
+      },
+      {
+        "task_id": 142,
+        "pass": false
+      },
+      {
+        "task_id": 143,
+        "pass": false
+      },
+      {
+        "task_id": 145,
+        "pass": false
+      },
+      {
+        "task_id": 160,
+        "pass": false
+      },
+      {
+        "task_id": 161,
+        "pass": true
+      },
+      {
+        "task_id": 162,
+        "pass": true
+      },
+      {
+        "task_id": 163,
+        "pass": false
+      },
+      {
+        "task_id": 164,
+        "pass": false
+      },
+      {
+        "task_id": 165,
+        "pass": false
+      },
+      {
+        "task_id": 166,
+        "pass": true
+      },
+      {
+        "task_id": 167,
+        "pass": false
+      },
+      {
+        "task_id": 168,
+        "pass": true
+      },
+      {
+        "task_id": 170,
+        "pass": true
+      },
+      {
+        "task_id": 171,
+        "pass": false
+      },
+      {
+        "task_id": 172,
+        "pass": true
+      },
+      {
+        "task_id": 222,
+        "pass": true
+      },
+      {
+        "task_id": 223,
+        "pass": false
+      },
+      {
+        "task_id": 224,
+        "pass": true
+      },
+      {
+        "task_id": 226,
+        "pass": false
+      }
+    ]
+  }
+}
