@@ -22,7 +22,25 @@ weights + paid cloud bot on Baseten, data gen on Nebius. Halo unchanged.
 
 Held-out PQC migration task pass rate, base vs adapter, pass@1 and self-verify pass@k (k=8), graded
 mechanically (patch applies + tests pass + no classical primitives). Numbers filled in
-`submission.yaml` once measured on H100; not yet measured at this commit.
+Measured on RTX 6000 PRO (HF Jobs), sealed 41-task eval, mechanical grader: base 0.0%;
+adapter **63.4% pass@1 / 92.7% pass@4** (held-out 76.2% / 100%). Frontier zero-shot on the same
+grader: Muse-ember 51.2%, Nemotron-3-ultra-550B 31.7%, DeepSeek-V4.1-Flash 29.3%. Public proxies
+(PQCMigrate-Bench / PQCImplement-Bench source repos): 0/19 strict for all models; adapter 89% mean
+hunk context-match, 15/19 valid PQC diffs. General code benchmarks (base vs adapter): HumanEval
+100%->25%, MBPP-full 96.1%->54.9%, CRUXEval 65.0%->63.0%, BigCodeBench-crypto 65.9%->8.3%.
+White Circle policy scoring: 37/41 generations clean. Full numbers: WRITEUP.md + projects/pqcly/eval/.
+
+## Links
+
+- Writeup / playground Space (BYOT): https://huggingface.co/spaces/sf0Jmn/getpqcly
+- App frontend (Cloudflare Pages, free): https://getpqcly.pages.dev
+- Adapter (public): https://huggingface.co/sf0Jmn/pqcly-qwen3.6-35b-lora
+- GGUF (public): https://huggingface.co/sf0Jmn/pqcly-gguf
+- Merged model (public): https://huggingface.co/sf0Jmn/pqcly-merged
+- SFT dataset (public): https://huggingface.co/datasets/sf0Jmn/pqcly-sft
+- Train artifacts (public): https://huggingface.co/datasets/sf0Jmn/pqcly-train
+- Trajectories (public): https://huggingface.co/sf0Jmn/pqcly-trajectories
+- Demo videos: projects/pqcly/demo/ (pqcly_side_by_side_v5.mp4 = frontier gpt-6.3-astra vs Pqcly)
 
 ## How to reproduce
 
@@ -40,7 +58,11 @@ Base model Qwen/Qwen3.6-35B-A3B (Apache-2.0). Papers: arXiv 2607.23802, 2502.143
 
 ## Limits
 
-Held-out set small at this commit (5 tasks; expand pre-final). Brand/mascot assets in projects/pqcly/assets/.
+Public real-repo strict pass is 0/19 for every model tested (hunks locate correctly 89% of the time;
+failure is exact line-offset patch mechanics — fuzzy-apply + verifier retry is the documented fix).
+The adapter narrows general code generation vs base (see numbers above); GRPO/RLVR did not run
+(HF Jobs overlay NCCL failure, diagnosis committed). Sealed eval is synthetic/handpicked; public
+numbers above are the unbiased read. X post pending (finetune.post left empty until posted).
 
 ## Acknowledgment
 
