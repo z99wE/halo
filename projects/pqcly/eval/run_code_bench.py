@@ -15,7 +15,15 @@ ap.add_argument("--tag", required=True)
 ap.add_argument("--mbpp-n", type=int, default=100)
 ap.add_argument("--max-new", type=int, default=384)
 ap.add_argument("--out", default="")
+ap.add_argument("--skip-humaneval", action="store_true")
+ap.add_argument("--skip-mbpp", action="store_true")
+ap.add_argument("--chat-template", action="store_true", help="wrap prompts in the model chat template")
 args = ap.parse_args()
+
+def maybe_chat(p):
+    if args.chat_template and "tok" in globals():
+        return tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True)
+    return p
 
 def load_parquet(url):
     import pandas as pd
@@ -100,7 +108,7 @@ def humaneval():
         prompt = ("Read the following function signature and docstring, and fully implement "
                   "the function described. Your response should only contain the code for the function.\n\n"
                   + pr["prompt"])
-        prompts.append(prompt)
+        prompts.append(maybe_chat(prompt))
     print(f"[humaneval] {len(prompts)} problems, generating...", flush=True)
     comps = gen(prompts)
     passed = 0
@@ -119,7 +127,7 @@ def mbpp(n):
         tests = "\n".join(pr["test_list"])
         prompt = (f"{pr.get('text') or pr.get('prompt', '')}\n\nComplete the following Python function:\n\n{pr['code']}"
                   f"\n\n# Tests:\n{tests}\n\n# Your implementation (only the function body, no tests):")
-        prompts.append(prompt)
+        prompts.append(maybe_chat(prompt))
     print(f"[mbpp] {len(prompts)} problems, generating...", flush=True)
     comps = gen(prompts)
     passed = 0
@@ -134,10 +142,16 @@ def mbpp(n):
 
 if __name__ == "__main__":
     results = {"model": args.model, "tag": args.tag, "max_new": args.max_new}
-    results["humaneval"] = humaneval()
-    print(f"[humaneval] pass@1 = {results['humaneval']['pass@1']:.4f}", flush=True)
-    results["mbpp"] = mbpp(args.mbpp_n)
-    print(f"[mbpp] pass@1 = {results['mbpp']['pass@1']:.4f}", flush=True)
+    if not args.skip_humaneval:
+        results["humaneval"] = humaneval()
+        print(f"[humaneval] pass@1 = {results['humaneval']['pass@1']:.4f}", flush=True)
+    else:
+        print("[humaneval] skipped", flush=True)
+    if not args.skip_mbpp:
+        results["mbpp"] = mbpp(args.mbpp_n)
+        print(f"[mbpp] pass@1 = {results['mbpp']['pass@1']:.4f}", flush=True)
+    else:
+        print("[mbpp] skipped", flush=True)
 
     out = args.out or f"/workspace/code_bench_{args.tag}.json"
     Path(out).write_text(json.dumps(results, indent=2))
