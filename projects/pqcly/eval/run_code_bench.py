@@ -52,13 +52,24 @@ if __name__ == "__main__":
         mdl = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="auto")
         def gen(prompts):
             outs = []
-            CH = 8
+            CH = int(os.environ.get("CODE_BENCH_CH", "4"))
+            import traceback
             for i in range(0, len(prompts), CH):
                 chunk = prompts[i:i+CH]
                 enc = tok(chunk, return_tensors="pt", padding=True).to("cuda")
-                with torch.no_grad():
-                    g = mdl.generate(**enc, max_new_tokens=args.max_new, do_sample=False,
-                                       pad_token_id=tok.eos_token_id)
+                try:
+                    with torch.no_grad():
+                        g = mdl.generate(**enc, max_new_tokens=args.max_new, do_sample=False,
+                                         pad_token_id=tok.eos_token_id)
+                except Exception:
+                    print(f"[gen-error] chunk at {i}, falling back to batch size 1", flush=True)
+                    traceback.print_exc()
+                    g = None
+                if g is None:
+                    g = torch.cat([mdl.generate(**tok([p], return_tensors="pt").to("cuda"),
+                                                max_new_tokens=args.max_new, do_sample=False,
+                                                pad_token_id=tok.eos_token_id) for p in chunk], dim=0)
+                    enc = tok(chunk, return_tensors="pt", padding=True).to("cuda")
                 for j in range(g.shape[0]):
                     outs.append(tok.decode(g[j][enc["input_ids"].shape[1]:], skip_special_tokens=True))
                 print(f"[gen] {min(i+CH, len(prompts))}/{len(prompts)}", flush=True)
