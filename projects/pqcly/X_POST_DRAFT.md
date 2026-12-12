@@ -1,31 +1,29 @@
-# X post draft (publish after the writeup is live; link goes in finetune.post)
-# Keep it a teaser: numbers + demo, no methodology — the writeup carries the detail.
+# X post draft — meets finetune.post requirements (submission.yaml sec. 5):
+# post on X about what you fine-tuned with Halo, WITH a link to the writeup.
+# finetune.post = https://x.com/<you>/status/<number> once posted.
 
-RSA and ECC die in 2030 (NIST). So we open-sourced Pqcly: an agent that rewrites
-your crypto to ML-KEM-768 / ML-DSA-65 and PROVES every patch — mechanically
-verified, zero classical primitives left.
+We fine-tuned Qwen/Qwen3.6-35B-A3B with Halo into Pqcly — a post-quantum
+migration agent. Classical RSA/ECC code in, ML-KEM-768 / ML-DSA-65 diff out,
+and every patch is graded mechanically: applies cleanly, tests pass, zero
+classical primitives left.
 
-Fine-tuned with Halo on Qwen3.6-35B-A3B:
+Sealed 41-task eval, same prompt + same grader for every model:
+  • base model: 0.0% — cannot produce one verified PQC migration
+  • Pqcly: 63.4% pass@1, 92.7% pass@4 with its verifier in the loop
+  • frontier zero-shot on the same tasks: DeepSeek-V4.1-Flash 29.3%,
+    Nemotron-3-Ultra 31.7%, Muse-ember 51.2%
 
-  • base model: 0% — cannot produce one verified PQC migration
-  • Pqcly: 63.4% pass@1, 92.7% with its verifier in the loop
-  • beats DeepSeek, Nemotron-550B and Muse zero-shot on the same sealed tasks
-    with the same grader (29% / 32% / 51%)
+Attached: Pqcly vs gpt-6.3-astra head-to-head on a sealed task — astra emits
+RSA, Pqcly emits ML-DSA-65, the mechanical gate decides.
 
-Attached video: Pqcly vs gpt-6.3-astra head-to-head on a sealed task — watch
-astra emit RSA, Pqcly emit ML-DSA-65, and the mechanical gate decide.
+Writeup (method, results, reproduction, platforms used):
+https://huggingface.co/spaces/sf0Jmn/getpqcly
 
-Every migration ships with a CBOM. Every patch is graded by tests, KATs and a
-constant-time audit — not by an LLM's vibes.
+Live app: https://getpqcly.pages.dev
+Weights (Apache-2.0, public): LoRA https://huggingface.co/sf0Jmn/pqcly-qwen3.6-35b-lora
+GGUF (ollama run hf.co/sf0Jmn/pqcly-gguf:pqcly-qwen3.6-35b-q4_k_m.gguf):
+https://huggingface.co/sf0Jmn/pqcly-gguf
+Merged: https://huggingface.co/sf0Jmn/pqcly-merged
+Code: https://github.com/z99wE/halo
 
-Apache-2.0. Yours to self-host. The owl ships verified diffs. 🦉
-
-[writeup link] [demo link] [HF model link]
-
-Attach: demo/pqcly_side_by_side_v5.mp4 (the astra run — side-by-side of the
-base Qwen3.6-35B-A3B vs Pqcly on a sealed PQC migration task, gpt-6.3-astra
-as the comparison model; line-by-line diff, verifier in the loop).
-
-Alternates if you want more: demo/pqcly_split_screen.mp4 (27s score reel),
-demo/pqcly_side_by_side.mp4 / _v2 / _v3 / _v4 (other frontier comparisons),
-demo/pqcly_results_terminal.mp4 (16s terminal replay of all measured results).
+Attach: projects/pqcly/demo/pqcly_side_by_side_v5.mp4 (the astra run)
