@@ -1,0 +1,27 @@
+{
+  "provider": "openai-platform",
+  "model": "gpt-5.6-luna",
+  "task": "heldout-php_openssl",
+  "prompt": "Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768).\nFile: snippet_19.ext\n\n$k = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);\n",
+  "completion": "`RSA-2048` is not a direct equivalent of one PQC algorithm. Replace it according to the operation:\n\n- **ML-DSA-65**: digital signatures; replaces RSA signing.\n- **ML-KEM-768**: post-quantum key encapsulation; replaces RSA encryption/key transport.\n- **X25519MLKEM768**: hybrid X25519 + ML-KEM-768 key exchange.\n\nPHP\u2019s `openssl_pkey_new()` does not currently provide portable constants or options for these algorithms, so this is **not** a drop-in replacement:\n\n```php\nopenssl_pkey_new([\n    'private_key_type' => 'ML-DSA-65', // Not supported by standard PHP OpenSSL bindings\n]);\n```\n\nGenerate the keys with OpenSSL 3.5+ and load them from PHP:\n\n```sh\n# ML-DSA-65 signing key\nopenssl genpkey \\\n    -algorithm ML-DSA-65 \\\n    -out mldsa65-private.pem\n\nopenssl pkey \\\n    -in mldsa65-private.pem \\\n    -pubout \\\n    -out mldsa65-public.pem\n\n# ML-KEM-768 KEM key\nopenssl genpkey \\\n    -algorithm ML-KEM-768 \\\n    -out mlkem768-private.pem\n\nopenssl pkey \\\n    -in mlkem768-private.pem \\\n    -pubout \\\n    -out mlkem768-public.pem\n\n# Hybrid X25519 + ML-KEM-768 key-exchange key, if supported\nopenssl genpkey \\\n    -algorithm X25519MLKEM768 \\\n    -out x25519mlkem768-private.pem\n```\n\nThen in PHP:\n\n```php\n<?php\n\n$signingKey = openssl_pkey_get_private(\n    file_get_contents(__DIR__ . '/mldsa65-private.pem')\n);\n\n$kemPrivateKey = openssl_pkey_get_private(\n    file_get_contents(__DIR__ . '/mlkem768-private.pem')\n);\n\nif ($signingKey === false || $kemPrivateKey === false) {\n    throw new RuntimeException('Unable to load PQC private key');\n}\n```\n\nFor new code, use a PQC-capable PHP binding or a service/library backed by OpenSSL 3.5+ for ML-DSA signing and ML-KEM/X25519MLKEM768 encapsulation. The appropriate migration of the original line is therefore conceptually:\n\n```php\n// RSA-2048 signing key:\n// $k = openssl_pkey_new([...]);\n\n// Use an externally generated ML-DSA-65 signing key instead:\n$k = openssl_pkey_get_private(\n    file_get_contents(__DIR__ . '/mldsa65-private.pem')\n);\n```\n\nDo not use ML-KEM as a signature replacement, or ML-DSA as an encryption replacement.",
+  "usage": {
+    "prompt_tokens": 73,
+    "completion_tokens": 1630,
+    "total_tokens": 1703,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1024,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "grade": {
+    "pass": false,
+    "reason": "patch did not apply"
+  }
+}

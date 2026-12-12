@@ -1,0 +1,27 @@
+{
+  "provider": "openai-platform",
+  "model": "gpt-5.6-sol",
+  "task": "heldout-php_openssl",
+  "prompt": "Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768).\nFile: snippet_19.ext\n\n$k = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);\n",
+  "completion": "PHP\u2019s `openssl_pkey_new()` currently exposes only traditional key types; it cannot select ML-KEM, ML-DSA, or hybrid KEM algorithms. With OpenSSL 3.5+, generate separate KEM and signature keys through `openssl genpkey`:\n\n```php\n<?php\n\nfunction generatePqcKey(string $algorithm, string $outputFile): void\n{\n    $process = proc_open(\n        ['openssl', 'genpkey', '-algorithm', $algorithm, '-out', $outputFile],\n        [\n            0 => ['pipe', 'r'],\n            1 => ['pipe', 'w'],\n            2 => ['pipe', 'w'],\n        ],\n        $pipes\n    );\n\n    if (!is_resource($process)) {\n        throw new RuntimeException('Unable to start OpenSSL');\n    }\n\n    fclose($pipes[0]);\n    $stdout = stream_get_contents($pipes[1]);\n    $stderr = stream_get_contents($pipes[2]);\n    fclose($pipes[1]);\n    fclose($pipes[2]);\n\n    if (proc_close($process) !== 0) {\n        throw new RuntimeException(\"OpenSSL key generation failed: $stderr\");\n    }\n}\n\n$oldUmask = umask(0077);\n\ntry {\n    // Pure post-quantum KEM:\n    generatePqcKey('ML-KEM-768', __DIR__ . '/ml-kem-768-private.pem');\n\n    // Post-quantum signature key:\n    generatePqcKey('ML-DSA-65', __DIR__ . '/ml-dsa-65-private.pem');\n\n    // Hybrid classical + post-quantum KEM:\n    generatePqcKey(\n        'X25519MLKEM768',\n        __DIR__ . '/x25519-mlkem768-private.pem'\n    );\n} finally {\n    umask($oldUmask);\n}\n```\n\nRSA\u2019s two roles must be separated:\n\n- **ML-DSA-65** is for signatures.\n- **ML-KEM-768** or **X25519MLKEM768** is for key establishment; the hybrid variant is generally preferable during migration.\n- KEM keys do not directly encrypt arbitrary application data. Use encapsulation to establish a symmetric key, then use an AEAD cipher such as AES-256-GCM.\n\nThis requires an OpenSSL build that provides these algorithms\u2014typically OpenSSL 3.5 or newer. Verify with:\n\n```sh\nopenssl list -kem-algorithms\nopenssl list -signature-algorithms\n```",
+  "usage": {
+    "prompt_tokens": 73,
+    "completion_tokens": 1520,
+    "total_tokens": 1593,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 983,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "grade": {
+    "pass": false,
+    "reason": "patch did not apply"
+  }
+}
