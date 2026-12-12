@@ -1,0 +1,34 @@
+{
+  "provider": "openrouter-free-tier",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "task": "heldout-php_openssl",
+  "prompt": "Migrate this to NIST PQC (ML-KEM-768 / ML-DSA-65 / X25519MLKEM768).\nFile: snippet_19.ext\n\n$k = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);\n",
+  "completion": "**Critical Constraint:** The standard PHP `openssl` extension **does not support** ML-KEM, ML-DSA, or X25519MLKEM768 as of PHP 8.3/8.4, even with OpenSSL 3.x. These algorithms require the **OQS Provider** and explicit API support which PHP's `openssl_pkey_new` lacks.\n\nTo use NIST PQC algorithms in PHP today, you **must** use the **`ext-oqs`** PECL extension (wrapper for `liboqs`).\n\n### Prerequisites\n1.  Install `liboqs` (v0.11.0+ for ML-KEM/ML-DSA final standards).\n2.  Install PHP extension: `pecl install oqs` (or compile `ext-oqs` from source).\n\n---\n\n### Migration Options (Choose based on *usage context*)\n\nThe original RSA key (`OPENSSL_KEYTYPE_RSA`) was likely used for **Signatures** *or* **Encryption (Key Transport)**. PQC separates these concerns. Pick **one** below:\n\n#### Option A: ML-DSA-65 (Replaces RSA Signatures)\n*Use this if `$k` was used for `openssl_sign` / `openssl_verify`.*\n\n```php\n// Returns array: ['public_key' => string, 'secret_key' => string]\n$k = oqs_sig_keypair('ML-DSA-65'); \n\n// Usage context:\n// $sig = oqs_sig_sign($data, $k['secret_key'], 'ML-DSA-65');\n// $valid = oqs_sig_verify($data, $sig, $k['public_key'], 'ML-DSA-65');\n```\n\n#### Option B: ML-KEM-768 (Replaces RSA Encryption / Key Transport)\n*Use this if `$k` was used for `openssl_public_encrypt` / `openssl_private_decrypt` (hybrid encryption).*\n**Note:** KEMs do not encrypt data directly. They generate a **Shared Secret** + **Ciphertext**.\n\n```php\n// Key Generation (Run once, store keys)\n$k = oqs_kem_keypair('ML-KEM-768'); \n// $k = ['public_key' => ..., 'secret_key' => ...]\n\n// --- SENDER SIDE (Encapsulate) ---\n// $sender = oqs_kem_encaps($k['public_key'], 'ML-KEM-768');\n// $ciphertext = $sender['ciphertext']; // Send this to receiver\n// $shared_secret = $sender['shared_secret']; // Use for AES-GCM etc.\n\n// --- RECEIVER SIDE (Decapsulate) ---\n// $shared_secret = oqs_kem_decaps($ciphertext, $k['secret_key'], 'ML-KEM-768');\n```\n\n#### Option C: X25519MLKEM768 (Hybrid KEM: Classical + PQC)\n*Use this for \"Harvest Now, Decrypt Later\" mitigation during transition. Requires `liboqs` built with hybrid support.*\n\n```php\n// Key Generation\n$k = oqs_kem_keypair('X25519MLKEM768'); \n\n// Usage identical to Option B (ML-KEM-768) but outputs larger keys/ciphertexts.\n// $sender = oqs_kem_encaps($k['public_key'], 'X25519MLKEM768');\n// $receiver_secret = oqs_kem_decaps($sender['ciphertext'], $k['secret_key'], 'X25519MLKEM768');\n```\n\n---\n\n### Key Differences Summary\n\n| Feature | Original (RSA 2048) | ML-DSA-65 | ML-KEM-768 / X25519MLKEM768 |\n| :--- | :--- | :--- | :--- |\n| **Purpose** | Signatures **AND** Encryption | **Signatures Only** | **Key Encapsulation Only** (KEM) |\n| **PHP Function** | `openssl_pkey_new()` | `oqs_sig_keypair()` | `oqs_kem_keypair()` |\n| **Return Type** | `OpenSSLAsymmetricKey` Object | `array` (pub/secret strings) | `array` (pub/secret strings) |\n| **Private Key Ops** | `openssl_sign`, `openssl_private_decrypt` | `oqs_sig_sign()` | `oqs_kem_decaps()` |\n| **Public Key Ops** | `openssl_verify`, `openssl_public_encrypt` | `oqs_sig_verify()` | `oqs_kem_encaps()` |\n\n### If you cannot install `ext-oqs` (Userland Fallback)\nYou must shell out to the `openssl` CLI (v3.2+) **only if** the OQS Provider is installed and configured in `openssl.cnf`. This is **slow** and **not recommended** for production latency-sensitive paths.\n\n```php\n// Example: ML-KEM-768 Keygen via CLI (Requires OpenSSL 3.2+ & OQS Provider config)\n$cmd = 'openssl genpkey -algorithm ML-KEM-768 -outform DER -out /dev/stdout';\n$privKeyDer = shell_exec($cmd); // Binary DER private key\n$pubKeyDer  = shell_exec('openssl pkey -in /dev/stdin -pubout -outform DER', $privKeyDer);\n// Parse DER manually or convert to PEM for storage.\n```",
+  "usage": {
+    "prompt_tokens": 95,
+    "completion_tokens": 2053,
+    "total_tokens": 2148,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 802,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  },
+  "grade": {
+    "pass": false,
+    "reason": "patch did not apply"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "provider": "openrouter-free-tier",
+  "n": 8,
+  "passed": 0,
+  "pass_rate": 0.0,
+  "results": [
+    {
+      "id": "heldout-rsa_keygen",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 5261,
+      "cost": 0
+    },
+    {
+      "id": "heldout-rsa_oaep",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 7216,
+      "cost": 0
+    },
+    {
+      "id": "heldout-ecdsa_sign",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 3834,
+      "cost": 0
+    },
+    {
+      "id": "heldout-jwt_rs256",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 3997,
+      "cost": 0
+    },
+    {
+      "id": "heldout-ecdh_x25519",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 7063,
+      "cost": 0
+    },
+    {
+      "id": "heldout-dh_modp",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 6538,
+      "cost": 0
+    },
+    {
+      "id": "heldout-rsa_verify_webhook",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 3488,
+      "cost": 0
+    },
+    {
+      "id": "heldout-rsa_keywrap",
+      "pass": false,
+      "reason": "patch did not apply",
+      "len": 6354,
+      "cost": 0
+    }
+  ]
+}
