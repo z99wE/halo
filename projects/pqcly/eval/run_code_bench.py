@@ -37,103 +37,104 @@ def load_mbpp(n):
     except Exception:
         return load_parquet(base)[:n]
 
-try:
-    from vllm import LLM, SamplingParams
-    llm = LLM(model=args.model, dtype="bfloat16", max_model_len=4096, gpu_memory_utilization=0.92)
-    sp = SamplingParams(temperature=0.0, max_tokens=args.max_new, stop=["\n\n\ndef ", "\n\n\nclass ", "</code>"])
-    def gen(prompts):
-        return [o.outputs[0].text for o in llm.generate(prompts, sp)]
-    print("[backend] vllm", flush=True)
-except ImportError:
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-    tok = AutoTokenizer.from_pretrained(args.model)
-    mdl = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="auto")
-    def gen(prompts):
-        outs = []
-        CH = 16
-        for i in range(0, len(prompts), CH):
-            chunk = prompts[i:i+CH]
-            enc = tok(chunk, return_tensors="pt", padding=True).to("cuda")
-            with torch.no_grad():
-                g = mdl.generate(**enc, max_new_tokens=args.max_new, do_sample=False,
-                                   pad_token_id=tok.eos_token_id)
-            for j in range(g.shape[0]):
-                outs.append(tok.decode(g[j][enc["input_ids"].shape[1]:], skip_special_tokens=True))
-            print(f"[gen] {min(i+CH, len(prompts))}/{len(prompts)}", flush=True)
-        return outs
-    print("[backend] transformers (batched)", flush=True)
+if __name__ == "__main__":
+    try:
+        from vllm import LLM, SamplingParams
+        llm = LLM(model=args.model, dtype="bfloat16", max_model_len=4096, gpu_memory_utilization=0.92)
+        sp = SamplingParams(temperature=0.0, max_tokens=args.max_new, stop=["\n\n\ndef ", "\n\n\nclass ", "</code>"])
+        def gen(prompts):
+            return [o.outputs[0].text for o in llm.generate(prompts, sp)]
+        print("[backend] vllm", flush=True)
+    except ImportError:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        tok = AutoTokenizer.from_pretrained(args.model)
+        mdl = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="auto")
+        def gen(prompts):
+            outs = []
+            CH = 16
+            for i in range(0, len(prompts), CH):
+                chunk = prompts[i:i+CH]
+                enc = tok(chunk, return_tensors="pt", padding=True).to("cuda")
+                with torch.no_grad():
+                    g = mdl.generate(**enc, max_new_tokens=args.max_new, do_sample=False,
+                                       pad_token_id=tok.eos_token_id)
+                for j in range(g.shape[0]):
+                    outs.append(tok.decode(g[j][enc["input_ids"].shape[1]:], skip_special_tokens=True))
+                print(f"[gen] {min(i+CH, len(prompts))}/{len(prompts)}", flush=True)
+            return outs
+        print("[backend] transformers (batched)", flush=True)
 
-def extract_code(text):
-    m = re.search(r"```(?:python)?\n(.*?)```", text, re.S)
-    if m:
-        text = m.group(1)
-    return text.strip()
+    def extract_code(text):
+        m = re.search(r"```(?:python)?\n(.*?)```", text, re.S)
+        if m:
+            text = m.group(1)
+        return text.strip()
 
-def run_code(code, test_code, timeout=10):
-    """Execute candidate code + tests in a subprocess; return True if all pass."""
-    with tempfile.TemporaryDirectory() as d:
-        p = Path(d) / "sol.py"
-        p.write_text(code + "\n\n" + test_code)
-        try:
-            r = subprocess.run([sys.executable, str(p)], capture_output=True, timeout=timeout)
-            return r.returncode == 0
-        except subprocess.TimeoutExpired:
-            return False
+    def run_code(code, test_code, timeout=10):
+        """Execute candidate code + tests in a subprocess; return True if all pass."""
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "sol.py"
+            p.write_text(code + "\n\n" + test_code)
+            try:
+                r = subprocess.run([sys.executable, str(p)], capture_output=True, timeout=timeout)
+                return r.returncode == 0
+            except subprocess.TimeoutExpired:
+                return False
 
-def humaneval():
-    problems = load_humaneval()
-    prompts = []
-    for pr in problems:
-        prompt = ("Read the following function signature and docstring, and fully implement "
-                  "the function described. Your response should only contain the code for the function.\n\n"
-                  + pr["prompt"])
-        prompts.append(prompt)
-    print(f"[humaneval] {len(prompts)} problems, generating...", flush=True)
-    comps = gen(prompts)
-    passed = 0
-    per = []
-    for pr, c in zip(problems, comps):
-        code = pr["prompt"] + extract_code(c)
-        ok = run_code(code, pr["test"])
-        passed += int(ok)
-        per.append({"task_id": pr["task_id"], "pass": ok})
-    return {"n": len(problems), "pass@1": passed / len(problems), "passed": passed, "per_task": per}
+    def humaneval():
+        problems = load_humaneval()
+        prompts = []
+        for pr in problems:
+            prompt = ("Read the following function signature and docstring, and fully implement "
+                      "the function described. Your response should only contain the code for the function.\n\n"
+                      + pr["prompt"])
+            prompts.append(prompt)
+        print(f"[humaneval] {len(prompts)} problems, generating...", flush=True)
+        comps = gen(prompts)
+        passed = 0
+        per = []
+        for pr, c in zip(problems, comps):
+            code = pr["prompt"] + extract_code(c)
+            ok = run_code(code, pr["test"])
+            passed += int(ok)
+            per.append({"task_id": pr["task_id"], "pass": ok})
+        return {"n": len(problems), "pass@1": passed / len(problems), "passed": passed, "per_task": per}
 
-def mbpp(n):
-    problems = load_mbpp(n)
-    prompts = []
-    for pr in problems:
-        tests = "\n".join(pr["test_list"])
-        prompt = (f"{pr['text']}\n\nComplete the following Python function:\n\n{pr['code']}"
-                  f"\n\n# Tests:\n{tests}\n\n# Your implementation (only the function body, no tests):")
-        prompts.append(prompt)
-    print(f"[mbpp] {len(prompts)} problems, generating...", flush=True)
-    comps = gen(prompts)
-    passed = 0
-    per = []
-    for i, (pr, c) in enumerate(zip(problems, comps)):
-        code = pr["code"] + extract_code(c) if not extract_code(c).startswith("def") else extract_code(c)
-        test_code = "\n".join(pr["test_list"])
-        ok = run_code(code, test_code)
-        passed += int(ok)
-        per.append({"task_id": pr["task_id"], "pass": ok})
-    return {"n": len(problems), "pass@1": passed / len(problems), "passed": passed, "per_task": per}
+    def mbpp(n):
+        problems = load_mbpp(n)
+        prompts = []
+        for pr in problems:
+            tests = "\n".join(pr["test_list"])
+            prompt = (f"{pr['text']}\n\nComplete the following Python function:\n\n{pr['code']}"
+                      f"\n\n# Tests:\n{tests}\n\n# Your implementation (only the function body, no tests):")
+            prompts.append(prompt)
+        print(f"[mbpp] {len(prompts)} problems, generating...", flush=True)
+        comps = gen(prompts)
+        passed = 0
+        per = []
+        for i, (pr, c) in enumerate(zip(problems, comps)):
+            code = pr["code"] + extract_code(c) if not extract_code(c).startswith("def") else extract_code(c)
+            test_code = "\n".join(pr["test_list"])
+            ok = run_code(code, test_code)
+            passed += int(ok)
+            per.append({"task_id": pr["task_id"], "pass": ok})
+        return {"n": len(problems), "pass@1": passed / len(problems), "passed": passed, "per_task": per}
 
-results = {"model": args.model, "tag": args.tag, "max_new": args.max_new}
-results["humaneval"] = humaneval()
-print(f"[humaneval] pass@1 = {results['humaneval']['pass@1']:.4f}", flush=True)
-results["mbpp"] = mbpp(args.mbpp_n)
-print(f"[mbpp] pass@1 = {results['mbpp']['pass@1']:.4f}", flush=True)
+    results = {"model": args.model, "tag": args.tag, "max_new": args.max_new}
+    results["humaneval"] = humaneval()
+    print(f"[humaneval] pass@1 = {results['humaneval']['pass@1']:.4f}", flush=True)
+    results["mbpp"] = mbpp(args.mbpp_n)
+    print(f"[mbpp] pass@1 = {results['mbpp']['pass@1']:.4f}", flush=True)
 
-out = args.out or f"/workspace/code_bench_{args.tag}.json"
-Path(out).write_text(json.dumps(results, indent=2))
-print("saved", out, flush=True)
+    out = args.out or f"/workspace/code_bench_{args.tag}.json"
+    Path(out).write_text(json.dumps(results, indent=2))
+    print("saved", out, flush=True)
 
-try:
-    from huggingface_hub import upload_file
-    upload_file(path_or_fileobj=out, path_in_repo=f"eval/code_bench_{args.tag}.json",
-                repo_id="sf0Jmn/pqcly-train", repo_type="dataset", token=os.environ["HF_TOKEN"])
-    print("uploaded to sf0Jmn/pqcly-train", flush=True)
-except Exception as e:
-    print("upload failed:", e, flush=True)
+    try:
+        from huggingface_hub import upload_file
+        upload_file(path_or_fileobj=out, path_in_repo=f"eval/code_bench_{args.tag}.json",
+                    repo_id="sf0Jmn/pqcly-train", repo_type="dataset", token=os.environ["HF_TOKEN"])
+        print("uploaded to sf0Jmn/pqcly-train", flush=True)
+    except Exception as e:
+        print("upload failed:", e, flush=True)
