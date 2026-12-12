@@ -132,6 +132,7 @@ def mbpp(n):
         per.append({"task_id": pr["task_id"], "pass": ok})
     return {"n": len(problems), "pass@1": passed / len(problems), "passed": passed, "per_task": per}
 
+if __name__ == "__main__":
     results = {"model": args.model, "tag": args.tag, "max_new": args.max_new}
     results["humaneval"] = humaneval()
     print(f"[humaneval] pass@1 = {results['humaneval']['pass@1']:.4f}", flush=True)
