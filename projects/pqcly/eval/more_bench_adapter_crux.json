@@ -1,0 +1,412 @@
+{
+  "model": "/workspace/merged",
+  "tag": "adapter_crux",
+  "bench": "crux",
+  "crux": {
+    "n": 100,
+    "pass@1": 0.63,
+    "passed": 63,
+    "per_task": [
+      {
+        "id": "sample_0",
+        "pass": true
+      },
+      {
+        "id": "sample_1",
+        "pass": true
+      },
+      {
+        "id": "sample_2",
+        "pass": true
+      },
+      {
+        "id": "sample_3",
+        "pass": false
+      },
+      {
+        "id": "sample_4",
+        "pass": true
+      },
+      {
+        "id": "sample_5",
+        "pass": false
+      },
+      {
+        "id": "sample_6",
+        "pass": true
+      },
+      {
+        "id": "sample_7",
+        "pass": true
+      },
+      {
+        "id": "sample_8",
+        "pass": true
+      },
+      {
+        "id": "sample_9",
+        "pass": true
+      },
+      {
+        "id": "sample_10",
+        "pass": false
+      },
+      {
+        "id": "sample_11",
+        "pass": true
+      },
+      {
+        "id": "sample_12",
+        "pass": false
+      },
+      {
+        "id": "sample_13",
+        "pass": true
+      },
+      {
+        "id": "sample_14",
+        "pass": false
+      },
+      {
+        "id": "sample_15",
+        "pass": false
+      },
+      {
+        "id": "sample_16",
+        "pass": true
+      },
+      {
+        "id": "sample_17",
+        "pass": true
+      },
+      {
+        "id": "sample_18",
+        "pass": false
+      },
+      {
+        "id": "sample_19",
+        "pass": false
+      },
+      {
+        "id": "sample_20",
+        "pass": true
+      },
+      {
+        "id": "sample_21",
+        "pass": true
+      },
+      {
+        "id": "sample_22",
+        "pass": true
+      },
+      {
+        "id": "sample_23",
+        "pass": false
+      },
+      {
+        "id": "sample_24",
+        "pass": true
+      },
+      {
+        "id": "sample_25",
+        "pass": true
+      },
+      {
+        "id": "sample_26",
+        "pass": false
+      },
+      {
+        "id": "sample_27",
+        "pass": true
+      },
+      {
+        "id": "sample_28",
+        "pass": true
+      },
+      {
+        "id": "sample_29",
+        "pass": false
+      },
+      {
+        "id": "sample_30",
+        "pass": true
+      },
+      {
+        "id": "sample_31",
+        "pass": true
+      },
+      {
+        "id": "sample_32",
+        "pass": true
+      },
+      {
+        "id": "sample_33",
+        "pass": false
+      },
+      {
+        "id": "sample_34",
+        "pass": false
+      },
+      {
+        "id": "sample_35",
+        "pass": true
+      },
+      {
+        "id": "sample_36",
+        "pass": true
+      },
+      {
+        "id": "sample_37",
+        "pass": true
+      },
+      {
+        "id": "sample_38",
+        "pass": false
+      },
+      {
+        "id": "sample_39",
+        "pass": true
+      },
+      {
+        "id": "sample_40",
+        "pass": true
+      },
+      {
+        "id": "sample_41",
+        "pass": true
+      },
+      {
+        "id": "sample_42",
+        "pass": true
+      },
+      {
+        "id": "sample_43",
+        "pass": true
+      },
+      {
+        "id": "sample_44",
+        "pass": false
+      },
+      {
+        "id": "sample_45",
+        "pass": false
+      },
+      {
+        "id": "sample_46",
+        "pass": true
+      },
+      {
+        "id": "sample_47",
+        "pass": true
+      },
+      {
+        "id": "sample_48",
+        "pass": true
+      },
+      {
+        "id": "sample_49",
+        "pass": true
+      },
+      {
+        "id": "sample_50",
+        "pass": true
+      },
+      {
+        "id": "sample_51",
+        "pass": false
+      },
+      {
+        "id": "sample_52",
+        "pass": false
+      },
+      {
+        "id": "sample_53",
+        "pass": false
+      },
+      {
+        "id": "sample_54",
+        "pass": true
+      },
+      {
+        "id": "sample_55",
+        "pass": true
+      },
+      {
+        "id": "sample_56",
+        "pass": true
+      },
+      {
+        "id": "sample_57",
+        "pass": true
+      },
+      {
+        "id": "sample_58",
+        "pass": true
+      },
+      {
+        "id": "sample_59",
+        "pass": false
+      },
+      {
+        "id": "sample_60",
+        "pass": false
+      },
+      {
+        "id": "sample_61",
+        "pass": false
+      },
+      {
+        "id": "sample_62",
+        "pass": true
+      },
+      {
+        "id": "sample_63",
+        "pass": false
+      },
+      {
+        "id": "sample_64",
+        "pass": false
+      },
+      {
+        "id": "sample_65",
+        "pass": true
+      },
+      {
+        "id": "sample_66",
+        "pass": false
+      },
+      {
+        "id": "sample_67",
+        "pass": false
+      },
+      {
+        "id": "sample_68",
+        "pass": true
+      },
+      {
+        "id": "sample_69",
+        "pass": true
+      },
+      {
+        "id": "sample_70",
+        "pass": true
+      },
+      {
+        "id": "sample_71",
+        "pass": false
+      },
+      {
+        "id": "sample_72",
+        "pass": true
+      },
+      {
+        "id": "sample_73",
+        "pass": true
+      },
+      {
+        "id": "sample_74",
+        "pass": true
+      },
+      {
+        "id": "sample_75",
+        "pass": true
+      },
+      {
+        "id": "sample_76",
+        "pass": false
+      },
+      {
+        "id": "sample_77",
+        "pass": true
+      },
+      {
+        "id": "sample_78",
+        "pass": false
+      },
+      {
+        "id": "sample_79",
+        "pass": false
+      },
+      {
+        "id": "sample_80",
+        "pass": false
+      },
+      {
+        "id": "sample_81",
+        "pass": true
+      },
+      {
+        "id": "sample_82",
+        "pass": true
+      },
+      {
+        "id": "sample_83",
+        "pass": true
+      },
+      {
+        "id": "sample_84",
+        "pass": false
+      },
+      {
+        "id": "sample_85",
+        "pass": true
+      },
+      {
+        "id": "sample_86",
+        "pass": false
+      },
+      {
+        "id": "sample_87",
+        "pass": true
+      },
+      {
+        "id": "sample_88",
+        "pass": true
+      },
+      {
+        "id": "sample_89",
+        "pass": false
+      },
+      {
+        "id": "sample_90",
+        "pass": false
+      },
+      {
+        "id": "sample_91",
+        "pass": true
+      },
+      {
+        "id": "sample_92",
+        "pass": true
+      },
+      {
+        "id": "sample_93",
+        "pass": true
+      },
+      {
+        "id": "sample_94",
+        "pass": true
+      },
+      {
+        "id": "sample_95",
+        "pass": true
+      },
+      {
+        "id": "sample_96",
+        "pass": true
+      },
+      {
+        "id": "sample_97",
+        "pass": false
+      },
+      {
+        "id": "sample_98",
+        "pass": true
+      },
+      {
+        "id": "sample_99",
+        "pass": false
+      }
+    ]
+  }
+}

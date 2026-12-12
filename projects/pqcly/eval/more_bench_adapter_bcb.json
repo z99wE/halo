@@ -1,0 +1,307 @@
+{
+  "model": "/workspace/merged",
+  "tag": "adapter_bcb",
+  "bench": "bcb",
+  "bcb": {
+    "n": 60,
+    "pass@1": 0.08333333333333333,
+    "passed": 5,
+    "per_task": [
+      {
+        "task_id": "BigCodeBench/24",
+        "pass": false,
+        "err": "  File \"/tmp/tmpakya7qws/sol.py\", line 5\n    salt, hashed_password = task_func('my_password')\n    ^\nIndentationError: expected an indented block after function definition on line 4\n"
+      },
+      {
+        "task_id": "BigCodeBench/25",
+        "pass": false,
+        "err": "  File \"/tmp/tmp6w0v5svp/sol.py\", line 29\n    *   **Coding Standards:** Follow the project's coding standards.\n                                                ^\nSyntaxError: unterminated string literal (detected at line 29)\n"
+      },
+      {
+        "task_id": "BigCodeBench/26",
+        "pass": false,
+        "err": "  File \"/tmp/tmp314d5g78/sol.py\", line 4\n    3.  **Key Generation**\n    ^\nIndentationError: expected an indented block after function definition on line 3\n"
+      },
+      {
+        "task_id": "BigCodeBench/27",
+        "pass": true
+      },
+      {
+        "task_id": "BigCodeBench/28",
+        "pass": false,
+        "err": "  File \"/tmp/tmp1oodi4_g/sol.py\", line 2\n    import json\nIndentationError: unexpected indent\n"
+      },
+      {
+        "task_id": "BigCodeBench/29",
+        "pass": false,
+        "err": "  File \"/tmp/tmpckr16fki/sol.py\", line 5\n    import numpy as np\n    ^\nIndentationError: expected an indented block after function definition on line 4\n"
+      },
+      {
+        "task_id": "BigCodeBench/50",
+        "pass": false,
+        "err": "  File \"/tmp/tmpj7etx4hr/sol.py\", line 15\n    2023-09-15 12:00:00+00:00\n         ^\nSyntaxError: leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers\n"
+      },
+      {
+        "task_id": "BigCodeBench/77",
+        "pass": false,
+        "err": "Traceback (most recent call last):\n  File \"/tmp/tmpldvb0hm6/sol.py\", line 4, in <module>\n    from django.http import HttpResponseBadRequest, HttpResponse\nModuleNotFoundError: No module named 'django'\n"
+      },
+      {
+        "task_id": "BigCodeBench/82",
+        "pass": false,
+        "err": "  File \"/tmp/tmplvwrgwu4/sol.py\", line 15\n    import unittest\n    ^\nIndentationError: expected an indented block after function definition on line 12\n"
+      },
+      {
+        "task_id": "BigCodeBench/116",
+        "pass": false,
+        "err": "  File \"/tmp/tmp_wjnibpv/sol.py\", line 4\n    = 0.001\n    ^\nIndentationError: expected an indented block after function definition on line 3\n"
+      },
+      {
+        "task_id": "BigCodeBench/127",
+        "pass": false,
+        "err": "  File \"/tmp/tmpvdmfq327/sol.py\", line 8\n    import unittest\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/130",
+        "pass": false,
+        "err": "ile \"/tmp/tmplregext1/sol.py\", line 6\n    6. **`\"\"\"...\"\"\"`**: This is a docstring that describes the function's purpose, parameters, return value, and requirements.\n                                                                       ^\nSyntaxError: unterminated string literal (detected at line 6)\n"
+      },
+      {
+        "task_id": "BigCodeBench/131",
+        "pass": false,
+        "err": "  File \"/tmp/tmp0gmjsypc/sol.py\", line 6\n    = 0x0000000000000000\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/148",
+        "pass": false,
+        "err": "  File \"/tmp/tmp27zhind0/sol.py\", line 4\n    1. **`df['column_name']`**: This accesses the column named `'column_name'` in the DataFrame `df`.\n    ^\nIndentationError: expected an indented block after function definition on line 3\n"
+      },
+      {
+        "task_id": "BigCodeBench/168",
+        "pass": false,
+        "err": "  File \"/tmp/tmpyvh8i366/sol.py\", line 5\n    >>> np.random.seed(0)\n    ^\nIndentationError: expected an indented block after function definition on line 4\n"
+      },
+      {
+        "task_id": "BigCodeBench/187",
+        "pass": false,
+        "err": "Traceback (most recent call last):\n  File \"/tmp/tmpa473ltwi/sol.py\", line 3, in <module>\n    import geopandas as gpd\nModuleNotFoundError: No module named 'geopandas'\n"
+      },
+      {
+        "task_id": "BigCodeBench/199",
+        "pass": true
+      },
+      {
+        "task_id": "BigCodeBench/256",
+        "pass": false,
+        "err": "  File \"/tmp/tmpgn89hch7/sol.py\", line 6\n    2020-01-01 00:00:00\n         ^\nSyntaxError: leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers\n"
+      },
+      {
+        "task_id": "BigCodeBench/271",
+        "pass": false,
+        "err": "  File \"/tmp/tmpvzfbb48c/sol.py\", line 2\n    import string\nIndentationError: unexpected indent\n"
+      },
+      {
+        "task_id": "BigCodeBench/314",
+        "pass": false,
+        "err": "  File \"/tmp/tmpjccr0kh4/sol.py\", line 5\n    2019-01-15 15:00:00,000\n         ^\nSyntaxError: leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers\n"
+      },
+      {
+        "task_id": "BigCodeBench/339",
+        "pass": false,
+        "err": "  File \"/tmp/tmpr4m4h8xc/sol.py\", line 6\n    1.  **Introduction**\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/340",
+        "pass": false,
+        "err": "  File \"/tmp/tmp5znc9pid/sol.py\", line 5\n    3.  **Basic Usage**\n    ^\nIndentationError: expected an indented block after function definition on line 4\n"
+      },
+      {
+        "task_id": "BigCodeBench/412",
+        "pass": false,
+        "err": "  File \"/tmp/tmp5ztjhkm2/sol.py\", line 5\n    1.  **Introduction**\n    ^\nIndentationError: expected an indented block after function definition on line 4\n"
+      },
+      {
+        "task_id": "BigCodeBench/424",
+        "pass": false,
+        "err": "  File \"/tmp/tmpi6j2uqh1/sol.py\", line 7\n    2. **Reshape the image**: Reshape the image to a 2D array where each row is a pixel and each column is a color channel (R, G, B).\n                                                     ^\nSyntaxError: invalid decimal literal\n"
+      },
+      {
+        "task_id": "BigCodeBench/433",
+        "pass": false,
+        "err": "  File \"/tmp/tmp4yafdkts/sol.py\", line 8\n    import unittest\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/440",
+        "pass": true
+      },
+      {
+        "task_id": "BigCodeBench/441",
+        "pass": false,
+        "err": "  File \"/tmp/tmp6m516jyk/sol.py\", line 5\n    import numpy as np\n    ^\nIndentationError: expected an indented block after function definition on line 3\n"
+      },
+      {
+        "task_id": "BigCodeBench/442",
+        "pass": false,
+        "err": "Traceback (most recent call last):\n  File \"/tmp/tmpbs373kzx/sol.py\", line 3, in <module>\n    import matplotlib.pyplot as plt\nModuleNotFoundError: No module named 'matplotlib'\n"
+      },
+      {
+        "task_id": "BigCodeBench/444",
+        "pass": false,
+        "err": "y\", line 16\n    *   **Performance:** The application must handle at least 10,000 concurrent users with a response time of less than 200ms.\n                                                                                                                          ^\nSyntaxError: invalid decimal literal\n"
+      },
+      {
+        "task_id": "BigCodeBench/445",
+        "pass": false,
+        "err": "n/sol.py\", line 39\n    *   **Coding Standards:** All code will adhere to the company's coding standards, including naming conventions, code structure, and documentation.\n                                                                 ^\nSyntaxError: unterminated string literal (detected at line 39)\n"
+      },
+      {
+        "task_id": "BigCodeBench/451",
+        "pass": false,
+        "err": "  File \"/tmp/tmp4ve8emfg/sol.py\", line 6\n    1. **`__init__` method**:\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/495",
+        "pass": false,
+        "err": "  File \"/tmp/tmprr2bj1z7/sol.py\", line 2\n    import numpy as np\nIndentationError: unexpected indent\n"
+      },
+      {
+        "task_id": "BigCodeBench/504",
+        "pass": false,
+        "err": "  File \"/tmp/tmptvlh6h8o/sol.py\", line 5\n    *   **Verification:**\n    ^\nIndentationError: expected an indented block after function definition on line 4\n"
+      },
+      {
+        "task_id": "BigCodeBench/505",
+        "pass": false,
+        "err": "vix6wpi/sol.py\", line 17\n    *   The requester fills out the \"New User Account Request Form\" (Form UAR-001).\n                                                                              ^^\nSyntaxError: leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers\n"
+      },
+      {
+        "task_id": "BigCodeBench/508",
+        "pass": false,
+        "err": "  File \"/tmp/tmp0g4iyunx/sol.py\", line 2\n    import os\nIndentationError: unexpected indent\n"
+      },
+      {
+        "task_id": "BigCodeBench/533",
+        "pass": false,
+        "err": "  File \"/tmp/tmpcdk5nkgf/sol.py\", line 6\n    if from_base < 2 or to_base < 2:\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/534",
+        "pass": false,
+        "err": "  File \"/tmp/tmp98wrii1y/sol.py\", line 6\n    import base64\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/542",
+        "pass": false,
+        "err": "  File \"/tmp/tmpwd28z4id/sol.py\", line 6\n    1.  **Introduction**\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/543",
+        "pass": false,
+        "err": "  File \"/tmp/tmpkw4o6vpw/sol.py\", line 5\n    \u251c\u2500\u2500 myapp/\n    ^\nSyntaxError: invalid character '\u251c' (U+251C)\n"
+      },
+      {
+        "task_id": "BigCodeBench/544",
+        "pass": false,
+        "err": "  File \"/tmp/tmpqmgpmvj1/sol.py\", line 6\n    import struct\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/547",
+        "pass": false,
+        "err": "  File \"/tmp/tmpelhorc0j/sol.py\", line 6\n    import hashlib\n    ^\nIndentationError: expected an indented block after function definition on line 4\n"
+      },
+      {
+        "task_id": "BigCodeBench/548",
+        "pass": false,
+        "err": "  File \"/tmp/tmpeoguwpm5/sol.py\", line 6\n    = 100\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/549",
+        "pass": false,
+        "err": "  File \"/tmp/tmpgiu8oa6g/sol.py\", line 5\n    import base64\n    ^\nIndentationError: expected an indented block after function definition on line 3\n"
+      },
+      {
+        "task_id": "BigCodeBench/565",
+        "pass": true
+      },
+      {
+        "task_id": "BigCodeBench/577",
+        "pass": false,
+        "err": "  File \"/tmp/tmp51r_flfb/sol.py\", line 8\n    import unittest\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/583",
+        "pass": false,
+        "err": "Traceback (most recent call last):\n  File \"/tmp/tmp3xxmv6vm/sol.py\", line 1, in <module>\n    import rsa\nModuleNotFoundError: No module named 'rsa'\n"
+      },
+      {
+        "task_id": "BigCodeBench/584",
+        "pass": false,
+        "err": "Traceback (most recent call last):\n  File \"/tmp/tmpiymn53y6/sol.py\", line 1, in <module>\n    import rsa\nModuleNotFoundError: No module named 'rsa'\n"
+      },
+      {
+        "task_id": "BigCodeBench/585",
+        "pass": false,
+        "err": "  File \"/tmp/tmpo0_gk0hu/sol.py\", line 8\n    import rsa\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/586",
+        "pass": false,
+        "err": "  File \"/tmp/tmpg08ujmk3/sol.py\", line 5\n    0000000000000000000000000000000000000000000000000\n    ^\nIndentationError: expected an indented block after function definition on line 4\n"
+      },
+      {
+        "task_id": "BigCodeBench/587",
+        "pass": false,
+        "err": "Traceback (most recent call last):\n  File \"/tmp/tmp_1zi586e/sol.py\", line 1, in <module>\n    import rsa\nModuleNotFoundError: No module named 'rsa'\n"
+      },
+      {
+        "task_id": "BigCodeBench/626",
+        "pass": false,
+        "err": "  File \"/tmp/tmpin2kjwzi/sol.py\", line 9\n    import unittest\n    ^\nIndentationError: expected an indented block after function definition on line 6\n"
+      },
+      {
+        "task_id": "BigCodeBench/642",
+        "pass": false,
+        "err": "  File \"/tmp/tmpd730xind/sol.py\", line 8\n    import unittest\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/644",
+        "pass": false,
+        "err": "  File \"/tmp/tmp323z2sjz/sol.py\", line 5\n    import hashlib\n    ^\nIndentationError: expected an indented block after function definition on line 3\n"
+      },
+      {
+        "task_id": "BigCodeBench/664",
+        "pass": false,
+        "err": "  File \"/tmp/tmpgdvbnros/sol.py\", line 6\n    import unittest\n    ^\nIndentationError: expected an indented block after function definition on line 3\n"
+      },
+      {
+        "task_id": "BigCodeBench/689",
+        "pass": false,
+        "err": "  File \"/tmp/tmpot8lo0m7/sol.py\", line 6\n    import unittest\n    ^\nIndentationError: expected an indented block after function definition on line 3\n"
+      },
+      {
+        "task_id": "BigCodeBench/705",
+        "pass": false,
+        "err": "  File \"/tmp/tmpy4z1alsj/sol.py\", line 6\n    import unittest\n    ^\nIndentationError: expected an indented block after function definition on line 3\n"
+      },
+      {
+        "task_id": "BigCodeBench/708",
+        "pass": false,
+        "err": "  File \"/tmp/tmpd_e3y6fp/sol.py\", line 8\n    import unittest\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/709",
+        "pass": false,
+        "err": "  File \"/tmp/tmpzlky94ay/sol.py\", line 6\n    1. **`import base64`**: This imports the `base64` module, which is used for encoding and decoding data in base64 format.\n    ^\nIndentationError: expected an indented block after function definition on line 5\n"
+      },
+      {
+        "task_id": "BigCodeBench/834",
+        "pass": false,
+        "err": "  File \"/tmp/tmphom0qo3h/sol.py\", line 6\n    2. **`import io`**: This imports the `io` module, which provides Python's core tools for handling streams of data.\n                                                                           ^\nSyntaxError: unterminated string literal (detected at line 6)\n"
+      },
+      {
+        "task_id": "BigCodeBench/846",
+        "pass": true
+      }
+    ]
+  }
+}

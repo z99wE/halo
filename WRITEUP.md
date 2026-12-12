@@ -240,28 +240,36 @@ rules scoped to ADDED (`+`) lines. Full per-policy verdicts per task in
 ## Public code benchmarks (general-coding regression check)
 
 To check the SFT adapter did not just trade away general coding ability, we
-ran the standard public code benchmarks — HumanEval (164 problems) and
-MBPP-sanitized (100 problems) — graded by real execution in a subprocess,
-temperature 0, for both the base model and the merged Pqcly model:
+ran standard public code benchmarks — HumanEval, MBPP-sanitized (100 and full
+257), CRUXEval output-prediction, and a BigCodeBench crypto subset — graded by
+real execution in a subprocess (or exact match for CRUXEval), temperature 0,
+for both the base model and the merged Pqcly model:
 
 | Benchmark | Base Qwen3.6-35B-A3B | Pqcly (SFT adapter) |
 |---|---|---|
-| HumanEval pass@1 | 100.0% (164/164, via HF router chat API)† | 25.0% (41/164, chat-template prompt on GPU) |
-| HumanEval pass@1 (raw prompt, no chat template) | — | 44.5% (73/164) |
-| MBPP-sanitized pass@1 | 95.0% (95/100, via HF router chat API)† | 50.0% (50/100, chat-template prompt on GPU) |
+| HumanEval pass@1 (n=164)† | 100.0% (164/164) | 25.0% (41/164, chat prompt) / 44.5% (73/164, raw prompt) |
+| MBPP-sanitized pass@1 (n=100)† | 95.0% (95/100) | 50.0% (50/100) |
+| MBPP-sanitized pass@1 (full, n=257) | 96.1% (247/257) | 54.9% (141/257) |
+| CRUXEval output-prediction pass@1 | 65.0% (260/400) | 63.0% (63/100) |
+| BigCodeBench crypto subset pass@1 | 65.9% (54/82) | 8.3% (5/60) |
 
-Honest read: the PQC SFT adapter **does** narrow general coding ability on
-these benchmarks (HumanEval 100% -> 25-44%, MBPP 95% -> 50%). The task is a
-diff-generation task unlike HumanEval's function-completion format, so some
-drop is expected from specialization, but the magnitude is real and we report
-it rather than hide it.
+Honest read: the PQC SFT adapter **does** narrow general code-**generation**
+ability (HumanEval 100% -> 25-44%, MBPP 96% -> 55%, BigCodeBench-crypto
+66% -> 8%), while code **understanding** (CRUXEval execution prediction) is
+essentially unchanged (65% -> 63%). The PQC task is diff generation, not
+function completion, so some drop is expected from specialization, but the
+magnitude on generation benchmarks is real and we report it rather than hide it.
 
-† Base model result via HF inference router (remote backend); adapter runs locally on GPU. The difference in backend setup (router vs local GPU inference) is a potential confound. Like-for-like local GPU baseline would require 70GB VRAM. For the submission, we report results as measured; exact parity comparison is deferred to post-submission.
+† Base model evaluated via the HF inference router (remote, pay-per-token, no
+GPU); adapter evaluated locally on one rtx-pro-6000 GPU. The HF router model is
+a reasoning model that cannot disable thinking via API, so CRUXEval/BigCodeBench
+base runs used a larger completion budget (2048/8192 tokens). All grading is
+local subprocess execution or exact output match.
 
-Raw JSON: `projects/pqcly/eval/code_bench_base.json`
-and `projects/pqcly/eval/code_bench_adapter_chat.json`. Harness:
-`projects/pqcly/eval/run_code_bench.py` (+ `run_code_bench_router.py` for the
-base model via the HF inference router, no GPU).
+Raw JSON: `projects/pqcly/eval/code_bench_{base,adapter_chat}.json` and
+`projects/pqcly/eval/more_bench_{base,adapter}_*.json`. Harness:
+`projects/pqcly/eval/run_code_bench.py`, `run_more_bench.py` (+ router
+variants for the base model).
 
 
 ## Reproduce
