@@ -1,42 +1,52 @@
-# Pqcly — DESIGN.md (brand system, modeled on the MetaMask design-spec format)
+# GetPQCly — DESIGN.md (Trigger.dev-style dev-tools system)
 
 version: alpha
-name: "Pqcly"
+name: "GetPQCly"
+website: "https://getpqcly.pages.dev"
 description: >-
-  Pqcly — a cute, fluffy, intelligent owl mascot for a deep-tech post-quantum migration
-  agent. Brand follows the MetaMask playbook: blush canvas, plum display ink, chartreuse
-  PASS accents, 70px superellipse cards, mono voice for code. Mascot: assets/mascot.svg.
+  Charcoal near-black canvas with one electric-lime CTA, Satoshi Variable 600 display over
+  Geist 300 body, GeistMono for all code, binary 4px-or-pill radius, graph-paper hairline grid.
+  Applied to the getpqcly marketing app (Cloudflare Pages) and the HF static Space.
 
 seo:
-  title: "Pqcly — the quantum-proof migration agent (mascot: Pqcly the owl) that ships test-verified PQC migrations"
-  metaDescription: "Pqcly reads a repo full of RSA/ECC and opens a ML-KEM/ML-DSA PR with tests green. Halo-trained, self-verifying, Apache-2.0."
+  title: "GetPQCly — PQC migration agent UI: electric lime on charcoal"
+  metaDescription: "GetPQCly's charcoal canvas, single #a8ff53 CTA, Satoshi 600 display over Geist 300 body, GeistMono code."
 
 colors:
-  ink: "#0a0a0a"
-  ink-plum: "#3d065f"          # brand primary — display + structural ink
-  canvas: "#ffffff"
-  canvas-blush: "#fff1eb"      # page floor (warm, not dark)
-  surface-1: "#e9edf6"
-  hairline: "#c8ceda"
-  accent-chartreuse: "#baf24a" # PASS / verified badge
-  accent-bad: "#c81e4a"        # FAIL / classical-bug red
-  accent-orange: "#ffa680"     # fox-orange stand-in: the "wrench" mark
-  feature-indigo: "#190066"    # enterprise tile
+  primary: "#a8ff53"          # electric lime — CTA-only, sole chromatic voltage
+  accent-lime-soft: "#d9f07c"  # code comments only
+  canvas: "#1c1e21"           # page floor (charcoal, not pure black)
+  surface-deep: "#121317"    # footer + code blocks
+  surface-1: "#272a2e"        # card fill / borders
+  surface-2: "#3b3e45"        # hairline + secondary button border
+  ink: "#e5e7eb"              # brightest text
+  ink-bright: "#d7d9dd"       # body text on dark
+  ink-muted: "#878c99"        # muted paragraphs
+  ink-soft: "#b5b8c0"
+  hairline: "#3b3e45"
 
 typography:
-  display-xl: { fontFamily: "Anybody, 'Arial Narrow', sans-serif (variable width axis ~ Bebas Neue substitute)", fontSize: 160px, fontWeight: 800, lineHeight: 0.95, letterSpacing: -0.02em }
-  display-lg: { fontFamily: "Anybody, sans-serif", fontSize: 96px, fontWeight: 800, lineHeight: 1, letterSpacing: -0.015em }
-  heading-lg: { fontFamily: "'DM Sans', Nunito, sans-serif", fontSize: 24px, fontWeight: 700 }
-  body-md: { fontFamily: "'DM Sans', Nunito, sans-serif", fontSize: 16px, fontWeight: 500, lineHeight: 1.4 }
-  code: { fontFamily: "'JetBrains Mono', 'IBM Plex Mono', monospace", fontSize: 14px }
+  display-xl: { fontFamily: "Satoshi Variable", fontSize: "60px", fontWeight: 600, lineHeight: "60px" }
+  display-lg: { fontFamily: "Satoshi Variable", fontSize: "48px", fontWeight: 600, lineHeight: "48px" }
+  display-md: { fontFamily: "Satoshi Variable", fontSize: "36px", fontWeight: 600, lineHeight: "40px" }
+  heading-lg: { fontFamily: "Satoshi Variable", fontSize: "30px", fontWeight: 600, lineHeight: "36px" }
+  body-md:    { fontFamily: "Geist", fontSize: "16px", fontWeight: 300, lineHeight: "24px" }
+  body-sm:    { fontFamily: "Geist", fontSize: "14px", fontWeight: 300, lineHeight: "20px" }
+  button-md:  { fontFamily: "Geist", fontSize: "16px", fontWeight: 400, lineHeight: "24px" }
+  nav-link:   { fontFamily: "Geist", fontSize: "14px", fontWeight: 400, lineHeight: "20px" }
+  mono-md:    { fontFamily: "Geist Mono", fontSize: "14px", fontWeight: 400, lineHeight: "20px" }
 
-rounded: { sm: 4px, md: 8px, lg: 12px, card: 70px, pill: 9999px }
+rounded:
+  none: "0px"
+  sm: "4px"        # cards, code panels, CTA — the only content radius
+  full: "9999px"   # tag chips only
 
-components:
-  hero: blush canvas, plum 160px headline "QUANTUM-PROOF. TEST-VERIFIED.", Pqcly mascot (assets/mascot.svg)
-  card: white fill, 70px radius
-  badge-pass: chartreuse pill, ink text, mono "PASS — tests green"
-  badge-fail: red pill, white text, mono "FAIL"
-  button-primary: ink fill, white text, pill
+spacing:
+  xxs: "2px"; xs: "4px"; sm: "6px"; base: "8px"; md: "12px"; lg: "16px"; xl: "28px"; 2xl: "40px"
 
-assets: ["assets/logo.svg", "assets/mascot.svg"]
+notes:
+  - Lime appears only on primary CTAs (hero "Start migrating", nav CTA, Space send button).
+  - Body copy is Geist 300 in ink-muted — documentation register, not marketing white.
+  - No shadow tier; elevation via surface-deep vs canvas tonal lift + hairline borders.
+  - Graph-paper grid: 1px #3b3e45 at 35% opacity, 56px cells, behind content.
+  - Fonts: Satoshi Variable via Fontshare CDN; Geist + Geist Mono via Fontsource (bundled in app, CDN on Space).
