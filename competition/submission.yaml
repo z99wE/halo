@@ -34,7 +34,7 @@ partner_tracks: ["firecrawl", "white-circle", "lovable", "baseten", "nebius"]
 title: "Pqcly: deep-tech PQC migration agent with a self-verifying owl mascot — Halo SFT + RLVR/White-Circle GRPO on Qwen3.6-35B-A3B, ML-KEM/ML-DSA patches graded by tests"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Post-train Qwen/Qwen3.6-35B-A3B with Halo into Patchwright, an autonomous SWE-fix agent: given a GitHub issue + repo, it emits a unified-diff PR whose tests pass. SFT on Mistral-generated issue->patch pairs (seeded via Linkup/Firecrawl), RLSVR self-improvement loop, then online GRPO with RLVR rewards (tests pass, no test-gaming) + White Circle policies; S* self-verifying inference (pass@1 -> pass@k). Fully mechanical eval on held-out tasks. Open-core B2B product (see BUSINESS.md); cloud bot on Baseten, data gen on Nebius. Not a chatbot. Project code: projects/pqcly/."
+description: "Post-train Qwen/Qwen3.6-35B-A3B with Halo into Pqcly, a PQC migration agent: given classical-crypto code, it emits a unified diff migrating to ML-KEM/ML-DSA that applies cleanly and passes tests. SFT (LoRA) on teacher-generated migration pairs (Nebius/NVIDIA/Fireworks/OpenRouter teachers, seeded via Linkup/Firecrawl), sealed mechanical eval, White Circle policy scoring of every generation, self-verifying pass@k inference. Public LoRA + GGUF, zero-cost BYOT app (Cloudflare Pages + static HF Space). Project code: projects/pqcly/."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -130,9 +130,9 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Firecrawl/Linkup collected public issue/PR data; Mistral teacher generated issue->patch pairs; White Circle scores GRPO completions (no fake fixes, no test-gaming); Baseten hosts the cloud bot; Nebius Token Factory generates data at scale; Lovable hosts the public writeup and demo."          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
-  video: ""
+  used: "Firecrawl/Linkup collected public PQC docs and real-world crypto snippets for training/eval data; Nebius Token Factory (DeepSeek-V4.1-Flash), NVIDIA NIM (nemotron-3-ultra-550b, glm-5.3-flash judge), Fireworks and OpenRouter teachers generated the migration pairs; White Circle policy API scored every eval generation (90.2% clean) and was wired into the planned GRPO reward; Baseten catalog checked for hosting (no Claude); Lovable listed for writeup hosting (static HF Space used instead, free)."          # which partner platforms you used, and for what
+  url: "https://getpqcly.pages.dev (app frontend, Cloudflare Pages free tier); https://huggingface.co/spaces/sf0Jmn/getpqcly (BYOT playground Space)"           # where to look at what you built, for example a demo
+  video: "projects/pqcly/demo/pqcly_side_by_side_v5.mp4 (frontier gpt-6.3-astra vs Pqcly on a sealed task; also pqcly_split_screen.mp4, pqcly_results_terminal.mp4)"
 
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
@@ -160,15 +160,15 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: ["https://huggingface.co/sf0Jmn/pqcly-trajectories"]
 builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://huggingface.co/spaces/sf0Jmn/getpqcly"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
-                    # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
+                    # a "Platforms used" section. Full writeup: WRITEUP.md in this repo.
+artifacts: ["projects/pqcly/eval/code_bench_base.json", "projects/pqcly/eval/code_bench_adapter_chat.json", "projects/pqcly/eval/more_bench_base_mbppfull.json", "projects/pqcly/eval/more_bench_base_crux.json", "projects/pqcly/eval/more_bench_base_bcb.json", "projects/pqcly/eval/more_bench_adapter_mbppfull.json", "projects/pqcly/eval/more_bench_adapter_crux.json", "projects/pqcly/eval/more_bench_adapter_bcb.json", "projects/pqcly/eval/whitecircle_scores.json", "projects/pqcly/eval/public_failure_analysis.json"]       # paths with logs, traces or profiles
 agents: [{name: "Mistral Vibe", model: "mistral-large-4-0"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Autonomous, non-chatbot agent: issue+repo in, test-verified PR diff out; graded mechanically by eval/verify_patch.py + eval/kat_verify.py (KAT/hybrid/side-channel/CBOM); public comparison on PQCMigrate-Bench (arXiv 2612.06106) / PQCImplement-Bench (2612.03088) via eval/run_public_bench.py, results in the HF model card. RLSVR self-improvement loop + S* self-verifying inference (inference/self_verify.py) + White Circle policy term. Brand DESIGN.md + BUSINESS.md (open-core B2B) in projects/pqcly/. On-device GGUF export in export/. Post-hackathon: $0 demo, Baseten usage-based cloud."           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+notes: "Pqcly: classical-crypto code in, PQC migration diff out; graded mechanically by eval/verify_patch.py + eval/kat_verify.py. Sealed 41-task eval: base 0.0, adapter 63.4% pass@1 / 92.7% pass@4. Public proxies (PQCMigrate-Bench arXiv 2612.06106, PQCImplement-Bench 2612.03088): 0/19 strict for all models incl. frontier; adapter 89% mean hunk context-match, 15/19 valid PQC diffs (see eval/public_failure_analysis.json). Public code benchmarks base vs adapter: HumanEval 100->25%, MBPP-full 96.1->54.9%, CRUXEval 65.0->63.0%, BigCodeBench-crypto 65.9->8.3% (honest regression from specialization, see WRITEUP.md). GRPO/RLVR attempted on HF Jobs, stopped: NCCL cross-container failed on the overlay network (diagnosis committed). White Circle policy scoring: 37/41 clean. Live zero-cost BYOT app: getpqcly.pages.dev + HF Space sf0Jmn/getpqcly; public LoRA sf0Jmn/pqcly-qwen3.6-35b-lora, GGUF sf0Jmn/pqcly-gguf (q4_k_m 21.7GB), merged model sf0Jmn/pqcly-merged, datasets sf0Jmn/pqcly-sft and sf0Jmn/pqcly-train — all public."           # free form: anything else the judges should know
+limitations: "Honest limits: (1) on public real-repo PQC tasks the strict git-apply gate is 0/19 for every model we tested — our hunks locate correctly (89% mean context-match) but one drifted line offset fails all-or-nothing apply; fix roadmap is fuzzy-apply + verifier retry (the same mechanism behind pass@4 63.4->92.7 on the sealed set). (2) The SFT adapter narrows general code generation vs base (HumanEval 100->25%, MBPP 96->55%, BigCodeBench-crypto 66->8%) while code understanding is unchanged (CRUXEval 65->63%); general-benchmark parity was not retrained (multi-task mix) before cutoff. (3) GRPO/RLVR did not run (HF Jobs overlay NCCL failure); the self-improvement evidence is repair-trace training data + pass@k verifier loop. (4) Sealed eval is synthetic/handpicked — public numbers above are the unbiased read. (5) X post URL left empty in finetune.post until posted."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
